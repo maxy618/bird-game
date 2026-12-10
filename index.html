@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#080d16" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
 <title>BIRD GAME: ОРКЕСТР</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M1 8 Q8 1 15 8 Q8 15 1 8Z' fill='%237ad0ff'/></svg>">
+<link rel="icon" type="image/svg+xml" href="./bird-icon.svg">
+<link rel="apple-touch-icon" href="./bird-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Roboto+Flex:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -20,6 +26,13 @@
   <div id="boot-error"></div>
 </div>
 <div id="fatal" hidden></div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA service worker:', error));
+  });
+}
+</script>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

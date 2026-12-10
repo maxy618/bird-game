@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "BIRD GAME: ОРКЕСТР",
+  "short_name": "BIRD GAME",
+  "description": "Воздушный бой — мобильная версия игры.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [
+    {
+      "src": "./bird-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
