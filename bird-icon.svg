@@ -1,5 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#080d16"/>
-<path d="M75 280c88-117 204-165 361-139-68 25-105 64-133 111 42-11 88-10 134 8-89 16-143 50-181 105-60 87-153 93-224 34 47 6 91-8 119-39-36-5-62-29-76-80Z" fill="#7ad0ff"/>
-<circle cx="345" cy="183" r="18" fill="#080d16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">BIRD GAME — Squadron insignia</title>
+<desc id="desc">A finely detailed silver-blue wing, golden targeting reticle and aviation insignia on a midnight navy shield.</desc>
+<defs>
+ <linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#1b3550"/><stop offset=".48" stop-color="#0b1728"/><stop offset="1" stop-color="#030812"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#244b69"/><stop offset=".72" stop-color="#10263b"/><stop offset="1" stop-color="#071321"/></radialGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".28" stop-color="#9bc8e2"/><stop offset=".58" stop-color="#e6f4fb"/><stop offset="1" stop-color="#4f809f"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b2"/><stop offset=".3" stop-color="#f8bd5b"/><stop offset=".7" stop-color="#b66a24"/><stop offset="1" stop-color="#ffe4a0"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8f6ff"/><stop offset=".5" stop-color="#65c8ef"/><stop offset="1" stop-color="#23759d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#8ac9e9" stroke-opacity=".08" stroke-width="1"/></pattern>
+ <clipPath id="shield"><path d="M256 25 438 91v139c0 119-75 205-182 257C149 435 74 349 74 230V91Z"/></clipPath>
+</defs>
+<path d="M256 18 447 87v145c0 126-80 218-191 267C145 450 65 358 65 232V87Z" fill="#02060d" opacity=".8" filter="url(#shadow)"/>
+<path d="M256 15 448 85v147c0 126-80 220-192 269C144 452 64 358 64 232V85Z" fill="url(#bg)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M256 29 433 94v137c0 117-73 202-177 250C152 433 79 348 79 231V94Z" fill="none" stroke="#a8d7ef" stroke-opacity=".52" stroke-width="2"/>
+<g clip-path="url(#shield)">
+ <path d="M64 85h384v380H64z" fill="url(#grid)"/>
+ <circle cx="256" cy="237" r="155" fill="url(#core)" stroke="#77b7d9" stroke-opacity=".32" stroke-width="2"/>
+ <circle cx="256" cy="237" r="139" fill="none" stroke="#d4eefa" stroke-opacity=".17" stroke-width="1.5" stroke-dasharray="2 8"/>
+ <circle cx="256" cy="237" r="119" fill="none" stroke="url(#gold)" stroke-opacity=".7" stroke-width="2"/>
+ <circle cx="256" cy="237" r="105" fill="none" stroke="#75c9ed" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="36 7 3 7"/>
+ <g stroke="url(#gold)" stroke-width="3" fill="none" opacity=".95">
+  <path d="M256 62v28M256 384v28M81 237h28M403 237h28"/>
+  <path d="m134 115 18 18m208 208 18 18M378 115l-18 18M134 359l18-18"/>
+ </g>
+ <g fill="#b9eaff" opacity=".8">
+  <circle cx="256" cy="92" r="3"/><circle cx="256" cy="382" r="3"/><circle cx="91" cy="237" r="3"/><circle cx="421" cy="237" r="3"/>
+  <circle cx="139" cy="120" r="2"/><circle cx="373" cy="120" r="2"/><circle cx="139" cy="354" r="2"/><circle cx="373" cy="354" r="2"/>
+ </g>
+ <!-- feathered swept wing -->
+ <path d="M103 295c48-55 92-112 151-173 19-20 41-31 63-35-20 24-31 47-36 69 36-32 70-48 109-52-30 24-50 49-64 77 30-17 58-23 89-20-42 24-71 53-96 87-42 57-92 93-153 110-31 9-64 12-99 8 31-14 55-32 75-55-20 2-36-3-39-16Z" fill="#020b14" opacity=".75" transform="translate(0 8)"/>
+ <path d="M99 285c48-55 92-112 151-173 19-20 41-31 63-35-20 24-31 47-36 69 36-32 70-48 109-52-30 24-50 49-64 77 30-17 58-23 89-20-42 24-71 53-96 87-42 57-92 93-153 110-31 9-64 12-99 8 31-14 55-32 75-55-20 2-36-3-39-16Z" fill="url(#silver)" stroke="#e5f7ff" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M123 286c65-63 116-116 186-186-25 46-58 88-99 128 49-39 95-70 150-92-51 40-94 78-133 121 48-31 88-48 133-58-58 33-98 64-143 105-34 31-75 50-120 60 22-18 41-37 57-57-14 5-23 2-31-5Z" fill="#6c9fbb" opacity=".62"/>
+ <g fill="none" stroke="#f1fbff" stroke-linecap="round">
+  <path d="M119 282c42-42 85-88 130-134" stroke-width="3" opacity=".9"/>
+  <path d="M143 306c51-39 97-84 143-132" stroke-width="2.4" opacity=".8"/>
+  <path d="M178 323c45-28 85-63 121-101" stroke-width="2" opacity=".75"/>
+  <path d="M218 326c38-19 70-44 99-73" stroke-width="1.8" opacity=".7"/>
+  <path d="M279 177c31-27 61-47 96-62M301 202c31-20 61-34 95-42M326 230c25-14 47-22 75-28" stroke="#d7efff" stroke-width="2" opacity=".7"/>
+ </g>
+ <!-- aircraft silhouette -->
+ <g transform="translate(255 230) rotate(43)" filter="url(#glow)">
+  <path d="M0-73 11-13 57 17 55 29 12 16 8 57 25 69 24 78 0 69-24 78-25 69-8 57-12 16-55 29-57 17-11-13Z" fill="#071523" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M0-56 4-9 0 5-4-9Z" fill="url(#silver)"/>
+  <path d="M-39 20-13 10M39 20 13 10M-14 55 0 62 14 55" stroke="#f8d18a" stroke-width="2" fill="none"/>
+ </g>
+ <!-- target brackets -->
+ <g fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="square">
+  <path d="M190 145v-14h14M322 145v-14h-14M190 314v14h14M322 314v14h-14"/>
+ </g>
+ <g fill="#d7f3ff" opacity=".9">
+  <path d="m112 180 8-4-4 8ZM395 291l8-4-4 8ZM165 386l8-4-4 8ZM352 90l8-4-4 8Z"/>
+ </g>
+</g>
+<!-- lower engraved ribbon -->
+<path d="M113 386 160 402h192l47-16-18 47H131Z" fill="#081725" stroke="url(#gold)" stroke-width="2"/>
+<path d="M145 397h222" stroke="#a8d7ef" stroke-opacity=".55"/>
+<text x="256" y="420" text-anchor="middle" fill="#f3e0b7" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="5">BIRD</text>
+<text x="256" y="447" text-anchor="middle" fill="#8fc8e5" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="4">AIR COMBAT DIVISION</text>
+<path d="m96 389 24 8-9 18-21-9ZM416 389l-24 8 9 18 21-9Z" fill="url(#gold)"/>
+<g fill="none" stroke="#9cd8f2" stroke-opacity=".6">
+ <path d="M108 74h54M350 74h54M108 74v14M404 74v14"/>
+ <path d="M108 458h48M356 458h48"/>
+</g>
 </svg>
