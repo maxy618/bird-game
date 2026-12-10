@@ -1802,8 +1802,8 @@ export class Game{
       if(la.t>=0.6){p.grounded=true;p.pos.y=la.gy;p.speed=Math.min(p.speed,4);this.landingAssist=null;this.hud.killfeed('Посадка','касание · стамина восстанавливается','#7dffb0');}
     }
     // ввод тяги и крыльев
-    const thrW=inp.down(KEYMAP.throttle)||inp.joy.y<-0.3;
-    const thrS=inp.down(KEYMAP.brake)||inp.joy.y>0.3||inp.touchBtn.brake;
+    const thrW=inp.down(KEYMAP.throttle);
+    const thrS=inp.down(KEYMAP.brake)||inp.touchBtn.brake;
     if(this.takeoffClimbT>0){
       this.takeoffClimbT-=dt;
       if(altAbove>=30||thrS)this.takeoffClimbT=0;
@@ -1831,9 +1831,9 @@ export class Game{
       aimUp:this.weaponMode?this.frozenAimUp:this.input.aimUp,
       aimYaw:this.weaponMode?this.frozenAim.yaw:this.input.aimYaw,
       aimPitch:this.weaponMode?this.frozenAim.pitch:this.input.aimPitch,
-      thrW,thrS,boost:boost&&!landing,
-      rollL:inp.down(KEYMAP.rollL)||inp.joy.x<-0.65,
-      rollR:inp.down(KEYMAP.rollR)||inp.joy.x>0.65,
+      thrW,thrS,touchThrottle:inp.touchThrottle,boost:boost&&!landing,
+      rollL:inp.down(KEYMAP.rollL),
+      rollR:inp.down(KEYMAP.rollR),
       flapBoost:p.flapBoost,
       takeoffProtect:this.takeoffClimbT>0,
       levelFlight:this.bombSight
@@ -1841,8 +1841,8 @@ export class Game{
     const wasGrounded=p.grounded;
     if(p.grounded&&!landing){
       // Наземный режим: ходьба на WASD относительно взгляда камеры, а курсор целиком в режиме свободной стрельбы!
-      const wAxis=(inp.down(KEYMAP.throttle)||inp.joy.y<-0.22?1:0)-(inp.down(KEYMAP.brake)||inp.joy.y>0.22?1:0);
-      const xAxis=(inp.down(KEYMAP.rollR)||inp.joy.x>0.22?1:0)-(inp.down(KEYMAP.rollL)||inp.joy.x<-0.22?1:0);
+      const wAxis=inp.touchThrottle!==null?inp.touchThrottle:(inp.down(KEYMAP.throttle)?1:0)-(inp.down(KEYMAP.brake)?1:0);
+      const xAxis=(inp.down(KEYMAP.rollR)?1:0)-(inp.down(KEYMAP.rollL)?1:0);
       const camYaw=inp.aimYaw;
       const fwdX=Math.sin(camYaw),fwdZ=-Math.cos(camYaw);
       const rightX=Math.cos(camYaw),rightZ=Math.sin(camYaw);
