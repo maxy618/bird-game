@@ -788,3 +788,8 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   .brief-flex{display:none}
 }
 .hidden{display:none!important}
+
+
+/* Ground controls: use the movement joystick, never the flight throttle. */
+body.on-ground #touch-throttle{display:none!important}
+body.on-ground #joy-base{display:block}
