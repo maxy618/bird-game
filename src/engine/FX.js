@@ -144,7 +144,7 @@ export class ProjectilePool{
       fl.vel.y+=4-(n*2);
     }
   }
-  spawn({pos,dir,speed=300,dmg=10,kind='burst',ownerFaction='wagner',ownerId='x',homing=null,homingStr=0,maxTurn=1.7,ir=false,aoe=0,grav=0,life=4.5,role=null}={}){
+  spawn({pos,dir,speed=300,dmg=10,kind='burst',ownerFaction='wagner',ownerId='x',homing=null,homingStr=0,maxTurn=1.7,ir=false,aoe=0,grav=0,life=4.5,role=null,armDelay=0}={}){
     if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y)||!Number.isFinite(pos.z))return null;
     const safeDir=_t.copy(dir||{x:0,y:0,z:-1});
     if(!Number.isFinite(safeDir.x)||safeDir.lengthSq()<1e-8)safeDir.set(0,0,-1);
@@ -167,7 +167,7 @@ export class ProjectilePool{
     it.vel.copy(safeDir).multiplyScalar(Number.isFinite(speed)?speed:240);
     it.mesh.lookAt(pos.x+safeDir.x,pos.y+safeDir.y,pos.z+safeDir.z);
     it.dmg=dmg;it.kind=kind;it.ownerFaction=ownerFaction;it.ownerId=ownerId;
-    it.homing=homing;it.homingStr=homingStr;it.maxTurn=maxTurn;it.ir=ir;it.aoe=aoe;it.grav=grav;it.life=life;
+    it.homing=homing;it.homingStr=homingStr;it.maxTurn=maxTurn;it.ir=ir;it.aoe=aoe;it.grav=grav;it.life=life;it.armDelay=armDelay||0;
     it.role=role||(kind==='atgm'||kind==='rocket'?'ground':kind==='missile'||kind==='arh'||kind==='swarm'?'air':'multi');
     if(it.mesh.children[0]&&it.mesh.children[0].material&&it.mesh.children[0].material.color)it.mesh.children[0].material.color.set(PROJ_COLORS[kind]||PROJ_COLORS.default);
     const s=(kind==='missile'||kind==='arh'||kind==='atgm'||kind==='bomb'||kind==='rocket')?1.9:kind==='swarm'?1.45:kind==='slug'||kind==='rail'?1.3:1;
@@ -189,7 +189,7 @@ export class ProjectilePool{
       if(!it.active||!it.mesh||!it.homing||it.homing.dead)continue;
       if(it.ownerFaction===targetFaction)continue;
       const d=it.mesh.position.distanceTo(targetPos);
-      if(d<minD&&d<1100){
+      if(d<minD&&d<2500){
         const hp=it.homing.getWorldPos?it.homing.getWorldPos():it.homing.pos;
         if(hp&&hp.distanceToSquared(targetPos)<100){minD=d;nearest={dist:d,pos:it.mesh.position,ir:it.ir,kind:it.kind};}
       }
@@ -232,7 +232,7 @@ export class ProjectilePool{
       it.life-=dt;it.age+=dt;
       if(it.life<=0){this._release(it);continue;}
 
-      if(it.homing&&!it.homing.dead){
+      if(it.homing&&!it.homing.dead&&it.age>=(it.armDelay||0)){
         let hp=it.homing.getWorldPos?it.homing.getWorldPos():it.homing.pos;
         if(!hp||!Number.isFinite(hp.x)||!Number.isFinite(hp.y)||!Number.isFinite(hp.z)){it.homing=null;}
         else{

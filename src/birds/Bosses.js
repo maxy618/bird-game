@@ -118,22 +118,22 @@ export class Boss{
     let speed=this.speed*(1+(this.phase-1)*0.18);
     switch(this.state){
       case 'APPROACH':
-        target.copy(pp);target.y+=26;
-        if(dist<170)this.setState('STRAFE');
+        target.copy(pp);target.y+=36;
+        if(dist<280)this.setState('STRAFE');
         break;
       case 'STRAFE':{
-        const a=this.stateT*0.55;
-        target.set(pp.x+Math.cos(a)*130,pp.y+34+Math.sin(this.stateT*0.8)*10,pp.z+Math.sin(a)*130);
+        const a=this.stateT*0.42;
+        target.set(pp.x+Math.cos(a)*240,pp.y+48+Math.sin(this.stateT*0.75)*14,pp.z+Math.sin(a)*240);
         this.fireCd-=dt;
         if(this.fireCd<=0){this.fireCd=this.phase===3?1.1:1.7;this.fireTurret(pp);}
-        if(this.stateT>6)this.setState('DIVE');
+        if(this.stateT>7)this.setState('DIVE');
         break;}
       case 'DIVE':
-        target.copy(pp);speed*=1.5;
-        if(dist<46)this.setState('CLIMB');
+        target.copy(pp);speed*=1.45;
+        if(dist<64)this.setState('CLIMB');
         break;
       case 'CLIMB':
-        target.copy(this.pos);target.y+=170;target.x+=Math.cos(this.yaw)*160;target.z+=-Math.sin(this.yaw)*160;
+        target.copy(this.pos);target.y+=240;target.x+=Math.cos(this.yaw)*280;target.z+=-Math.sin(this.yaw)*280;
         if(this.stateT>2.6)this.setState(this.phase===3?'LAND':'STRAFE');
         break;
       case 'LAND':{

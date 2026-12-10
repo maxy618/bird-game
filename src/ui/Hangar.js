@@ -1,29 +1,39 @@
-import { BIRDS,CLASSES,FACTIONS } from '../birds/BirdSpecs.js';
+import { BIRDS,CLASSES,FACTIONS,COUNTRIES,countryOfFaction } from '../birds/BirdSpecs.js';
 import { MISSIONS,MAPS,mapById,COMMANDERS } from '../missions/Missions.js';
 import { portraitSVG,enemyCommanderPortrait } from './Portraits.js';
+import { LG_ICONS } from './LiquidIcons.js';
+import { WORLD_RADIUS } from '../world/World.js';
 const $=id=>document.getElementById(id);
 
 const STI={
   mission:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 5h14l-4 4 4 4H5" fill="currentColor"/></svg>',
-  radio:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>',
   audio:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 10v4h4l6 5V5L8 10H4Z" fill="currentColor"/><path d="M17 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
   ai:'<svg viewBox="0 0 24 24" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.8" cy="12" r="1.3" fill="currentColor"/><circle cx="14.2" cy="12" r="1.3" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  settings:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  battle:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>',
+  settings:LG_ICONS.settings(17),
+  battle:LG_ICONS.fire(18),
   lock:'<svg viewBox="0 0 24 24" width="13" height="13"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   check:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   grid:'<svg viewBox="0 0 24 24" width="17" height="17"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>',
   prev:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5L8 12l7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  spec:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M13 2L5 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>',
-  ult:'<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg>'
+  spec:LG_ICONS.spec(14),
+  ult:LG_ICONS.ult(14)
 };
 
 const FAC_ICON={
-  wagner:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="10" r="6" fill="currentColor"/><rect x="9" y="15" width="6" height="4" rx="1" fill="currentColor"/><circle cx="9.8" cy="10" r="1.4" fill="#141414"/><circle cx="14.2" cy="10" r="1.4" fill="#141414"/></svg>',
-  ru:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l2.4 5.5 6 .6-4.5 4 1.4 5.9L12 16l-5.3 3 1.4-5.9-4.5-4 6-.6z" fill="currentColor"/></svg>',
-  ukr:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v17M7 6v7c0 3 2.5 5 5 5s5-2 5-5V6M4 4v6M20 4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  africa:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="11" r="4.5" fill="currentColor"/><path d="M12 3v2M12 17v4M4 11h2M18 11h2M6.4 5.4l1.4 1.4M16.2 15.2l1.4 1.4M17.6 5.4l-1.4 1.4M7.8 15.2l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  wagner:'<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="10" r="6" fill="currentColor"/><rect x="9" y="15" width="6" height="4" rx="1" fill="currentColor"/><circle cx="9.8" cy="10" r="1.4" fill="#141414"/><circle cx="14.2" cy="10" r="1.4" fill="#141414"/></svg>',
+  ru:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 3l2.4 5.5 6 .6-4.5 4 1.4 5.9L12 16l-5.3 3 1.4-5.9-4.5-4 6-.6z" fill="currentColor"/></svg>',
+  africa:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M7 4h10l3 5-5 12-5-4-4-7z" fill="currentColor"/></svg>',
+  ukr:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 3v17M7 6v7c0 3 2.5 5 5 5s5-2 5-5V6M4 4v6M20 4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  magyar:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M3 16Q12 4 21 7Q14 14 7 18z" fill="currentColor"/><circle cx="15" cy="9" r="1.8" fill="#111"/></svg>',
+  sso:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 2l7 6-3 12-4-3-4 3-3-12z" fill="currentColor"/></svg>',
+  usa:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 2l2.8 6.2 6.8.7-5 4.4 1.5 6.7-6.1-3.4-6.1 3.4 1.5-6.7-5-4.4 6.8-.7z" fill="currentColor"/></svg>',
+  usmc:'<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v18M6 12h12" stroke="currentColor" stroke-width="1.8"/></svg>',
+  nato:'<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="1.8"/></svg>',
+  de:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M9 3h6l-1.5 6.5 6.5-1.5v6l-6.5-1.5L15 21H9l1.5-6.5L4 16v-6l6.5 1.5z" fill="currentColor"/></svg>',
+  uk:'<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="8" fill="currentColor" opacity=".3"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>',
+  isis:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 3l8 16H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  tuareg:'<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 2v20M7 7l5-5 5 5M6 13h12" stroke="currentColor" stroke-width="2" fill="none"/></svg>'
 };
 
 const CLS_COLOR={assault:'#ff9a3c',interceptor:'#7ad0ff',bomber:'#ffd24d',sniper:'#d2b4ff',ew:'#66d9ff',scout:'#5effa0',dive:'#3ce8d8',glider:'#9ad67a',night:'#9cb8ff',ground:'#e88a5a'};
@@ -40,48 +50,57 @@ const CLS_ICON={
   ground:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 21Q12 8 20 10L12 21z" fill="currentColor"/></svg>'
 };
 
+const COUNTRY_OF_MISSION={
+  wagner:'russia',ru:'russia',africa:'russia',
+  ukr:'ukraine',magyar:'ukraine',sso:'ukraine',
+  usa:'usa',usmc:'usa',
+  nato:'nato',de:'nato',uk:'nato',
+  isis:'mideast',tuareg:'mideast'
+};
+
 export class Hangar{
   constructor(callbacks){
     this.cb=callbacks;
-    this.selectedBird='berkut';this.faction='wagner';this.weaponIdx=0;this.rocketIdx=0;this.loadoutTab='guns';this.selectedMission=1;
-    this.stripPage=0;this.missionPage=0;
+    this.selectedBird='berkut';this.faction='wagner';this.country='russia';
+    this.weaponIdx=0;this.rocketIdx=0;this.loadoutTab='guns';this.selectedMission=1;
+    this.stripPage=0;this.missionPage=0;this.missionFilter='train';this.briefTab='dossier';
     this.build();
   }
   el(tag,id,cls,parent,text){const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(text)e.textContent=text;(parent||document.body).appendChild(e);return e;}
   build(){
     const root=this.el('div','hangar');
 
-    // --- Верх: центральный переключатель стороны (как птиц) + справа музыка, звук, ИИ и Настройки
+    // --- Верх: центральный переключатель СТРАНЫ + скины подразделений (фиксированная ширина -> 0 сдвига!)
     const top=this.el('div','hangar-top','',root);
     this.el('div','ht-spacer','ht-spacer',top);
 
-    const fsw=this.el('div','faction-switcher','glass lg-capsule',top);
+    const fswWrap=this.el('div','faction-cluster','',top);
+    const fsw=this.el('div','faction-switcher','glass lg-capsule',fswWrap);
     fsw.innerHTML=`
-      <button class="nav-arrow sw-arrow" id="fac-prev" title="Предыдущая сторона" aria-label="Предыдущая сторона">${STI.prev}</button>
-      <button class="fac-center" id="fac-center" title="Переключить сторону">
+      <button class="nav-arrow sw-arrow" id="fac-prev" title="Предыдущая страна" aria-label="Предыдущая страна">${STI.prev}</button>
+      <button class="fac-center" id="fac-center" title="Переключить страну / подразделение">
         <span class="ab-ico" id="ab-ico">${FAC_ICON.wagner}</span>
         <span class="fac-texts">
-          <strong id="ab-name">ЧВК «ВАГНЕР»</strong>
+          <strong id="ab-name">РОССИЯ · ЧВК «ВАГНЕР»</strong>
           <small id="ab-call">ВАГНЕР-1</small>
         </span>
       </button>
-      <button class="nav-arrow sw-arrow" id="fac-next" title="Следующая сторона" aria-label="Следующая сторона">${STI.next}</button>`;
-    $('fac-prev').addEventListener('click',()=>this.stepFaction(-1));
-    $('fac-next').addEventListener('click',()=>this.stepFaction(1));
-    $('fac-center').addEventListener('click',()=>this.stepFaction(1));
+      <button class="nav-arrow sw-arrow" id="fac-next" title="Следующая страна" aria-label="Следующая страна">${STI.next}</button>`;
+    const unitPills=this.el('div','unit-pills','glass lg-capsule',fswWrap);
+    $('fac-prev').addEventListener('click',()=>this.stepCountry(-1));
+    $('fac-next').addEventListener('click',()=>this.stepCountry(1));
+    $('fac-center').addEventListener('click',()=>this.stepUnitInCountry(1));
 
     const status=this.el('div','hangar-status','glass lg-pill',top);
     status.innerHTML=`
-      <button class="status-chip" id="st-radio" title="Музыка LAZZY FM">${STI.radio}<span class="sc-lbl">МУЗЫКА</span><b>ВЫКЛ</b></button>
       <button class="status-chip" id="st-audio" title="Звук и рация">${STI.audio}<span class="sc-lbl">ЗВУК</span><b>ВЫКЛ</b></button>
-      <button class="status-chip" id="st-diff" title="Сложность ботов (ИИ)">${STI.ai}<span class="sc-lbl">ИИ</span><b>НОРМА</b></button>
+      <button class="status-chip" id="st-diff" title="Сложность ИИ ботов">${STI.ai}<span class="sc-lbl">ИИ</span><b>НОРМА</b></button>
       <button class="status-chip" id="st-settings" title="Настройки игры и графики">${STI.settings}<span class="sc-lbl">НАСТРОЙКИ</span></button>`;
     $('st-audio').addEventListener('click',()=>this.cb.onToggleAudio&&this.cb.onToggleAudio());
     $('st-diff').addEventListener('click',()=>this.cb.onCycleDifficulty&&this.cb.onCycleDifficulty());
-    $('st-radio').addEventListener('click',()=>this.cb.onToggleRadio&&this.cb.onToggleRadio());
     $('st-settings').addEventListener('click',()=>this.openSettings());
 
-    // --- Левая стеклянная карточка: характеристики вида + физика + Q/E
+    // --- Левая стеклянная карточка: характеристики вида + расширенная физика + Q/E
     const card=this.el('div','bird-card','glass lg-panel',root);
     card.innerHTML=`
       <div class="bc-head">
@@ -102,11 +121,11 @@ export class Hangar{
       <div id="bc-abilities"></div>`;
     $('bc-info').addEventListener('click',()=>card.classList.toggle('revealed'));
 
-    // --- Правая стеклянная панель: вооружение
+    // --- Правая стеклянная панель: вооружение (ОРУЖИЕ / РАКЕТЫ)
     const side=this.el('div','hangar-side','',root);
     side.innerHTML=`<div id="weapon-box" class="glass lg-panel"><div class="wb-tabs"><button class="wb-tab" id="wb-tab-guns">ОРУЖИЕ</button><button class="wb-tab" id="wb-tab-rockets">РАКЕТЫ</button></div><div id="weapon-list"></div></div>`;
 
-    // --- Низ: чистый Liquid Glass скролл-док со стрелками ◀ ▶ и главными кнопками (без полосы карточек!)
+    // --- Низ: монолитный Liquid Glass док со стрелками ◀ ▶ (0px сдвига при листании!)
     const bottom=this.el('div','hangar-bottom','',root);
     const switcher=this.el('div','bird-switcher','glass lg-capsule',bottom);
     switcher.innerHTML=`
@@ -129,15 +148,26 @@ export class Hangar{
     const free=this.el('button','btn-free','btn lg-ghost',actions);
     free.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="currentColor" stroke-width="1.6"/></svg><span>СВОБОДНЫЙ МИР</span>`;
     const catBtn=this.el('button','btn-catalog','btn icon-only lg-icon',actions);
-    catBtn.title='Все 30 птиц';
-    catBtn.setAttribute('aria-label','Все 30 птиц');
-    catBtn.innerHTML=STI.grid;
+    catBtn.title='Все 30 птиц';catBtn.setAttribute('aria-label','Все 30 птиц');catBtn.innerHTML=STI.grid;
     catBtn.addEventListener('click',()=>this.openModal('catalog-modal'));
     const ctrlBtn=this.el('button','btn-controls','btn icon-only lg-icon',actions);
-    ctrlBtn.title='Управление';
-    ctrlBtn.setAttribute('aria-label','Управление');
-    ctrlBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M17 11h.01M8 14.5h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    ctrlBtn.title='Управление';ctrlBtn.setAttribute('aria-label','Управление');ctrlBtn.innerHTML=LG_ICONS.controls(18);
     ctrlBtn.addEventListener('click',()=>this.openModal('controls-modal'));
+
+    const rot=this.el('div','rotate-overlay','glass');
+    rot.innerHTML=`<div class="rot-card glass lg-modal">
+      <div class="rot-ico">${LG_ICONS.rotatePhone(60)}</div>
+      <h2>АЛЬБОМНЫЙ РЕЖИМ</h2>
+      <p>BIRD GAME работает только в горизонтальной ориентации на всех устройствах.</p>
+      <button class="btn primary lg-cta" id="rot-fs-btn">ВКЛЮЧИТЬ АЛЬБОМНЫЙ ЭКРАН</button>
+    </div>`;
+    $('rot-fs-btn').addEventListener('click',()=>{
+      try{
+        const el=document.documentElement;
+        if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+        if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});
+      }catch(_){}
+    });
     const setBtn=this.el('button','btn-settings','btn icon-only lg-icon',actions);
     setBtn.title='Настройки';setBtn.setAttribute('aria-label','Настройки');
     setBtn.innerHTML=STI.settings;
@@ -149,7 +179,6 @@ export class Hangar{
     this.refresh();
   }
   buildModals(){
-    // Каталог всех 30 видов в стиле Liquid Glass
     const cat=this.el('div','catalog-modal','modal');
     cat.innerHTML=`<div class="sheet glass lg-modal">
       <div class="sheet-head"><h2>АВИАПАРК · 30 ПТИЦ</h2><div class="sub">Нажмите на вид для мгновенного вызова на площадку</div></div>
@@ -166,36 +195,85 @@ export class Hangar{
       chip.addEventListener('click',()=>{this.selectBird(b.id);this.closeModal('catalog-modal');});
     });
 
+    // ТОЛЬКО обучение + вкладки стран (никаких "ВСЕ" и "БОССЫ"!)
     const m=this.el('div','missions-modal','modal');
     m.innerHTML=`<div class="sheet glass lg-modal">
-      <div class="sheet-head"><h2>ОПЕРАЦИИ · КАМПАНИЯ</h2><div class="sub">${MISSIONS.length} операций · ${MAPS.length} карт</div></div>
+      <div class="sheet-head mh-row">
+        <div><h2>ОПЕРАЦИИ · КАМПАНИЯ</h2><div class="sub" id="missions-sub">${MISSIONS.length} операций · ${MAPS.length} 3D-карт</div></div>
+        <div class="mission-filters" id="mission-filters">
+          <button class="mf-pill selected" data-f="train">ОБУЧЕНИЕ</button>
+          <button class="mf-pill country-tab" data-f="russia">РОССИЯ</button>
+          <button class="mf-pill country-tab" data-f="ukraine">УКРАИНА</button>
+          <button class="mf-pill country-tab" data-f="usa">США</button>
+          <button class="mf-pill country-tab" data-f="nato">ЕС / НАТО</button>
+        </div>
+      </div>
       <div class="sheet-body"><div id="mission-list"></div></div>
       <div class="sheet-foot brief-btns" style="align-items:center">
         <button class="nav-arrow" id="missions-prev" aria-label="Назад">${STI.prev}</button>
-        <span id="missions-page">1 / 4</span>
+        <span id="missions-page">1 / 1</span>
         <button class="nav-arrow" id="missions-next" aria-label="Вперёд">${STI.next}</button>
         <button class="btn" id="missions-close">ЗАКРЫТЬ</button>
       </div></div>`;
+    m.querySelectorAll('.mf-pill').forEach(pill=>pill.addEventListener('click',()=>{
+      const f=pill.dataset.f||'train';
+      const trainDone=this.cb.isTrainingDone?this.cb.isTrainingDone():false;
+      if(f!=='train'&&!trainDone){
+        const sub=$('missions-sub');
+        if(sub){sub.textContent='СНАЧАЛА ПРОЙДИТЕ ПОЛИГОН 01–03 (ВСЕ МЕХАНИКИ) ДЛЯ ОТКРЫТИЯ КАМПАНИЙ СТРАН!';sub.style.color='#ff9a7a';}
+        return;
+      }
+      this.missionFilter=f;this.missionPage=0;
+      m.querySelectorAll('.mf-pill').forEach(p=>p.classList.toggle('selected',p===pill));
+      this.renderMissionsPage();
+    }));
+
     const b=this.el('div','brief-modal','modal');
-    b.innerHTML=`<div class="sheet glass lg-modal">
+    b.innerHTML=`<div class="sheet glass lg-modal brief-sheet">
       <div class="sheet-head"><h2 id="br-title">—</h2><div class="sub" id="br-sub"></div></div>
-      <div class="sheet-body">
-        <div class="brief-flex">
-          <div class="brief-side"><div id="br-portrait"></div><div class="b-name" id="br-cname"></div><div class="b-role" id="br-crole"></div><div class="b-quote" id="br-cquote"></div></div>
-          <div class="brief-side"><div id="br-eportrait"></div><div class="b-name" id="br-ename"></div><div class="b-role" id="br-erole"></div><div class="b-quote" id="br-equote"></div></div>
+      <div class="brief-shell">
+        <div class="brief-tabs" role="tablist">
+          <button type="button" class="btab active" data-tab="dossier" title="Командование и сводка">${LG_ICONS.dossier(18)}<span>ДЕЛО</span></button>
+          <button type="button" class="btab" data-tab="map" title="Разведка карты и района">${LG_ICONS.map(18)}<span>КАРТА</span></button>
+          <button type="button" class="btab" data-tab="deploy" title="Задачи и выбор борта">${LG_ICONS.tasks(18)}<span>ЗАДАЧИ</span></button>
+          <button type="button" class="btab" data-tab="controls" title="Памятка управления">${LG_ICONS.controls(18)}<span>УПР</span></button>
         </div>
-        <p id="br-brief"></p>
-        <div class="brief-rec" id="br-rec"></div>
-        <ol class="brief-steps" id="br-steps"></ol>
-        <div class="controls-grid">
-          <div class="cg-title">УПРАВЛЕНИЕ</div>
-          <div class="cg-row"><span>Полёт 360° / Земля</span><span><kbd>Мышь</kbd> <kbd>WASD/A-D</kbd></span></div>
-          <div class="cg-row"><span>Огонь · Лок ПКМ · ЛТЦ · Когти</span><span><kbd>ЛКМ/ПКМ</kbd> <kbd>G · K</kbd></span></div>
-          <div class="cg-row"><span>Пушка · Ракета · Прицел · ТВП</span><span><kbd>Z · X</kbd> <kbd>V · T</kbd></span></div>
-          <div class="cg-row"><span>Бомбоприцел · Способн. Q/E</span><span><kbd>B</kbd> <kbd>Q/E → ЛКМ</kbd></span></div>
+        <div class="brief-panes sheet-body">
+          <div class="brief-pane active" id="bp-dossier">
+            <div class="brief-flex">
+              <div class="brief-side"><div id="br-portrait"></div><div class="b-texts"><div class="b-name" id="br-cname"></div><div class="b-role" id="br-crole"></div><div class="b-quote" id="br-cquote"></div></div></div>
+              <div class="brief-side enemy"><div id="br-eportrait"></div><div class="b-texts"><div class="b-name" id="br-ename"></div><div class="b-role" id="br-erole"></div><div class="b-quote" id="br-equote"></div></div></div>
+            </div>
+            <p id="br-brief"></p>
+          </div>
+          <div class="brief-pane" id="bp-map">
+            <div class="brief-map-card">
+              <img id="br-map-img" src="./maps/steppe.jpg" alt="Превью карты"/>
+              <div class="bmc-overlay">
+                <div class="bmc-top"><strong id="br-map-name">—</strong><span class="bmc-badge" id="br-map-mood">—</span></div>
+                <div class="bmc-desc" id="br-map-desc">—</div>
+                <div class="bmc-coords" id="br-map-coords">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="brief-pane" id="bp-deploy">
+            <ol class="brief-steps" id="br-steps"></ol>
+            <div class="brief-rec" id="br-rec"></div>
+          </div>
+          <div class="brief-pane" id="bp-controls">
+            <div class="controls-grid">
+              <div class="cg-row"><span>Курс / свайп · Крен A/D</span><span><kbd>Мышь / Свайп</kbd></span></div>
+              <div class="cg-row"><span>Режим оружия · Оптика/Зум</span><span><kbd>H</kbd> → <kbd>V / Колесо</kbd></span></div>
+              <div class="cg-row"><span>Огонь · LOCK ПКМ · ЛТЦ · Когти</span><span><kbd>ЛКМ/ПКМ</kbd> <kbd>G·K</kbd></span></div>
+              <div class="cg-row"><span>Пушка · Ракета (A/A / A/G) · ТВП</span><span><kbd>Z·X·T</kbd></span></div>
+              <div class="cg-row"><span>Бомбоприцел · Способн. Q/E</span><span><kbd>B</kbd> <kbd>Q/E → ЛКМ</kbd></span></div>
+              <div class="cg-row"><span>Взлёт / Посадка · Обзор · Радар</span><span><kbd>Space/F·C·R</kbd></span></div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="br-start">В БОЙ</button><button class="btn" id="br-back">НАЗАД</button></div></div>`;
+      <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="br-start">${STI.battle}<span>В БОЙ</span></button><button class="btn" id="br-back">НАЗАД</button></div></div>`;
+    b.querySelectorAll('.btab').forEach(tb=>tb.addEventListener('click',()=>this.setBriefTab(tb.dataset.tab)));
     const p=this.el('div','pause-modal','modal');
     p.innerHTML=`<div class="sheet glass lg-modal" style="text-align:center">
       <div class="sheet-head"><h2>ПАУЗА</h2><div class="sub" id="pause-sub"></div></div>
@@ -208,18 +286,18 @@ export class Hangar{
       <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="res-next">СЛЕДУЮЩАЯ ОПЕРАЦИЯ</button><button class="btn" id="res-hangar">В АНГАР</button><button class="btn" id="res-retry">ЕЩЁ РАЗ</button></div></div>`;
     const cm=this.el('div','controls-modal','modal');
     cm.innerHTML=`<div class="sheet glass lg-modal">
-      <div class="sheet-head"><h2>УПРАВЛЕНИЕ</h2><div class="sub">Мышь — курс 360° · Alt — курсор · V — прицел · B — бомбоприцел · T — ТВП</div></div>
+      <div class="sheet-head"><h2>УПРАВЛЕНИЕ</h2><div class="sub">Мышь — полёт · H — режим оружия · V — оптика внутри режима · Alt — курсор</div></div>
       <div class="sheet-body"><div class="controls-grid">
         <div class="cg-row"><span>Курс 360° / петли · обзор</span><span><kbd>Мышь</kbd> · <kbd>C</kbd></span></div>
         <div class="cg-row"><span>Тяга / крен-бочка / форсаж</span><kbd>W·S / A·D / Shift</kbd></div>
-        <div class="cg-row"><span>Огонь / пуск ракеты в лок</span><kbd>ЛКМ</kbd></div>
-        <div class="cg-row"><span>Лок / сброс цели у перекрестия</span><kbd>ПКМ</kbd></div>
-        <div class="cg-row"><span>Пушка · Ракета (В-В / В-З)</span><span><kbd>Z</kbd> · <kbd>X</kbd></span></div>
-        <div class="cg-row"><span>ЛТЦ (флейрс) · Когти</span><span><kbd>G</kbd> · <kbd>K / СКМ</kbd></span></div>
-        <div class="cg-row"><span>Оптика/ГСН · Зум · ТВП</span><span><kbd>V</kbd> · <kbd>Колесо</kbd> · <kbd>T</kbd></span></div>
+        <div class="cg-row"><span>Режим оружия (горизонт фиксац.)</span><kbd>H</kbd></div>
+        <div class="cg-row"><span>Оптика / Зум (только в [H] / [B])</span><span><kbd>V</kbd> · <kbd>Колесо</kbd></span></div>
+        <div class="cg-row"><span>Огонь · LOCK ПКМ цели ГСН</span><span><kbd>ЛКМ</kbd> · <kbd>ПКМ</kbd></span></div>
+        <div class="cg-row"><span>Пушка · Ракета (A/A / A/G)</span><span><kbd>Z</kbd> · <kbd>X</kbd></span></div>
+        <div class="cg-row"><span>ЛТЦ · Когти · ТВП FLIR</span><span><kbd>G</kbd> · <kbd>K</kbd> · <kbd>T</kbd></span></div>
         <div class="cg-row"><span>Бомбоприцел (выравн. + упрежд.)</span><kbd>B</kbd></div>
         <div class="cg-row"><span>Способности (прицел → пуск)</span><span><kbd>Q</kbd> / <kbd>E</kbd> (→ <kbd>ЛКМ</kbd>)</span></div>
-        <div class="cg-row"><span>Взлёт / Посадка · Турель · Радар</span><span><kbd>Space</kbd>/<kbd>F</kbd> · <kbd>H</kbd>/<kbd>R</kbd></span></div>
+        <div class="cg-row"><span>Взлёт / Посадка · Радар · Карта</span><span><kbd>Space</kbd>/<kbd>F</kbd> · <kbd>R</kbd>/<kbd>M</kbd></span></div>
       </div></div>
       <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="controls-close">ПОНЯТНО</button></div></div>`;
     const sm=this.el('div','settings-modal','modal');
@@ -235,11 +313,8 @@ export class Hangar{
           <div class="set-pills" id="set-diff-row"></div>
         </div>
         <div class="set-group">
-          <div class="set-lbl">АУДИО И МУЗЫКА</div>
-          <div class="set-pills">
-            <button class="btn" id="set-audio-btn">ЗВУК: ВЫКЛ</button>
-            <button class="btn" id="set-radio-btn">МУЗЫКА: ВЫКЛ</button>
-          </div>
+          <div class="set-lbl">АУДИО И РАЦИЯ</div>
+          <div class="set-pills"><button class="btn" id="set-audio-btn">ЗВУК: ВЫКЛ</button></div>
         </div>
       </div>
       <div class="sheet-foot brief-btns">
@@ -250,7 +325,6 @@ export class Hangar{
     $('settings-close').addEventListener('click',()=>this.closeModal('settings-modal'));
     $('set-controls-btn').addEventListener('click',()=>{this.closeModal('settings-modal');this.openModal('controls-modal');});
     $('set-audio-btn').addEventListener('click',()=>{if(this.cb.onToggleAudio)this.cb.onToggleAudio();this.refreshSettings();});
-    $('set-radio-btn').addEventListener('click',()=>{if(this.cb.onToggleRadio)this.cb.onToggleRadio();setTimeout(()=>this.refreshSettings(),250);});
     $('set-reset-btn').addEventListener('click',()=>{this.closeModal('settings-modal');if(this.cb.onResetProgress)this.cb.onResetProgress();});
     $('catalog-close').addEventListener('click',()=>this.closeModal('catalog-modal'));
     $('controls-close').addEventListener('click',()=>this.closeModal('controls-modal'));
@@ -273,22 +347,30 @@ export class Hangar{
   openModal(id){$(id).classList.add('on');}
   closeModal(id){$(id).classList.remove('on');}
   closeAllModals(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));}
-  stepFaction(delta){
-    const order=['wagner','ru','ukr','africa'];
-    const i=order.indexOf(this.faction);
+  stepCountry(delta){
+    const order=['russia','ukraine','usa','nato','mideast'];
+    const i=order.indexOf(this.country);
     const next=order[((i<0?0:i)+delta+order.length)%order.length];
-    this.selectFaction(next);
+    this.country=next;
+    const c=COUNTRIES[next];
+    if(c?.units?.length)this.selectFaction(c.units[0]);
   }
+  stepUnitInCountry(delta){
+    const c=countryOfFaction(this.faction);
+    const units=c?.units||['wagner'];
+    const i=units.indexOf(this.faction);
+    this.selectFaction(units[((i<0?0:i)+delta+units.length)%units.length]);
+  }
+  stepFaction(delta){this.stepCountry(delta);}
   selectFaction(fid){
-    this.faction=fid;
-    this.refresh();if(this.cb.onSelectFaction)this.cb.onSelectFaction(fid);
+    this.faction=FACTIONS[fid]?fid:'wagner';
+    const c=countryOfFaction(this.faction);
+    this.country=c.id;
+    this.refresh();if(this.cb.onSelectFaction)this.cb.onSelectFaction(this.faction);
   }
-  openSettings(){
-    this.refreshSettings();
-    this.openModal('settings-modal');
-  }
+  openSettings(){this.refreshSettings();this.openModal('settings-modal');}
   refreshSettings(){
-    const st=this.cb.getSettingsState?this.cb.getSettingsState():{preset:'HIGH',diff:'normal',audio:false,radio:false};
+    const st=this.cb.getSettingsState?this.cb.getSettingsState():{preset:'HIGH',diff:'normal',audio:false};
     const pr=$('set-presets');
     if(pr){
       const presets=[{name:'ULTRA',desc:'DPR 1.5 · Bloom · тени 2048'},{name:'HIGH',desc:'DPR 1.0 · Bloom · 120 FPS'},{name:'PERF',desc:'DPR 0.9 · макс FPS · без HDR'}];
@@ -313,13 +395,9 @@ export class Hangar{
       }
     }
     const ab=$('set-audio-btn');if(ab){ab.textContent='ЗВУК: '+(st.audio?'ВКЛ':'ВЫКЛ');ab.classList.toggle('selected',!!st.audio);}
-    const rb=$('set-radio-btn');if(rb){rb.textContent='МУЗЫКА: '+(st.radio?'ЭФИР':'ВЫКЛ');rb.classList.toggle('selected',!!st.radio);}
   }
-  pageForBird(id){
-    const i=BIRDS.findIndex(b=>b.id===id);
-    return i>=0?i:0;
-  }
-  renderStripPage(){/* совместимость со старыми QA-хуками */}
+  pageForBird(id){const i=BIRDS.findIndex(b=>b.id===id);return i>=0?i:0;}
+  renderStripPage(){}
   stepBird(delta){
     const idx=BIRDS.findIndex(b=>b.id===this.selectedBird);
     const nextIdx=((idx<0?0:idx)+delta+BIRDS.length)%BIRDS.length;
@@ -343,20 +421,28 @@ export class Hangar{
   refresh(){
     const idx=BIRDS.findIndex(x=>x.id===this.selectedBird);
     const b=BIRDS[idx<0?0:idx];if(!b)return;
-    const fac=FACTIONS[this.faction];
-    $('ab-name').textContent=fac.name;$('ab-call').textContent=fac.callsign;
+    const fac=FACTIONS[this.faction]||FACTIONS.wagner;
+    const ctry=countryOfFaction(this.faction);
+    $('ab-name').textContent=`${ctry.name} · ${fac.name}`;
+    $('ab-call').textContent=fac.callsign;
     $('ab-name').style.color=fac.color;
     $('ab-ico').innerHTML=FAC_ICON[this.faction]||FAC_ICON.wagner;
     $('ab-ico').style.color=fac.color;
     const fsw=$('faction-switcher');if(fsw)fsw.style.setProperty('--fac-col',fac.color);
 
-    // Обновляем центральный свитчер со стрелками ◀ ▶
+    const up=$('unit-pills');
+    if(up){
+      up.innerHTML=ctry.units.map(uid=>{
+        const f=FACTIONS[uid];if(!f)return '';
+        return `<button type="button" class="unit-pill${uid===this.faction?' selected':''}" data-u="${uid}">${f.short}</button>`;
+      }).join('');
+      up.querySelectorAll('.unit-pill').forEach(btn=>btn.addEventListener('click',()=>this.selectFaction(btn.dataset.u)));
+    }
+
     const swName=$('sw-name'),swCount=$('sw-count'),swCls=$('sw-cls');
     if(swName)swName.textContent=b.name;
     if(swCount)swCount.textContent=`${String((idx<0?0:idx)+1).padStart(2,'0')} / ${BIRDS.length}`;
-    if(swCls){
-      swCls.innerHTML=`<span style="color:${CLS_COLOR[b.cls]||'#7ad0ff'};display:inline-flex;align-items:center;gap:4px">${CLS_ICON[b.cls]||''}${CLASSES[b.cls]}</span>`;
-    }
+    if(swCls)swCls.innerHTML=`<span style="color:${CLS_COLOR[b.cls]||'#7ad0ff'};display:inline-flex;align-items:center;gap:4px">${CLS_ICON[b.cls]||''}${CLASSES[b.cls]}</span>`;
 
     $('bc-name').textContent=b.name;$('bc-latin').textContent=b.latin;
     const perkEl=$('bc-perk');if(perkEl)perkEl.textContent=b.perk||b.desc;
@@ -365,38 +451,47 @@ export class Hangar{
     const st=b.stats;
     const SI={
       spd:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 15a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 15l4-5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      acc:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M13 3L6 13h5l-1 8 8-11h-5z" fill="currentColor"/></svg>',
       mnv:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M20 12a8 8 0 1 1-2.4-5.7M18 3v4h-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      arm:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="currentColor" opacity=".9"/></svg>',
-      stam:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M20 4C11 5 5 11 4 20c9-1 15-7 16-16z" fill="currentColor" opacity=".9"/></svg>'
+      arm:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="currentColor" opacity=".9"/></svg>'
     };
-    $('bc-stats').innerHTML=[['СКОРОСТЬ',st.spd,SI.spd],['МАНЁВР',st.mnv,SI.mnv],['БРОНЯ',st.arm,SI.arm],['СТАМИНА',st.stam,SI.stam]]
+    $('bc-stats').innerHTML=[['СКОРОСТЬ',st.spd,SI.spd],['УСКОР.',st.acc||50,SI.acc],['МАНЁВР',st.mnv,SI.mnv],['БРОНЯ',st.arm,SI.arm]]
       .map(([n,v,ico])=>`<div class="stat-row" title="${n}"><span class="stat-ico">${ico}</span><span class="stat-lbl">${n}</span><div class="stat-track"><div class="stat-fill" style="width:${Math.min(100,v)}%"></div></div><b>${v}</b></div>`).join('');
     const chipEl=$('bc-class-chip');
     chipEl.innerHTML=`${CLS_ICON[b.cls]||''}<span>${CLASSES[b.cls]}</span>`;
     chipEl.style.setProperty('--cls',CLS_COLOR[b.cls]||'#7ad0ff');
     const PI=[
-      '<svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="14" r="6" fill="currentColor"/><path d="M9 9a4 4 0 0 1 6 0" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M3 12h18M6 12V8M12 12V6M18 12V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M3 19L9 8l4 6 3-4 5 9z" fill="currentColor"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M4 15a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 15l5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M3 8h9a3 3 0 1 1-3 3M2 12h13M4 16h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 3v10M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M20 12a8 8 0 1 1-2.4-5.7M18 3v4h-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
-      '<svg viewBox="0 0 24 24" width="13" height="13"><circle cx="9" cy="6" r="2.2" fill="currentColor"/><path d="M9 9v5l3 6M9 14l-3 6M6 11l4-1 3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+      '<svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="14" r="6" fill="currentColor"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M3 12h18M6 12V8M12 12V6M18 12V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M3 19L9 8l4 6 3-4 5 9z" fill="currentColor"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 15a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 15l5-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M3 8h9a3 3 0 1 1-3 3M2 12h13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 3v10M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M13 2L6 13h5l-2 9 9-12h-6z" fill="currentColor"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 18l8-12 8 12" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 12a8 8 0 1 1 8 8" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M2 14Q12 6 22 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M20 12a8 8 0 1 1-2.4-5.7M18 3v4h-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 24 24" width="12" height="12"><circle cx="9" cy="6" r="2" fill="currentColor"/><path d="M9 9v5l3 6M9 14l-3 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
     ];
     $('bc-phys').innerHTML=[
       [b.mass+'кг','МАССА'],[b.span+'м','РАЗМАХ'],[b.ceiling+'м','ПОТОЛОК'],[b.max,'МАКС КМ/Ч'],
-      [b.cruise,'КРЕЙСЕР'],[b.stall,'СВАЛ'],[b.turn+'°/с','ВИРАЖ'],[b.ground+'м/с','БЕГ']
+      [b.cruise,'КРЕЙСЕР'],[b.stall,'СВАЛ'],[b.accel,'РАЗГОН М/С²'],[b.climb,'СКОРОП.'],
+      [b.roll+'°/с','КРЕН'],[b.glide+':1','КАЧЕСТВО'],[b.turn+'°/с','ВИРАЖ'],[b.ground+'м/с','БЕГ']
     ].map(([v,l],i)=>`<div class="phys-tile" title="${l}">${PI[i]}<div class="pv">${v}</div><div class="pl">${l}</div></div>`).join('');
     $('bc-abilities').innerHTML=`
       <div class="ab-pill">${STI.spec}<span><b>Q</b> ${b.specName}</span></div>
       <div class="ab-pill ult">${STI.ult}<span><b>E</b> ${b.ultName}</span></div>`;
+
     const ICONS={
       burst:'<path d="M4 14h12M13 10l7 4-7 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="6" cy="14" r="2.4" fill="currentColor"/>',
       rapid:'<path d="M3 11h18M3 17h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="11" r="2" fill="currentColor"/>',
       slug:'<path d="M4 14h11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M15 8l7 6-7 6z" fill="currentColor"/>',
       rocket:'<path d="M3 17Q12 6 21 5Q18 16 9 20z" fill="currentColor"/>',
       missile:'<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2a10 10 0 0 1 8 5M12 22a10 10 0 0 1-8-5" stroke="currentColor" stroke-width="2" fill="none"/>',
+      arh:'<circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>',
+      atgm:'<path d="M3 12h15l3-3v6l-3-3" fill="currentColor"/><path d="M6 7l3 5-3 5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+      swarm:'<circle cx="7" cy="8" r="2.5" fill="currentColor"/><circle cx="15" cy="9" r="2.5" fill="currentColor"/><circle cx="11" cy="16" r="2.5" fill="currentColor"/>',
       bomb:'<ellipse cx="10" cy="15" rx="6" ry="7" fill="currentColor" transform="rotate(-30 10 15)"/><path d="M14 8l5-4 2 3" stroke="currentColor" stroke-width="1.8" fill="none"/>',
       cluster:'<circle cx="8" cy="9" r="3" fill="currentColor"/><circle cx="16" cy="8" r="2.6" fill="currentColor"/><circle cx="12" cy="16" r="3.2" fill="currentColor"/>',
       seed:'<path d="M12 3Q20 12 12 21Q4 12 12 3z" fill="currentColor"/>',
@@ -414,11 +509,26 @@ export class Hangar{
     list.forEach((w,i)=>{
       const btn=document.createElement('button');
       btn.className='btn weapon-opt'+(i===selIdx?' selected':'');
-      const bar=(label,val,max,cls)=>`<span class="wbar"><span class="wl">${label}</span><span class="wt"><span class="wf ${cls}" style="width:${Math.min(100,val/max*100)}%"></span></span><span class="wv">${val}</span></span>`;
+      const bar=(label,val,max,cls,unit='')=>`<span class="wbar"><span class="wl">${label}</span><span class="wt"><span class="wf ${cls}" style="width:${Math.min(100,val/max*100)}%"></span></span><span class="wv">${val}${unit}</span></span>`;
+      const isMissile=['missile','arh','atgm','swarm','rocket','seed'].includes(w.kind);
+      const isBomb=['bomb','cluster','mine'].includes(w.kind);
+      let barsHtml='';
+      let statsText='';
+      if(isMissile){
+        const roleTag=w.role==='air'?'A/A · В-В':w.role==='ground'?'A/G · В-З':'В-В/В-З';
+        barsHtml=`${bar('БЧ',w.warheadKg||Math.round(w.dmg*0.18),28,'dmg','кг')}${bar('G',w.maxG||22,55,'rof','G')}`;
+        statsText=`${roleTag} · ${w.realVel||w.speed} м/с · ${w.guidance||'ГСН'}${w.aoe?' · R'+w.aoe+'м':''}${w.count>1?' · ×'+w.count:''}`;
+      }else if(isBomb){
+        barsHtml=`${bar('БЧ',w.warheadKg||Math.round(w.dmg*2.2),520,'dmg','кг')}${bar('ЗОНА',w.aoe||16,24,'rof','м')}`;
+        statsText=`СБРОС · БЧ ${w.warheadKg||250} кг · Фугас R${w.aoe||16}м${w.count>1?' · кассета ×'+w.count:''}`;
+      }else{
+        barsHtml=`${bar('УРН',w.dmg,70,'dmg')}${bar('ТЕМП',w.rpm||Math.round(w.rof*60),6000,'rof')}${bar('ОТД',w.recoil,8,'rec')}`;
+        statsText=`${w.caliber||w.realVel+' м/с'} · ${w.rpm||Math.round(w.rof*60)} в/м · ${w.realVel||w.speed} м/с`;
+      }
       btn.innerHTML=`<span class="w-ico"><svg viewBox="0 0 24 24" width="20" height="20">${ICONS[w.kind]||ICONS.default}</svg></span>
         <span class="w-main"><span class="w-name">${w.name.split(' — ')[1]||w.name}</span>
-        <span class="w-bars">${bar('УРН',w.dmg,60,'dmg')}${bar('ТМП',w.rof,14,'rof')}${bar('ОТД',w.recoil,10,'rec')}</span>
-        <span class="w-stats">DPS ${w.dps} · ${w.speed} м/с${w.homing?' · НАВ':''}${w.aoe?' · R'+w.aoe+'м':''}${w.count>1?' · ×'+w.count:''}</span></span>`;
+        <span class="w-bars">${barsHtml}</span>
+        <span class="w-stats">${statsText}</span></span>`;
       btn.addEventListener('click',()=>this.loadoutTab==='rockets'?this.selectRocket(i):this.selectWeapon(i));
       wl.appendChild(btn);
     });
@@ -426,13 +536,6 @@ export class Hangar{
   }
   setStatusWeather(){}
   setStatusMission(){}
-  setStatusRadio(text){
-    const e=$('st-radio');if(!e)return;
-    const lbl=text==='ON AIR'?'ЭФИР':'ВЫКЛ';
-    e.innerHTML=`${STI.radio}<span class="sc-lbl">МУЗЫКА</span><b>${lbl}</b>`;
-    e.classList.toggle('active',text==='ON AIR');
-    if($('settings-modal')?.classList.contains('on'))this.refreshSettings();
-  }
   setStatusAudio(on){
     const e=$('st-audio');if(!e)return;
     e.innerHTML=`${STI.audio}<span class="sc-lbl">ЗВУК</span><b>${on?'ВКЛ':'ВЫКЛ'}</b>`;
@@ -445,61 +548,110 @@ export class Hangar{
   }
   setStatusQuality(){if($('settings-modal')?.classList.contains('on'))this.refreshSettings();}
   openMissions(keepPage=false){
-    if(!keepPage)this.missionPage=0;
+    const trainDone=this.cb.isTrainingDone?this.cb.isTrainingDone():false;
+    if(!keepPage){
+      this.missionPage=0;
+      if(!trainDone)this.missionFilter='train';
+      else if(!['train','russia','ukraine','usa','nato'].includes(this.missionFilter))this.missionFilter='russia';
+    }
     this.renderMissionsPage();
-    this.setStatusMission('ОПЕРАЦИИ');
     this.openModal('missions-modal');
+  }
+  setBriefTab(tab='dossier'){
+    this.briefTab=tab;
+    document.querySelectorAll('#brief-modal .btab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    document.querySelectorAll('#brief-modal .brief-pane').forEach(p=>p.classList.toggle('active',p.id==='bp-'+tab));
   }
   renderMissionsPage(){
     const list=$('mission-list');if(!list)return;
+    const trainDone=this.cb.isTrainingDone?this.cb.isTrainingDone():false;
+    const completed=new Set(this.cb.getCompleted?this.cb.getCompleted():[]);
+    const sub=$('missions-sub');
+    if(sub){
+      sub.style.color='';
+      sub.textContent=trainDone
+        ?`Пройдено ${completed.size} / ${MISSIONS.length} операций · Выберите страну`
+        :`Учебный полигон 01–03: завершите все 3 урока, чтобы разблокировать кампании стран`;
+    }
+    document.querySelectorAll('#mission-filters .mf-pill').forEach(p=>{
+      const pf=p.dataset.f;
+      p.classList.toggle('selected',pf===this.missionFilter);
+      const isLockTab=pf!=='train'&&!trainDone;
+      p.classList.toggle('locked-tab',isLockTab);
+      const base={train:'ОБУЧЕНИЕ',russia:'РОССИЯ',ukraine:'УКРАИНА',usa:'США',nato:'ЕС / НАТО'}[pf]||pf;
+      p.innerHTML=isLockTab?`${STI.lock}<span>${base}</span>`:base;
+    });
     const unlocked=this.cb.getUnlocked?this.cb.getUnlocked():99;
-    const per=6,pages=Math.ceil(MISSIONS.length/per);
+    const f=this.missionFilter||'train';
+    const filtered=MISSIONS.filter(m=>{
+      if(f==='train')return m.id<=3||!m.playerFaction;
+      const mc=COUNTRY_OF_MISSION[m.playerFaction]||'russia';
+      return mc===f;
+    });
+    const per=6,pages=Math.max(1,Math.ceil(filtered.length/per));
     this.missionPage=Math.max(0,Math.min(this.missionPage||0,pages-1));
-    const slice=MISSIONS.slice(this.missionPage*per,(this.missionPage+1)*per);
+    const slice=filtered.slice(this.missionPage*per,(this.missionPage+1)*per);
     $('missions-page').textContent=`${this.missionPage+1} / ${pages}`;
     $('missions-prev').disabled=this.missionPage<=0;
     $('missions-next').disabled=this.missionPage>=pages-1;
     list.innerHTML='';
     for(const m of slice){
       const map=mapById(m.mapId);const cmd=COMMANDERS[m.commander];
-      const locked=m.id>unlocked;
-      const card=document.createElement('div');card.className='mission-card'+(locked?' locked':'');
-      card.innerHTML=`<div class="mc-top"><span class="mc-num">${String(m.id).padStart(2,'0')} · ${m.act||map.name}</span>${locked?`<span class="mc-lock">${STI.lock}</span>`:''}</div>
+      const isDone=completed.has(m.id);
+      const locked=m.id>unlocked&&!isDone;
+      const card=document.createElement('div');card.className='mission-card'+(locked?' locked':'')+(isDone?' done':'');
+      card.innerHTML=`
+        <div class="mc-thumb-wrap"><img class="mc-thumb" src="./maps/${map.id}.jpg" alt="${map.name}"/>
+          <span class="mc-num">${String(m.id).padStart(2,'0')} · ${map.timeName}</span>
+          ${isDone?`<span class="mc-done">${STI.check}</span>`:(locked?`<span class="mc-lock">${STI.lock}</span>`:'')}
+        </div>
         <div class="mc-title">${m.title}</div>
-        <div class="mc-row"><span class="portrait-sm">${portraitSVG(m.commander,40)}</span>
-        <span class="mc-cmd">${cmd.name} · ${map.name}</span></div>`;
+        <div class="mc-row"><span class="portrait-sm">${portraitSVG(m.commander,38)}</span>
+        <span class="mc-cmd">${cmd.name}<small>${map.name}</small></span></div>`;
       card.addEventListener('click',()=>{this.selectedMission=m.id;this.closeModal('missions-modal');this.openBriefing(m);});
       list.appendChild(card);
     }
   }
   openBriefing(m){
     const map=mapById(m.mapId);const cmd=COMMANDERS[m.commander];
-    const enemyKey=m.bossKind==='valkyria'?'bossvalk':m.bossKind==='frigate'?'bossfrig':m.id===79?'bossvalk':m.id===80?'bossfrig':(m.enemy==='isis'?(m.id>=61&&m.id<=78?'tuareg':'isis'):m.enemy==='ukr'?'magyar':m.enemy==='ru'?'vks':'africa');
+    const enemyKey=m.bossKind==='valkyria'?'bossvalk':m.bossKind==='frigate'?'bossfrig':m.id===99?'bossvalk':m.id===100?'bossfrig':(m.enemy==='isis'?(m.id>=61&&m.id<=81?'tuareg':'isis'):m.enemy==='ukr'?'magyar':m.enemy==='ru'?'vks':m.enemy==='nato'?'nato':m.enemy==='usa'?'usa':'africa');
     const enemyCmd=COMMANDERS[enemyKey]||COMMANDERS.isis;
     if(m.playerFaction&&m.playerFaction!==this.faction)this.selectFaction(m.playerFaction);
+    const fac=FACTIONS[this.faction]||FACTIONS.wagner;
     $('br-title').textContent=`ОПЕРАЦИЯ ${String(m.id).padStart(2,'0')} · ${m.title.toUpperCase()}`;
-    $('br-sub').textContent=`${m.act?m.act+' · ':''}${map.name} · ${map.timeName} · ${FACTIONS[this.faction].name}`;
-    $('br-portrait').innerHTML=portraitSVG(m.commander,96);
+    $('br-sub').textContent=`${m.act?m.act+' · ':''}${map.name} · ${map.timeName} · ${m.playerFaction?fac.name:'УЧЕБНЫЙ БОРТ'}`;
+    $('br-portrait').innerHTML=portraitSVG(m.commander,92);
     $('br-cname').textContent=cmd.name;$('br-crole').textContent=cmd.role;$('br-cquote').textContent='«'+cmd.quote+'»';
-    $('br-eportrait').innerHTML=portraitSVG(enemyCommanderPortrait(m.enemy,m.id,m.bossKind),96);
+    $('br-eportrait').innerHTML=portraitSVG(enemyCommanderPortrait(m.enemy,m.id,m.bossKind),92);
     $('br-ename').textContent=enemyCmd.name;$('br-erole').textContent=enemyCmd.role;$('br-equote').textContent='«'+enemyCmd.quote+'»';
     $('br-brief').textContent=m.brief;
+    const mi=$('br-map-img');if(mi){mi.src=`./maps/${map.id}.jpg`;mi.alt=map.name;}
+    if($('br-map-name'))$('br-map-name').textContent=map.name;
+    if($('br-map-mood'))$('br-map-mood').textContent=map.timeName;
+    if($('br-map-desc'))$('br-map-desc').textContent=map.desc;
+    const diamKm=((WORLD_RADIUS*2)/1000).toFixed(0);
+    if($('br-map-coords'))$('br-map-coords').textContent=`ВЫСАДКА: X ${map.spawn.x} М · Z ${map.spawn.z} М · АРЕНА ${diamKm}×${diamKm} КМ`;
     const recBox=$('br-rec');
     if(recBox){
-      if(m.rec&&m.rec.birds){
-        const btns=m.rec.birds.map(id=>{
-          const b=BIRDS.find(x=>x.id===id);if(!b)return '';
+      const recs=m.recList?.length?m.recList:(m.rec?.birds||[]).map(id=>({id,why:m.rec?.why||''}));
+      if(recs.length){
+        const cards=recs.map(r=>{
+          const b=BIRDS.find(x=>x.id===r.id);if(!b)return '';
           const sel=b.id===this.selectedBird?' active':'';
-          return `<button type="button" class="rec-bird${sel}" data-bird="${b.id}">${b.name} <span>· ${CLASSES[b.cls]}</span></button>`;
+          return `<button type="button" class="rec-card${sel}" data-bird="${b.id}">
+            <div class="rc-top"><strong>${b.name}</strong><span>${CLASSES[b.cls]}</span></div>
+            <div class="rc-why">${r.why||b.perk||''}</div>
+          </button>`;
         }).join('');
-        recBox.innerHTML=`<div class="rec-head">РЕКОМЕНДОВАННЫЕ ПТИЦЫ</div><div class="rec-chips">${btns}</div><div class="rec-why">${m.rec.why||''}</div>`;
-        recBox.querySelectorAll('.rec-bird').forEach(btn=>btn.addEventListener('click',()=>{
+        recBox.innerHTML=`<div class="rec-head">РЕКОМЕНДОВАННЫЕ ПТИЦЫ (${recs.length})</div><div class="rec-cards">${cards}</div>`;
+        recBox.querySelectorAll('.rec-card').forEach(btn=>btn.addEventListener('click',()=>{
           this.selectBird(btn.dataset.bird);
-          recBox.querySelectorAll('.rec-bird').forEach(x=>x.classList.toggle('active',x.dataset.bird===btn.dataset.bird));
+          recBox.querySelectorAll('.rec-card').forEach(x=>x.classList.toggle('active',x.dataset.bird===btn.dataset.bird));
         }));
       }else recBox.innerHTML='';
     }
     $('br-steps').innerHTML=m.steps.map(s=>`<li>${s.text}</li>`).join('');
+    this.setBriefTab('dossier');
     this.openModal('brief-modal');
   }
   showPause(sub,presets,currentPreset,onPreset){

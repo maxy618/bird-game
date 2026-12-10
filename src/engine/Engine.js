@@ -16,7 +16,7 @@ export class Engine{
     this.renderer.shadowMap.type=THREE.PCFShadowMap;
     container.appendChild(this.renderer.domElement);
     this.scene=new THREE.Scene();
-    this.camera=new THREE.PerspectiveCamera(86,1,0.28,6000);
+    this.camera=new THREE.PerspectiveCamera(86,1,0.28,24000);
     this.camera.position.set(0,6,14);
     this.preset=PRESETS.high;
     this.pipeline=null;
@@ -53,7 +53,7 @@ export class Engine{
   setMood(mood,focus){
     if(this.skyMesh){this.scene.remove(this.skyMesh);this.skyMesh.geometry.dispose();this.skyMesh.material.dispose();}
     const mat=skyMaterial(mood);
-    this.skyMesh=new THREE.Mesh(new THREE.SphereGeometry(4200,32,16),mat);
+    this.skyMesh=new THREE.Mesh(new THREE.SphereGeometry(15000,32,16),mat);
     this.skyMesh.frustumCulled=false;
     this.scene.add(this.skyMesh);
     const cacheKey=`${mood.skyTop}_${mood.skyMid}_${mood.skyBot}`;
@@ -67,7 +67,7 @@ export class Engine{
       this.scene.environment=tex;
       this.scene.environmentIntensity=0.85;
     }catch(e){}
-    this.scene.fog=new THREE.FogExp2(mood.fogColor,mood.fogDensity);
+    this.scene.fog=new THREE.FogExp2(mood.fogColor,Math.max(0.00009,(mood.fogDensity||0.0005)*0.30));
     this.sun.color.set(mood.sunColor);
     this.sun.intensity=(mood.sunI2??2.6)*1.08;
     const d=mood.sunDir;

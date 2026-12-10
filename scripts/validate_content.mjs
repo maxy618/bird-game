@@ -8,7 +8,7 @@ const WARNS = [];
 const WATER_BIOMES = new Set(['dam', 'coast', 'canyon', 'jungle', 'steppe']);
 const VALID_BIOMES = new Set(['desert', 'steppe', 'city', 'airbase', 'dam', 'canyon', 'arctic', 'jungle', 'coast', 'quarry']);
 const VALID_MOODS = new Set(['day', 'dawn', 'golden', 'sunset', 'night', 'arctic', 'jungle', 'storm']);
-const VALID_STEPS = new Set(['kill_tag', 'kill_target', 'stealth_kill', 'perch', 'perch_call', 'reach', 'defend', 'boss_nodes', 'boss']);
+const VALID_STEPS = new Set(['action', 'kill_tag', 'kill_target', 'stealth_kill', 'perch', 'perch_call', 'reach', 'defend', 'boss_nodes', 'boss']);
 const VALID_TAGS = new Set(['technical', 'aa', 'tank', 'bmp', 'grad', 'boat', 'groundBird', 'heli', 'corvette', 'jet']);
 
 const mapMap = new Map(MAPS.map(m => [m.id, m]));
@@ -74,9 +74,11 @@ for (const m of MISSIONS) {
       }
     }
   }
-  for (const bid of (m.rec?.birds || [])) {
-    if (!birdIds.has(bid)) ERRORS.push(`Mission ${m.id}: recommended bird "${bid}" missing in BirdSpecs.js`);
+  for (const r of (m.recList || [])) {
+    if (!birdIds.has(r.id)) ERRORS.push(`Mission ${m.id}: recommended bird "${r.id}" missing in BirdSpecs.js`);
+    if (!r.why) ERRORS.push(`Mission ${m.id}: recommended bird "${r.id}" missing individual why reason`);
   }
+  if ((m.recList || []).length < 3) ERRORS.push(`Mission ${m.id}: expected 3 individually explained recommended birds, got ${(m.recList || []).length}`);
   const r = m.radio || {};
   checkRadio(`Mission ${m.id}.start`, r.start);
   if (r.onStep) for (const [k, arr] of Object.entries(r.onStep)) checkRadio(`Mission ${m.id}.step${k}`, arr);

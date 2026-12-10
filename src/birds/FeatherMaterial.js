@@ -92,109 +92,134 @@ export function featherGeometry(len,wid){
   return g;
 }
 
-export function patchTexture(factionId,accentCss){
-  const kind=factionId||'wagner';
-  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  const field={wagner:'#17181c',ru:'#101a2b',ukr:'#1a2436',africa:'#221a0d',isis:'#0a0a0a'}[kind]||'#17181c';
-  x.fillStyle=field;x.fillRect(0,0,128,128);
-  x.strokeStyle=accentCss;x.lineWidth=4;x.strokeRect(5,5,118,118);
-  x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1.5;x.strokeRect(11,11,106,106);
-  const star=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*0.42:r,a=-Math.PI/2+i*Math.PI/5;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.fill();};
-  if(kind==='wagner'||kind==='skull'){
-    x.fillStyle='#e8e4da';
-    x.beginPath();x.arc(64,50,26,0,Math.PI*2);x.fill();
-    x.fillRect(48,62,32,19);
-    x.fillStyle='#17181c';
-    x.beginPath();x.arc(54,51,7,0,Math.PI*2);x.arc(74,51,7,0,Math.PI*2);x.fill();
-    x.beginPath();x.moveTo(64,56);x.lineTo(59,66);x.lineTo(69,66);x.closePath();x.fill();
-    x.fillRect(60,66,8,12);
-    x.fillStyle='#c43a2a';x.fillRect(24,100,80,10);x.fillRect(24,15,80,6);
-    x.fillStyle='#fff';x.font='700 10px monospace';x.textAlign='center';x.fillText('ЧВК ВАГНЕР',64,95);
-  }else if(kind==='ru'){
-    // Триколор-полоса + звезда ВКС РФ
-    x.fillStyle='#f0f2f6';x.fillRect(22,15,84,5);
-    x.fillStyle='#2a68d8';x.fillRect(22,20,84,5);
-    x.fillStyle='#d8322a';x.fillRect(22,25,84,5);
-    star(64,62,23,'#e83028');
-    x.strokeStyle='#ffffff';x.lineWidth=2;x.stroke();
-    x.fillStyle='#eef4ff';x.font='700 12px monospace';x.textAlign='center';x.fillText('ВС РФ · ВКС',64,108);
-  }else if(kind==='ukr'){
-    x.fillStyle='#2a5fa8';x.beginPath();x.moveTo(32,20);x.lineTo(96,20);x.lineTo(96,60);x.lineTo(64,74);x.lineTo(32,60);x.closePath();x.fill();
-    x.fillStyle='#ffd24d';x.beginPath();x.moveTo(32,60);x.lineTo(96,60);x.lineTo(96,74);x.lineTo(64,94);x.lineTo(32,74);x.closePath();x.fill();
-    x.strokeStyle='#eef2f8';x.lineWidth=5;x.lineCap='round';
-    x.beginPath();x.moveTo(64,26);x.lineTo(64,72);x.stroke();
-    x.beginPath();x.moveTo(48,34);x.quadraticCurveTo(48,56,64,56);x.quadraticCurveTo(80,56,80,34);x.stroke();
-    x.beginPath();x.moveTo(41,26);x.lineTo(41,44);x.moveTo(87,26);x.lineTo(87,44);x.stroke();
-    x.fillStyle='#ffd24d';x.font='700 12px monospace';x.textAlign='center';x.fillText('ВСУ',64,112);
-  }else if(kind==='africa'){
-    x.strokeStyle='#c9a35c';x.lineWidth=4;
-    x.beginPath();x.moveTo(30,18);x.lineTo(98,18);x.lineTo(98,64);x.quadraticCurveTo(98,90,64,104);x.quadraticCurveTo(30,90,30,64);x.closePath();x.stroke();
-    x.fillStyle='#e8b64d';x.beginPath();x.arc(64,46,14,0,Math.PI*2);x.fill();
-    x.fillStyle='#c9a35c';
-    x.beginPath();x.moveTo(38,88);x.lineTo(50,78);x.lineTo(62,88);x.lineTo(74,78);x.lineTo(88,88);x.lineTo(88,96);x.lineTo(38,96);x.closePath();x.fill();
-    x.fillStyle='#f0d9a0';x.font='700 11px monospace';x.textAlign='center';x.fillText('АФРИКА',64,114);
-  }else{
-    x.fillStyle='#e8e8e8';
-    x.beginPath();x.moveTo(24,84);x.lineTo(64,40);x.lineTo(104,84);x.lineTo(92,84);x.lineTo(64,56);x.lineTo(36,84);x.closePath();x.fill();
-    x.fillRect(30,96,68,5);
+function drawStar(x,px,py,r,col){
+  x.fillStyle=col;x.beginPath();
+  for(let i=0;i<10;i++){
+    const rr=i%2?r*0.40:r,a=-Math.PI/2+i*Math.PI/5;
+    const qx=px+Math.cos(a)*rr,qy=py+Math.sin(a)*rr;
+    i?x.lineTo(qx,qy):x.moveTo(qx,qy);
   }
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+  x.closePath();x.fill();
 }
 
-export function shemagTexture(){
+export function shemagTexture(indigo=false){
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  x.fillStyle='#c9a876';x.fillRect(0,0,128,128);
-  x.strokeStyle='#8a6f45';x.lineWidth=3;
+  x.fillStyle=indigo?'#202a46':'#c9a876';x.fillRect(0,0,128,128);
+  x.strokeStyle=indigo?'#3f5488':'#8a6f45';x.lineWidth=3;
   for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke();}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
 
 const markCache=new Map();
-export function factionMarkTexture(factionId,accentCss){
+export function factionMarkTexture(factionId,accentCss='#ff5a3c'){
   const kind=factionId||'wagner';
   const key=kind+'_'+accentCss;
   if(markCache.has(key))return markCache.get(key);
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
-  const cx=128,cy=118;
+  const cx=128,cy=128;
   x.clearRect(0,0,256,256);
-  x.fillStyle='rgba(12,12,14,0.92)';x.beginPath();x.arc(cx,cy,92,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(12,15,21,0.92)';x.beginPath();x.arc(cx,cy,106,0,Math.PI*2);x.fill();
   x.lineWidth=10;x.strokeStyle=accentCss;x.stroke();
-  x.lineWidth=3;x.strokeStyle='rgba(255,255,255,0.82)';x.beginPath();x.arc(cx,cy,78,0,Math.PI*2);x.stroke();
-  const star=(px,py,r,col)=>{x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*0.42:r,a=-Math.PI/2+i*Math.PI/5;const qx=px+Math.cos(a)*rr,qy=py+Math.sin(a)*rr;i?x.lineTo(qx,qy):x.moveTo(qx,qy);}x.closePath();x.fill();};
+  x.lineWidth=3;x.strokeStyle='rgba(255,255,255,0.78)';x.beginPath();x.arc(cx,cy,92,0,Math.PI*2);x.stroke();
+
   if(kind==='wagner'){
-    x.fillStyle='#e8e4da';x.beginPath();x.arc(cx,cy-18,42,0,Math.PI*2);x.fill();x.fillRect(cx-26,cy+12,52,30);
-    x.fillStyle='#17181c';x.beginPath();x.arc(cx-17,cy-20,11,0,Math.PI*2);x.arc(cx+17,cy-20,11,0,Math.PI*2);x.fill();
-    x.beginPath();x.moveTo(cx,cy-8);x.lineTo(cx-8,cy+8);x.lineTo(cx+8,cy+8);x.closePath();x.fill();x.fillRect(cx-6,cy+12,12,20);
-    x.fillStyle='#e8e4da';for(let i=0;i<4;i++)x.fillRect(cx-20+i*11,cy+42,6,14);
-    x.fillStyle='#c43a2a';x.fillRect(cx-54,cy+62,108,14);
-    x.fillStyle='#fff';x.font='700 15px monospace';x.textAlign='center';x.fillText('ВАГНЕР',cx,cy+73);
+    x.fillStyle='#e8e4da';x.beginPath();x.arc(cx,cy-18,38,0,Math.PI*2);x.fill();x.fillRect(cx-24,cy+10,48,28);
+    x.fillStyle='#17181c';x.beginPath();x.arc(cx-15,cy-20,10,0,Math.PI*2);x.arc(cx+15,cy-20,10,0,Math.PI*2);x.fill();
+    x.beginPath();x.moveTo(cx,cy-8);x.lineTo(cx-7,cy+7);x.lineTo(cx+7,cy+7);x.closePath();x.fill();x.fillRect(cx-5,cy+12,10,18);
+    x.fillStyle='#c43a2a';x.fillRect(cx-52,cy+52,104,13);
+    x.fillStyle='#fff';x.font='700 15px monospace';x.textAlign='center';x.fillText('ВАГНЕР',cx,cy+63);
   }else if(kind==='ru'){
-    // Триколор + красная звезда ВКС в белой кайме
-    x.fillStyle='#f4f6fa';x.fillRect(cx-54,cy-54,108,8);
-    x.fillStyle='#2a68d8';x.fillRect(cx-54,cy-46,108,8);
-    x.fillStyle='#e03428';x.fillRect(cx-54,cy-38,108,8);
-    star(cx,cy+10,38,'#ffffff');star(cx,cy+10,31,'#e03428');
-    x.font='700 16px monospace';x.textAlign='center';x.fillStyle='#ffffff';x.fillText('ВС РФ',cx,cy+68);
-  }else if(kind==='ukr'){
-    x.fillStyle='#2a5fa8';x.beginPath();x.moveTo(cx-48,cy-56);x.lineTo(cx+48,cy-56);x.lineTo(cx+48,cy+2);x.lineTo(cx,cy+24);x.lineTo(cx-48,cy+2);x.closePath();x.fill();
-    x.fillStyle='#ffd24d';x.beginPath();x.moveTo(cx-48,cy+2);x.lineTo(cx+48,cy+2);x.lineTo(cx,cy+52);x.closePath();x.fill();
-    x.strokeStyle='#eef2f8';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(cx,cy-44);x.lineTo(cx,cy+14);x.stroke();
-    x.beginPath();x.moveTo(cx-26,cy-36);x.quadraticCurveTo(cx-26,cy+2,cx,cy+2);x.quadraticCurveTo(cx+26,cy+2,cx+26,cy-36);x.stroke();
-    x.beginPath();x.moveTo(cx-36,cy-44);x.lineTo(cx-36,cy-24);x.moveTo(cx+36,cy-44);x.lineTo(cx+36,cy-24);x.stroke();
-    x.fillStyle='#ffd24d';x.font='700 16px monospace';x.textAlign='center';x.fillText('ВСУ',cx,cy+74);
+    x.fillStyle='#f4f6fa';x.fillRect(cx-52,cy-54,104,8);
+    x.fillStyle='#2a68d8';x.fillRect(cx-52,cy-46,104,8);
+    x.fillStyle='#e03428';x.fillRect(cx-52,cy-38,104,8);
+    drawStar(x,cx,cy+12,38,'#ffffff');drawStar(x,cx,cy+12,31,'#e03428');
+    x.font='700 16px monospace';x.textAlign='center';x.fillStyle='#ffffff';x.fillText('ВС РФ',cx,cy+70);
   }else if(kind==='africa'){
-    x.strokeStyle='#c9a35c';x.lineWidth=7;x.beginPath();x.moveTo(cx-48,cy-52);x.lineTo(cx+48,cy-52);x.lineTo(cx+48,cy+8);x.quadraticCurveTo(cx+48,cy+52,cx,cy+68);x.quadraticCurveTo(cx-48,cy+52,cx-48,cy+8);x.closePath();x.stroke();
-    x.fillStyle='#e8b64d';x.beginPath();x.arc(cx,cy-14,22,0,Math.PI*2);x.fill();
-    x.fillStyle='#c9a35c';x.beginPath();x.moveTo(cx-42,cy+56);x.lineTo(cx-28,cy+40);x.lineTo(cx-14,cy+56);x.lineTo(cx,cy+40);x.lineTo(cx+14,cy+56);x.lineTo(cx+28,cy+40);x.lineTo(cx+42,cy+56);x.lineTo(cx+42,cy+68);x.lineTo(cx-42,cy+68);x.closePath();x.fill();
-    x.fillStyle='#f4dfb0';x.font='700 15px monospace';x.textAlign='center';x.fillText('АФРИКА',cx,cy+84);
+    x.strokeStyle='#d4a652';x.lineWidth=6;
+    x.beginPath();x.moveTo(cx-46,cy-48);x.lineTo(cx+46,cy-48);x.lineTo(cx+46,cy+8);x.quadraticCurveTo(cx+46,cy+46,cx,cy+62);x.quadraticCurveTo(cx-46,cy+46,cx-46,cy+8);x.closePath();x.stroke();
+    x.fillStyle='#f0f2f6';x.fillRect(cx-34,cy-36,68,6);
+    x.fillStyle='#2a68d8';x.fillRect(cx-34,cy-30,68,6);
+    x.fillStyle='#e03428';x.fillRect(cx-34,cy-24,68,6);
+    drawStar(x,cx,cy+14,22,'#e8b64d');
+    x.fillStyle='#f4dfb0';x.font='700 14px monospace';x.textAlign='center';x.fillText('АФРИКА',cx,cy+78);
+  }else if(kind==='ukr'||kind==='magyar'||kind==='sso'){
+    x.fillStyle=kind==='magyar'?'#284624':'#2a5fa8';
+    x.beginPath();x.moveTo(cx-44,cy-52);x.lineTo(cx+44,cy-52);x.lineTo(cx+44,cy+2);x.lineTo(cx,cy+24);x.lineTo(cx-44,cy+2);x.closePath();x.fill();
+    x.fillStyle=kind==='sso'?'#6498e0':'#ffd24d';
+    x.beginPath();x.moveTo(cx-44,cy+2);x.lineTo(cx+44,cy+2);x.lineTo(cx,cy+48);x.closePath();x.fill();
+    x.strokeStyle='#eef2f8';x.lineWidth=7;x.lineCap='round';
+    x.beginPath();x.moveTo(cx,cy-40);x.lineTo(cx,cy+16);x.stroke();
+    x.beginPath();x.moveTo(cx-24,cy-32);x.quadraticCurveTo(cx-24,cy+2,cx,cy+2);x.quadraticCurveTo(cx+24,cy+2,cx+24,cy-32);x.stroke();
+    x.beginPath();x.moveTo(cx-33,cy-40);x.lineTo(cx-33,cy-20);x.moveTo(cx+33,cy-40);x.lineTo(cx+33,cy-20);x.stroke();
+    x.fillStyle='#ffffff';x.font='700 15px monospace';x.textAlign='center';
+    x.fillText(kind==='magyar'?'414-БПС':kind==='sso'?'ССО':'ВСУ',cx,cy+72);
+  }else if(kind==='usa'||kind==='usmc'){
+    // ОЗ ВВС / КМП США: звезда + боковые крылья с красной/золотой полосой
+    x.fillStyle='#e8eef6';x.fillRect(cx-78,cy-18,156,36);
+    x.fillStyle='#1b2e52';x.fillRect(cx-72,cy-12,144,24);
+    x.fillStyle='#c8362a';x.fillRect(cx-72,cy-4,144,8);
+    x.fillStyle='#1b2e52';x.beginPath();x.arc(cx,cy,36,0,Math.PI*2);x.fill();
+    drawStar(x,cx,cy,32,'#f4f7fb');
+    x.fillStyle=kind==='usmc'?'#b8e8a8':'#8cd0ff';x.font='700 15px monospace';x.textAlign='center';
+    x.fillText(kind==='usmc'?'USMC':'USAF',cx,cy+66);
+  }else if(kind==='de'){
+    // Железный крест Бундесвера + флаг ФРГ
+    x.fillStyle='#141414';x.fillRect(cx-48,cy-62,96,7);
+    x.fillStyle='#d42a2a';x.fillRect(cx-48,cy-55,96,7);
+    x.fillStyle='#e8b820';x.fillRect(cx-48,cy-48,96,7);
+    x.fillStyle='#ffffff';
+    x.beginPath();x.moveTo(cx-18,cy-32);x.lineTo(cx+18,cy-32);x.lineTo(cx+10,cy+6);x.lineTo(cx+44,cy-2);x.lineTo(cx+44,cy+30);x.lineTo(cx+10,cy+22);x.lineTo(cx+18,cy+54);x.lineTo(cx-18,cy+54);x.lineTo(cx-10,cy+22);x.lineTo(cx-44,cy+30);x.lineTo(cx-44,cy-2);x.lineTo(cx-10,cy+6);x.closePath();x.fill();
+    x.fillStyle='#16181e';
+    x.beginPath();x.moveTo(cx-13,cy-26);x.lineTo(cx+13,cy-26);x.lineTo(cx+7,cy+8);x.lineTo(cx+38,cy+2);x.lineTo(cx+38,cy+24);x.lineTo(cx+7,cy+18);x.lineTo(cx+13,cy+48);x.lineTo(cx-13,cy+48);x.lineTo(cx-7,cy+18);x.lineTo(cx-38,cy+24);x.lineTo(cx-38,cy+2);x.lineTo(cx-7,cy+8);x.closePath();x.fill();
+    x.fillStyle='#c4e89a';x.font='700 14px monospace';x.textAlign='center';x.fillText('BW/EU',cx,cy+76);
+  }else if(kind==='nato'||kind==='uk'){
+    // Кокарда ВКС Франции / RAF Великобритании
+    x.fillStyle=kind==='uk'?'#204894':'#d4322a';x.beginPath();x.arc(cx,cy-6,58,0,Math.PI*2);x.fill();
+    x.fillStyle='#f4f6fa';x.beginPath();x.arc(cx,cy-6,38,0,Math.PI*2);x.fill();
+    x.fillStyle=kind==='uk'?'#d4322a':'#204894';x.beginPath();x.arc(cx,cy-6,20,0,Math.PI*2);x.fill();
+    x.fillStyle='#d8f8ee';x.font='700 15px monospace';x.textAlign='center';
+    x.fillText(kind==='uk'?'RAF/UK':'FR/NATO',cx,cy+74);
+  }else if(kind==='tuareg'){
+    // Южный / Агадезский крест Туарегов + золотой щит
+    x.strokeStyle='#d49a48';x.lineWidth=6;
+    x.beginPath();x.arc(cx,cy-20,18,0,Math.PI*2);x.stroke();
+    x.fillStyle='#e8b85a';
+    x.fillRect(cx-5,cy-2,10,56);
+    x.fillRect(cx-34,cy+10,68,10);
+    x.fillStyle='#f4dfb0';x.font='700 14px monospace';x.textAlign='center';x.fillText('АЗАВАД',cx,cy+76);
   }else{
-    x.fillStyle='#e8e8e8';x.beginPath();x.moveTo(cx-58,cy+34);x.lineTo(cx,cy-48);x.lineTo(cx+58,cy+34);x.lineTo(cx+42,cy+34);x.lineTo(cx,cy-8);x.lineTo(cx-42,cy+34);x.closePath();x.fill();
-    x.fillRect(cx-46,cy+44,92,8);
+    x.fillStyle='#e8e8e8';
+    x.beginPath();x.moveTo(cx-54,cy+30);x.lineTo(cx,cy-44);x.lineTo(cx+54,cy+30);x.lineTo(cx+38,cy+30);x.lineTo(cx,cy-10);x.lineTo(cx-38,cy+30);x.closePath();x.fill();
+    x.fillRect(cx-44,cy+40,88,7);
   }
-  x.fillStyle='rgba(255,255,255,0.92)';x.font='700 17px monospace';x.textAlign='center';x.fillText('07',cx,cy+106);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;markCache.set(key,t);return t;
 }
+
 export function factionMarkMesh(factionId,accentCss,size){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshStandardMaterial({map:factionMarkTexture(factionId,accentCss),transparent:true,roughness:0.82,metalness:0.08,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));
+  const m=new THREE.Mesh(
+    new THREE.PlaneGeometry(size,size),
+    new THREE.MeshStandardMaterial({map:factionMarkTexture(factionId,accentCss),transparent:true,roughness:0.8,metalness:0.12,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false})
+  );
   m.renderOrder=5;return m;
+}
+
+const tagCache=new Map();
+export function legTagTexture(birdCode,unitShort,accentCss){
+  const key=`${birdCode}_${unitShort}_${accentCss}`;
+  if(tagCache.has(key))return tagCache.get(key);
+  const c=document.createElement('canvas');c.width=128;c.height=192;const x=c.getContext('2d');
+  // Матовый титановый армейский жетон на лапу птицы
+  const g=x.createLinearGradient(0,0,128,192);
+  g.addColorStop(0,'#98a2b2');g.addColorStop(0.5,'#646d7a');g.addColorStop(1,'#3c434d');
+  x.fillStyle=g;x.fillRect(0,0,128,192);
+  x.strokeStyle='#c8d2de';x.lineWidth=6;x.strokeRect(4,4,120,184);
+  x.fillStyle=accentCss;x.fillRect(10,16,108,16);
+  x.fillStyle='#141820';x.beginPath();x.arc(64,14,7,0,Math.PI*2);x.fill();
+  x.fillStyle='#f4f8ff';x.font='800 38px monospace';x.textAlign='center';
+  x.fillText(birdCode,64,88);
+  x.font='700 18px monospace';x.fillStyle='#d8e4f4';
+  x.fillText(String(unitShort||'BRD').slice(0,7),64,124);
+  x.fillStyle='rgba(255,255,255,0.28)';
+  for(let y=144;y<=168;y+=8)x.fillRect(22,y,84,3);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tagCache.set(key,t);return t;
 }

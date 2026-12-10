@@ -5,9 +5,9 @@ import { RenderPipeline } from '../engine/RenderPipeline.js';
 import { Input,KEYMAP } from '../engine/Input.js';
 import { CameraRig } from '../engine/CameraRig.js';
 import { ParticlePool,ProjectilePool,Shockwaves } from '../engine/FX.js';
-import { World,mapGroundY } from '../world/World.js';
+import { World,mapGroundY,WORLD_RADIUS } from '../world/World.js';
 import { MOODS,MAPS,MISSIONS,COMMON_RADIO,mapById,missionById,COMMANDERS } from '../missions/Missions.js';
-import { BIRDS,birdById,FACTIONS,isRocketKind,ABILITY_AIMS } from '../birds/BirdSpecs.js';
+import { BIRDS,birdById,FACTIONS,isRocketKind,ABILITY_AIMS,applyFactionLoadout,VEHICLE_LABELS } from '../birds/BirdSpecs.js';
 import { buildBird,turretPolicy } from '../birds/BirdFactory.js';
 import { BirdAnimator,POSES } from '../birds/BirdAnimator.js';
 import { BirdAI } from '../ai/BirdAI.js';
@@ -20,15 +20,35 @@ import { HUD } from '../ui/HUD.js';
 import { Hangar } from '../ui/Hangar.js';
 import { RealAudioEngine } from '../audio/RealAudioEngine.js';
 import { RadioVoice } from '../audio/RadioVoice.js';
-import { LazzyRadio } from '../radio/LazzyRadio.js';
 const _v=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_scRight=new THREE.Vector3(),_scUp=new THREE.Vector3(),_q=new THREE.Quaternion(),_aimP=new THREE.Vector3();
-const ENEMY_SPECIES={isis:['darkfalcon','voron','kobchik'],ukr:['sapsan','kobchik','voron'],ru:['berkut','krechet','sapsan'],africa:['grif','fregat','soroka'],wagner:['berkut','grif']};
-const SAVE_KEY='birdgame-save-v2';
-function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){return{};}}
+const ENEMY_SPECIES={
+  isis:['darkfalcon','voron','kobchik','borodach','korshun','grif'],
+  tuareg:['borodach','korshun','sekretar','grif','voron'],
+  ukr:['sapsan','golub','sihuha','kobchik','kakadu','lebed'],
+  magyar:['golub','soroka','sapsan','zimorodok','kolibri'],
+  sso:['sihuha','darkfalcon','kobchik','filin'],
+  ru:['berkut','krechet','sapsan','yastreb','kanyuk','drofa'],
+  wagner:['berkut','filin','kondor','lun','kobchik'],
+  africa:['grif','fregat','sekretar','borodach','zhuravl'],
+  usa:['orlan','albatros','darkfalcon','sapsan','pelikan'],
+  usmc:['fregat','albatros','orlan','pelikan'],
+  nato:['korshun','pustelga','berkut','skopa'],
+  de:['sapsan','berkut','krechet','filin'],
+  uk:['skopa','fregat','sapsan','krechet']
+};
+const SAVE_KEY='birdgame-save-v3';
+function loadSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem('birdgame-save-v2');
+    return raw?JSON.parse(raw):{};
+  }catch(e){return{};}
+}
 export class Game{
   constructor(container){
     this.container=container;this.mode='boot';this.time=0;this.timescale=1;this.bulletTime=0;
-    this.save=Object.assign({unlocked:1,bird:'berkut',faction:'wagner',weapon:0,rocket:0,preset:'high',audio:false,diff:'normal'},loadSave());
+    this.save=Object.assign({unlocked:1,bird:'berkut',faction:'wagner',weapon:0,rocket:0,preset:'high',audio:false,diff:'normal',completed:[],trainingDone:false},loadSave());
+    if(!Array.isArray(this.save.completed))this.save.completed=[];
+    if(this.save.trainingDone===undefined)this.save.trainingDone=[1,2,3].every(k=>this.save.completed.includes(k));
     this.engine=new Engine(container);
     this.pipeline=new RenderPipeline(this.engine.renderer);
     this.engine.pipeline=this.pipeline;
@@ -47,7 +67,6 @@ export class Game{
     this.scratch=makeFlightScratch();
     this.audio=new RealAudioEngine();
     this.radioVoice=new RadioVoice(this.audio);
-    this.radio=new LazzyRadio();
     this.hud=new HUD(this.input);
     this.hangar=new Hangar({
       onSelectBird:id=>this.setBird(id),
@@ -58,23 +77,23 @@ export class Game{
       onCyclePreset:()=>this.cyclePreset(),
       onApplyPreset:name=>this.applyPreset(name),
       onSetDifficulty:d=>this.setDifficulty(d),
-      getSettingsState:()=>({preset:this.presetName||'HIGH',diff:this.save.diff||'normal',audio:!!this.audio.enabled,radio:!!this.radio.playing}),
+      getSettingsState:()=>({preset:this.presetName||'HIGH',diff:this.save.diff||'normal',audio:!!this.audio.enabled}),
       onToggleAudio:()=>this.toggleAudio(),
-      onToggleRadio:()=>this.toggleRadio(),
       onCycleDifficulty:()=>this.cycleDifficulty(),
       onResume:()=>this.resume(),
       onToHangar:()=>this.toHangar(),
       onResetProgress:()=>this.resetProgress(),
       onNextMission:()=>{const n=(this.currentMission||1)+1;if(n<=MISSIONS.length)this.startMission(n);else this.toHangar();},
       onRetryMission:()=>this.startMission(this.currentMission||1),
-      getUnlocked:()=>this.save.unlocked
+      getUnlocked:()=>this.save.unlocked,
+      getCompleted:()=>this.save.completed||[],
+      isTrainingDone:()=>!!this.save.trainingDone
     });
     this.hangar.selectFaction(this.save.faction||'wagner');
     this.hangar.selectBird(this.save.bird||'berkut');
     this.hangar.setStatusDifficulty(({easy:'ЛЕГКО',normal:'НОРМА',ace:'АСЫ'})[this.save.diff||'normal']||'НОРМА');
     this.windVec=new THREE.Vector3(6,0,-3);
     this.waterT=0;
-    this.hud.onRadioPlay=()=>this.toggleRadio();
     this.hud.onCycleWeapon=()=>this.cycleWeapon();
     this.hud.onCycleRocket=()=>this.cycleRocket();
     this.hud.onMapToggle=()=>document.getElementById('tacmap')?.classList.toggle('on');
@@ -82,19 +101,49 @@ export class Game{
     this.hud.onCallChoice=(choice)=>this.chooseCallOption(choice);
     this.input.onScopeWheel=(dir)=>{
       if(this.bombSight&&this.player){
-        this.bombZoom=clamp(this.bombZoom-dir*0.45,1.0,3.0);
+        this.bombZoom=clamp(this.bombZoom-dir*0.45,1.0,3.2);
         this.hud.setScopeHud(true,'bomb','×'+this.bombZoom.toFixed(1),this.flirOn,{bombMode:true,grounded:this.player.grounded});
         return true;
       }
-      if(!this.weaponMode||!this.player)return false;
+      if(!this.player||this.mode!=='combat'||!this.weaponMode)return false;
       const s=this._scopeFor(this._scopeSrc()||this.player.weapon);
-      const stepW=s.maxZoom>=6?1.2:0.65;
+      const stepW=s.maxZoom>=6?1.15:0.55;
       if(!this.scopeOn){this.scopeOn=true;this.scopeZoom=clamp(s.step,1.2,s.maxZoom);}
       else this.scopeZoom=clamp(this.scopeZoom-dir*stepW,1.2,s.maxZoom);
+      this.missionActions?.add('scope_zoom');
       this._refreshScopeHud();
       return true;
     };
-    this.radio.onState=(txt,playing)=>{this.hud.setRadio(txt,playing);this.hangar.setStatusRadio(playing?'ON AIR':'STANDBY');};
+    this.hud.onZoomStep=(delta)=>{
+      if(this.bombSight&&this.player){
+        this.bombZoom=clamp(this.bombZoom+delta*0.45,1.0,3.2);
+        this._refreshScopeHud();
+      }else if(this.weaponMode&&this.player){
+        const s=this._scopeFor(this._scopeSrc()||this.player.weapon);
+        const st=s.maxZoom>=6?1.2:0.5;
+        this.scopeOn=true;
+        this.scopeZoom=clamp(this.scopeZoom+delta*st,1.2,s.maxZoom);
+        this.missionActions?.add('scope_zoom');
+        this._refreshScopeHud();
+      }
+    };
+    this.hud.onPinchZoom=(deltaPx)=>{
+      if(this.bombSight&&this.player){
+        this.bombZoom=clamp(this.bombZoom+deltaPx*0.012,1.0,3.2);
+        this._refreshScopeHud();
+        return true;
+      }
+      if(this.weaponMode&&this.player){
+        const s=this._scopeFor(this._scopeSrc()||this.player.weapon);
+        this.scopeOn=true;
+        this.scopeZoom=clamp(this.scopeZoom+deltaPx*0.025,1.2,s.maxZoom);
+        this.missionActions?.add('scope_zoom');
+        this._refreshScopeHud();
+        return true;
+      }
+      return false;
+    };
+    this.input.onScopePinch=this.hud.onPinchZoom;
     this.hud.onButton=(name,down)=>this.handleTouchButton(name,down);
     this.entities=[];this.aiBirds=[];this.vehicles=[];this.boss=null;this.world=null;this.currentMap=null;
     this.currentMission=0;this.missionStep=0;this.missionCounters={};this.missionDone=false;this.missionFailed=false;
@@ -160,12 +209,13 @@ export class Game{
   }
   // ---------- игрок ----------
   rebuildPlayerBird(){
-    const spec=birdById(this.save.bird);const fac=this.save.faction;
+    const spec=birdById(this.save.bird);const fac=this.save.faction||'wagner';
+    applyFactionLoadout(spec,fac);
     if(this.player&&this.player.bird)this.scene.remove(this.player.bird.root);
     const bird=buildBird(spec,fac);
     const w=spec.weapons[clamp(this.save.weapon||0,0,spec.weapons.length-1)];
     const rk=spec.loadout.rockets[clamp(this.save.rocket||0,0,spec.loadout.rockets.length-1)];
-    bird.setWeapon(w.kind,rk?.kind,false);
+    bird.setWeapon(w,rk,false);
     this.scene.add(bird.root);
     const animator=new BirdAnimator(bird);animator.setPose(POSES.GROUNDED);
     animator.hangarStill=(this.mode==='hangar'||this.mode==='boot');
@@ -184,13 +234,13 @@ export class Game{
     this.updateWeaponHud();
   }
   setBird(id){this.save.bird=id;this.save.weapon=0;this.save.rocket=0;this.scopeSrc='gun';this.scopeOn=false;this.scopeZoom=1;this.saveNow();if(this.hangar)this.hangar.selectedBird=id;this.rebuildPlayerBird();this.hangarIdle=0;}
-  setFaction(f){this.save.faction=f;this.saveNow();if(this.hangar)this.hangar.faction=f;this.applyDynamicScheme(FACTIONS[f].accent);if(this.player){this.rebuildPlayerBird();}this.hangarIdle=0;}
+  setFaction(f){this.save.faction=f;this.save.weapon=0;this.save.rocket=0;this.saveNow();if(this.hangar)this.hangar.faction=f;this.applyDynamicScheme((FACTIONS[f]||FACTIONS.wagner).accent);if(this.player){this.rebuildPlayerBird();}this.hangarIdle=0;}
   setWeapon(idx,silent){
     if(!this.player)return;const spec=this.player.spec;
     this.player.weaponIdx=clamp(idx,0,spec.weapons.length-1);this.player.weapon=spec.weapons[this.player.weaponIdx];
     this.scopeSrc='gun';this._weaponSwapT=0;
     this.save.weapon=this.player.weaponIdx;this.saveNow();
-    this.player.bird.setWeapon(this.player.weapon.kind,this.player.rocket?.kind);
+    this.player.bird.setWeapon(this.player.weapon,this.player.rocket,this.mode==='hangar'?'gun':false);
     this.hangar.weaponIdx=this.player.weaponIdx;
     this.updateWeaponHud();
     if(this.weaponMode)this._refreshScopeHud();
@@ -202,14 +252,18 @@ export class Game{
     this.player.rocketIdx=clamp(idx,0,list.length-1);this.player.rocket=list[this.player.rocketIdx];
     this.scopeSrc='rocket';this._weaponSwapT=0;
     this.save.rocket=this.player.rocketIdx;this.saveNow();
-    this.player.bird.setWeapon(this.player.weapon.kind,this.player.rocket?.kind);
+    this.player.bird.setWeapon(this.player.weapon,this.player.rocket,this.mode==='hangar'?'rocket':false);
     this.hangar.rocketIdx=this.player.rocketIdx;
     this.updateWeaponHud();
     if(this.weaponMode)this._refreshScopeHud();
     if(!silent)this.hud.killfeed('Ракеты',this.player.rocket.name,'#7ad0ff');
   }
   updateWeaponHud(){
-    if(this.player){const short=this.player.weapon.name.split(' — ')[1]||this.player.weapon.name;const rk=this.player.rocket?(' · '+this.player.rocket.name.split(' — ')[1]+' ['+(this.player.rocket.role==='ground'?'В-З':this.player.rocket.role==='air'?'В-В':'В-В/В-З')+']'):'';this.hud.setWeapon(short+rk,this.player.weapon.kind);}
+    if(this.player){
+      const short=this.player.weapon.name.split(' — ')[1]||this.player.weapon.name;
+      const rk=this.player.rocket?(' · '+this.player.rocket.name.split(' — ')[1]+' ['+(this.player.rocket.role==='ground'?'A/G В-З':this.player.rocket.role==='air'?'A/A В-В':'В-В/В-З')+']'):'';
+      this.hud.setWeapon(short+rk,this.player.weapon.kind);
+    }
   }
   cycleWeapon(){const n=this.player.spec.weapons.length;this.setWeapon((this.player.weaponIdx+1)%n);}
   cycleRocket(role=null){
@@ -219,6 +273,7 @@ export class Game{
     const cur=pool.findIndex(x=>x.i===this.player.rocketIdx);
     const next=pool[(cur+1)%pool.length];
     this.setRocket(next.i);
+    if(next.r.role==='air'||next.r.role==='multi')this.missionActions?.add('switch_rocket_air');
   }
   // ---------- ангар (тактическая вертолётная площадка и диорама) ----------
   buildHangarScene(){
@@ -331,10 +386,11 @@ export class Game{
     this.player.animator.applyImmediate(POSES.GROUNDED);
     this.rig.freeYaw=0.68;this.rig.freePitch=0.14;this.rig.dist=8.2;
     this.hangar.show(true);this.hud.show(false);
-    document.body.classList.remove('in-combat');
+    document.body.classList.remove('in-combat','paused');
+    this.camera.up.set(0,1,0);
     this.hangar.setStatusWeather('ЗАКАТ');
     if(this.engine.mood!==MOODS.golden)this.engine.setMood(MOODS.golden,_v.set(0,4,0));
-    this.applyDynamicScheme(FACTIONS[this.save.faction].accent);
+    this.applyDynamicScheme((FACTIONS[this.save.faction]||FACTIONS.wagner).accent);
     document.body.classList.add('in-hangar');
     this.input.setAim(Math.PI,0);
     this._lastAimYaw=Math.PI;
@@ -345,9 +401,10 @@ export class Game{
   startCombat(missionId){
     this._sessionToken++;
     this.hangar.show(false);this.hangar.closeAllModals();
-    document.body.classList.remove('in-hangar');
+    document.body.classList.remove('in-hangar','paused');
     this.input.hangarMode=false;this.input.freeLook=false;this.input.clearEdges();
-    this.takeoffClimbT=0;this.waterT=0;
+    this.takeoffClimbT=0;this.waterT=0;this._borderWarn=0;
+    this.missionActions=new Set();
     this.clearCombatEntities(false);
     this.hangarGroup.visible=false;
     const mission=missionId?missionById(missionId):null;
@@ -356,7 +413,7 @@ export class Game{
     const moodW=MOODS[map.mood]?.wind||[6,-3];
     this.windVec.set(moodW[0],0,moodW[1]);
     this.missionCounters={};this.missionDone=false;this.missionFailed=false;this.defendProgress=0;this.defendAbsent=0;
-    const isBossM=!!(mission&&(mission.bossKind||mission.steps?.some(s=>s.type==='boss')||mission.id===79||mission.id===80));
+    const isBossM=!!(mission&&(mission.bossKind||mission.steps?.some(s=>s.type==='boss')||mission.id===99||mission.id===100));
     this.lives=isBossM?4:3;this.maxLives=this.lives;this.respawnTimer=-1;
     this.stealthAlerted=false;this.activeCall=null;this.callAnswered=false;
     this.bombSight=false;this.abilityAim=null;this.bombRing.visible=false;this.abilityRing.visible=false;
@@ -393,9 +450,9 @@ export class Game{
     this.missionData={steps:mission?mission.steps.map(s=>({...s})):[]};
     const center=this.mapCenter(map);
     this.missionData.center=center;
-    this.missionData.defendPoint=new THREE.Vector3(center.x+40,this.world.ground(center.x+40,center.z),center.z+30);
-    this.missionData.reachPoint=new THREE.Vector3(map.spawn.x+Math.sin(map.spawn.yaw+0.7)*520,0,map.spawn.z-Math.cos(map.spawn.yaw+0.7)*520);
-    this.missionData.reachPoint.y=this.world.ground(this.missionData.reachPoint.x,this.missionData.reachPoint.z)+30;
+    this.missionData.defendPoint=new THREE.Vector3(center.x+95,this.world.ground(center.x+95,center.z),center.z+75);
+    this.missionData.reachPoint=new THREE.Vector3(map.spawn.x+Math.sin(map.spawn.yaw+0.55)*1450,0,map.spawn.z-Math.cos(map.spawn.yaw+0.55)*1450);
+    this.missionData.reachPoint.y=this.world.ground(this.missionData.reachPoint.x,this.missionData.reachPoint.z)+45;
     const roofP=this.world.platforms.find(pl=>pl.kind==='roof')||this.world.platforms[0];
     this.missionData.perchPoint=roofP?new THREE.Vector3(roofP.x,roofP.top,roofP.z):new THREE.Vector3(center.x,this.world.ground(center.x,center.z),center.z);
     // техника по шагам миссии + речные катера и сложность ботов
@@ -412,34 +469,50 @@ export class Game{
     let vi=0;
     for(const [tag,count] of Object.entries(toSpawn)){
       for(let i=0;i<count;i++){
-        let sx,sz,sy,wp;
+        let sx,sz,sy,wp,nameOverride=undefined,isMov=false;
         if((tag==='boat'||tag==='corvette')&&riverWps){
           const baseWp=riverWps[i%riverWps.length];
-          sx=baseWp.x+(i*35);sz=baseWp.z;sy=this.world.waterY||1.5;
+          sx=baseWp.x+(i*85);sz=baseWp.z;sy=this.world.waterY||1.5;
           wp=riverWps.map((w,wi)=>riverWps[(wi+i)%riverWps.length]);
+        }else if(mission?.movingTargets&&tag==='technical'){
+          // Полигон 01: первый пикап учебный неподвижный, второй движется по петле сбоку для отработки упреждения!
+          const a=(vi/Math.max(1,Object.values(toSpawn).reduce((s,x)=>s+x,0)))*Math.PI*2+vi;
+          sx=center.x+Math.cos(a)*280;sz=center.z+Math.sin(a)*280;
+          sy=this.world.ground(sx,sz);
+          wp=[new THREE.Vector3(sx,0,sz),new THREE.Vector3(sx+320,0,sz+180),new THREE.Vector3(sx+140,0,sz-240)];
+          isMov=true;nameOverride='Учебная тачанка (движ.)';
         }else{
           const a=(vi/Math.max(1,Object.values(toSpawn).reduce((s,x)=>s+x,0)))*Math.PI*2+vi;
-          sx=center.x+Math.cos(a)*(130+vi*36);sz=center.z+Math.sin(a)*(130+vi*36);
+          sx=center.x+Math.cos(a)*(340+vi*85);sz=center.z+Math.sin(a)*(340+vi*85);
           if(this.world.waterY!==null&&this.world.ground(sx,sz)<this.world.waterY+1.2){
             const sh=this.world.nearestShore(sx,sz);sx=sh.x;sz=sh.z;
           }
           sy=this.world.ground(sx,sz);
-          wp=[new THREE.Vector3(sx,0,sz),new THREE.Vector3(sx+170,0,sz+110),new THREE.Vector3(sx-110,0,sz+180)];
+          wp=[new THREE.Vector3(sx,0,sz),new THREE.Vector3(sx+420,0,sz+280),new THREE.Vector3(sx-290,0,sz+420)];
         }
-        const veh=new VehicleAI(tag,enemyFac,new THREE.Vector3(sx,sy,sz),vi*0.8,wp,(x,z)=>this.world.ground(x,z),undefined,this.world.waterY,{unaware:isStealth});
+        const veh=new VehicleAI(tag,enemyFac,new THREE.Vector3(sx,sy,sz),vi*0.8,wp,(x,z)=>this.world.ground(x,z),nameOverride,this.world.waterY,{unaware:isStealth});
+        if(isMov)veh.moving=true;
         veh.hp=Math.round(veh.hp*diff.hp);veh.maxHp=veh.hp;
         veh.mesh.userData.entityRef=veh;
         this.scene.add(veh.mesh);this.vehicles.push(veh);vi++;
       }
     }
+    if(mission?.movingTargets){
+      // Движущийся учебный пикап для шага 4 полигона
+      const mx=center.x+240,mz=center.z-210;
+      const mWp=[new THREE.Vector3(mx,0,mz),new THREE.Vector3(mx+380,0,mz+220),new THREE.Vector3(mx-120,0,mz+340)];
+      const mVeh=new VehicleAI('technical',enemyFac,new THREE.Vector3(mx,this.world.ground(mx,mz),mz),0.4,mWp,(x,z)=>this.world.ground(x,z),'Мишень на марше',this.world.waterY,{});
+      mVeh.moving=true;mVeh.hp=Math.round(mVeh.hp*diff.hp);mVeh.maxHp=mVeh.hp;
+      mVeh.mesh.userData.entityRef=mVeh;this.scene.add(mVeh.mesh);this.vehicles.push(mVeh);
+    }
     // Союзная танковая/БМП колонна продвижения
     const convoyDefs=mission?.squad?.allyConvoy||[];
     convoyDefs.forEach((c,ci)=>{
-      const sx=map.spawn.x+Math.cos(map.spawn.yaw)*(ci*18-9)+Math.sin(map.spawn.yaw)*28;
-      const sz=map.spawn.z+Math.sin(map.spawn.yaw)*(ci*18-9)-Math.cos(map.spawn.yaw)*28;
+      const sx=map.spawn.x+Math.cos(map.spawn.yaw)*(ci*36-18)+Math.sin(map.spawn.yaw)*65;
+      const sz=map.spawn.z+Math.sin(map.spawn.yaw)*(ci*36-18)-Math.cos(map.spawn.yaw)*65;
       const sy=this.world.ground(sx,sz);
       const mid=new THREE.Vector3((sx+center.x)*0.5,0,(sz+center.z)*0.5);
-      const end=new THREE.Vector3(center.x+(ci-0.5)*22,0,center.z+(ci%2?18:-18));
+      const end=new THREE.Vector3(center.x+(ci-0.5)*56,0,center.z+(ci%2?48:-48));
       const cv=new VehicleAI(c.type||'tank',this.save.faction,new THREE.Vector3(sx,sy,sz),map.spawn.yaw,[new THREE.Vector3(sx,0,sz),mid,end],(x,z)=>this.world.ground(x,z),c.name,this.world.waterY,{role:'ally',convoyStop:false});
       cv.hp=Math.round(cv.hp*1.4);cv.maxHp=cv.hp;cv.mesh.userData.entityRef=cv;
       this.scene.add(cv.mesh);this.vehicles.push(cv);
@@ -447,11 +520,12 @@ export class Game{
     // Птицы противника (воздушные + ходящие наземные часовые) и именные цели
     const enemyPool=ENEMY_SPECIES[enemyFac]||ENEMY_SPECIES.isis;
     const namedSteps=mission?mission.steps.filter(s=>s.type==='kill_target'):[];
-    const nAirBirds=mission?(mission.squad?.enemyAir??(isBossM?2:mission.id===1?1:2+namedSteps.length)):(this.save.diff==='ace'?3:2);
+    const nAirBirds=mission?(mission.squad?.enemyAir??(isBossM?2:mission.id===1?0:Math.max(2,2+namedSteps.length))):(this.save.diff==='ace'?4:3);
     for(let i=0;i<nAirBirds;i++){
       const isNamed=i<namedSteps.length;
       const spId=enemyPool[i%enemyPool.length];
-      const c=new THREE.Vector3(center.x+(i-1)*160,150+i*30,center.z+(i%2?160:-160));
+      const cx=center.x+(i-1)*420,cz=center.z+(i%2?380:-380);
+      const c=new THREE.Vector3(cx,this.world.ground(cx,cz)+165+i*35,cz);
       const ai=new BirdAI(spId,enemyFac,c,{yaw:Math.random()*3,name:isNamed?namedSteps[i].name:undefined,center:c,restTarget:this.missionData.perchPoint,kamikaze:enemyFac==='isis'&&i===0&&mission?.id!==1&&!isStealth,unaware:isStealth,diff:{aggro:diff.aggro,turnMul:diff.aggro}});
       ai.hp=Math.round(ai.hp*diff.hp);ai.maxHp=ai.hp;
       ai.onShoot=(b)=>this.aiShoot(b);
@@ -461,7 +535,7 @@ export class Game{
     const nGroundBirds=Math.max(gBirdStepCount,mission?.squad?.enemyGroundBirds||0);
     for(let i=0;i<nGroundBirds;i++){
       const a=(i/Math.max(1,nGroundBirds))*Math.PI*2+0.5;
-      const gx=center.x+Math.cos(a)*(85+i*22),gz=center.z+Math.sin(a)*(85+i*22);
+      const gx=center.x+Math.cos(a)*(210+i*52),gz=center.z+Math.sin(a)*(210+i*52);
       const gy=this.world.ground(gx,gz);
       const spId=enemyPool[(i+1)%enemyPool.length];
       const gai=new BirdAI(spId,enemyFac,new THREE.Vector3(gx,gy,gz),{yaw:a+Math.PI,groundMode:true,unaware:isStealth,center:new THREE.Vector3(gx,gy,gz),diff:{aggro:diff.aggro,turnMul:diff.aggro}});
@@ -473,15 +547,17 @@ export class Game{
     const allyCount=mission?(mission.squad?.allyAir??1):1;
     const allySpec=this.save.bird;
     for(let i=0;i<allyCount;i++){
-      const ally=new BirdAI(allySpec,this.save.faction,new THREE.Vector3(map.spawn.x+40+i*28,118+i*18,map.spawn.z-60-i*25),{yaw:map.spawn.yaw,role:'ally',center:new THREE.Vector3(center.x,130,center.z)});
+      const ax=map.spawn.x+85+i*65,az=map.spawn.z-120-i*55;
+      const ally=new BirdAI(allySpec,this.save.faction,new THREE.Vector3(ax,this.world.ground(ax,az)+125+i*20,az),{yaw:map.spawn.yaw,role:'ally',center:new THREE.Vector3(center.x,this.world.ground(center.x,center.z)+145,center.z)});
       ally.onShoot=(b)=>this.aiShoot(b,true);
       this.scene.add(ally.mesh);this.aiBirds.push(ally);
     }
-    // Боссы (Валькирия / Дредноут — определяются по mission.bossKind или индексу)
-    const bossKind=mission?.bossKind||(mission?.id===79?'valkyria':mission?.id===80?'frigate':null);
+    // Боссы (Валькирия / Дредноут — определяются по mission.bossKind или индексу 99/100)
+    const bossKind=mission?.bossKind||(mission?.id===99?'valkyria':mission?.id===100?'frigate':null);
     if(bossKind){
       this.boss=new Boss(bossKind,new THREE.Vector3(center.x,0,center.z));
-      this.boss.pos.set(center.x+300,190,center.z-300);
+      const bx=center.x+480,bz=center.z-480;
+      this.boss.pos.set(bx,this.world.ground(bx,bz)+195,bz);
       this.boss.mesh.position.copy(this.boss.pos);
       this.boss.onFire=(info)=>this.bossShoot(info);
       this.boss.onShockwave=(pos,r)=>{this.shockwaves.spawn(pos,r,0xffaa55);this.rig.addShake(1.2);this.explodeAt(pos,10,30,'isis','boss');};
@@ -509,7 +585,7 @@ export class Game{
     }
   }
   mapCenter(map){
-    const c={oilbase:[160,40],dam:[0,40],citynight:[0,0],citysunset:[0,0],canyon:[0,80],airbase:[120,0],arctic:[0,0],jungle:[0,40],coast:[-420,0],steppe:[0,0],stormcity:[0,0],quarry:[-200,-120],debalcevo:[0,0],euphrates:[0,40],soledar:[-180,-100],azovstal:[-140,-80],hostomel:[110,0],zmiinyi:[-340,0],kidal:[150,40],bangui:[0,40]}[map.id]||[0,0];
+    const c={oilbase:[560,140],dam:[0,160],citynight:[0,0],citysunset:[0,0],canyon:[0,180],airbase:[420,0],arctic:[0,0],jungle:[0,140],coast:[-950,0],steppe:[0,0],stormcity:[0,0],quarry:[-480,-300],debalcevo:[0,0],euphrates:[0,160],soledar:[-460,-280],azovstal:[-420,-240],hostomel:[380,0],zmiinyi:[-820,0],kidal:[520,140],bangui:[0,140]}[map.id]||[0,0];
     return new THREE.Vector3(c[0],this.world?this.world.ground(c[0],c[1]):0,c[1]);
   }
   clearCombatEntities(keepHangarDecor){
@@ -525,6 +601,8 @@ export class Game{
     if(this.bombRing)this.bombRing.visible=false;
     if(this.abilityRing)this.abilityRing.visible=false;
     if(this._bombDots)for(const d of this._bombDots)d.visible=false;
+    if(this.player?.bird?.root)this.player.bird.root.visible=true;
+    this._touchLookToggle=false;
     this.bombSight=false;this.abilityAim=null;this.activeCall=null;
     this.hud&&this.hud.hideTacticalCall();
     this.hud&&this.hud.setAbilityHud(null);
@@ -571,7 +649,7 @@ export class Game{
         if(tag==='enemyGroundBirds'){
           const enemyPool=ENEMY_SPECIES[enemyFac]||ENEMY_SPECIES.isis;
           for(let i=0;i<cnt;i++){
-            const gx=center.x+(i-0.5)*70,gz=center.z+(i%2?55:-55);
+            const gx=center.x+(i-0.5)*160,gz=center.z+(i%2?125:-125);
             const g=new BirdAI(enemyPool[i%enemyPool.length],enemyFac,new THREE.Vector3(gx,this.world.ground(gx,gz),gz),{groundMode:true,diff:{aggro:diff.aggro,turnMul:diff.aggro}});
             g.onShoot=(b)=>this.aiShoot(b);
             this.scene.add(g.mesh);this.aiBirds.push(g);
@@ -580,7 +658,7 @@ export class Game{
         }
         for(let i=0;i<cnt;i++){
           const a=(k++)*1.4;
-          const sx=center.x+Math.cos(a)*165,sz=center.z+Math.sin(a)*165;
+          const sx=center.x+Math.cos(a)*360,sz=center.z+Math.sin(a)*360;
           const sy=this.world.ground(sx,sz);
           const v=new VehicleAI(tag,enemyFac,new THREE.Vector3(sx,sy,sz),a,[new THREE.Vector3(sx,0,sz),center.clone()],(x,z)=>this.world.ground(x,z),undefined,this.world.waterY);
           v.hp=Math.round(v.hp*diff.hp);v.maxHp=v.hp;v.mesh.userData.entityRef=v;
@@ -600,18 +678,52 @@ export class Game{
     this.hud.setLives(this.lives,this.maxLives);
     p.alive=true;p.hp=p.maxHp;p.flares=p.maxFlares;
     p.stamina=new StaminaSystem(p.spec);
-    p.grounded=false;
-    const alt=this.world.ground(map.spawn.x,map.spawn.z)+62;
-    p.pos.set(map.spawn.x,alt,map.spawn.z);
+    p.grounded=true;
+    const gy=this.world.ground(map.spawn.x,map.spawn.z);
+    p.pos.set(map.spawn.x,gy,map.spawn.z);
     p.vel.set(0,0,0);
-    p.speed=Math.max(stallSpeed(p.spec)/3.6*1.4,p.spec.cruise/3.6*0.85);
+    p.speed=0;p.throttle=0;p.rollOffset=0;
+    this.weaponMode=false;this.bombSight=false;this.scopeOn=false;this.scopeZoom=1.0;
+    this.setThermalMode(false);this.hud&&this.hud.setScopeHud(false);
+    p.bird.root.visible=true;
     p.bird.root.rotation.set(0,-map.spawn.yaw,0);
-    this.input.setAim(map.spawn.yaw,0.05);
+    this.input.setAim(map.spawn.yaw,0);
     this.rig.snap(p.pos,p.bird.root.quaternion);
     this.lockTarget=null;
-    const rk=({wagner:'respawn_wagner',ru:'respawn_ru',ukr:'respawn_ukr',africa:'respawn_africa'})[this.save.faction]||'respawn_ru';
+    const rk=({wagner:'respawn_wagner',ru:'respawn_ru',ukr:'respawn_ukr',magyar:'respawn_ukr',sso:'respawn_ukr',africa:'respawn_africa',usa:'respawn_usa',usmc:'respawn_usa',nato:'respawn_nato',de:'respawn_nato',uk:'respawn_nato'})[this.save.faction]||'respawn_ru';
     this.playCommonRadio(rk);
-    this.hud.banner('РЕЗЕРВНЫЙ БОРТ В ВОЗДУХЕ',`ОСТАЛОСЬ ЖИЗНЕЙ: ${this.lives}/${this.maxLives}`,2400);
+    this.hud.banner('ЗАПАСНОЙ БОРТ НА БАЗЕ',`ВЗЛЁТ С ПОЛОСЫ · ЖИЗНЕЙ: ${this.lives}/${this.maxLives}`,2400);
+  }
+  spawnStepWave(spawnMap){
+    if(!spawnMap||!this.world)return;
+    const diff=DIFF_CFG[this.save.diff||'normal']||DIFF_CFG.normal;
+    const mission=this.currentMission?missionById(this.currentMission):null;
+    const enemyFac=mission?mission.enemy:'isis';
+    const center=this.missionData?.center||new THREE.Vector3();
+    let k=this.vehicles.length;
+    for(const [tag,cnt] of Object.entries(spawnMap)){
+      if(tag==='enemyAir'||tag==='enemyGroundBirds'){
+        const enemyPool=ENEMY_SPECIES[enemyFac]||ENEMY_SPECIES.isis;
+        for(let i=0;i<cnt;i++){
+          const a=(k++)*1.35;
+          const bx=center.x+Math.cos(a)*460,bz=center.z+Math.sin(a)*460;
+          const by=this.world.ground(bx,bz)+(tag==='enemyAir'?155:0);
+          const ai=new BirdAI(enemyPool[i%enemyPool.length],enemyFac,new THREE.Vector3(bx,by,bz),{yaw:a,groundMode:tag==='enemyGroundBirds',center:new THREE.Vector3(bx,by,bz),diff:{aggro:diff.aggro,turnMul:diff.aggro}});
+          ai.hp=Math.round(ai.hp*diff.hp);ai.maxHp=ai.hp;ai.onShoot=b=>this.aiShoot(b);
+          this.scene.add(ai.mesh);this.aiBirds.push(ai);
+        }
+        continue;
+      }
+      for(let i=0;i<cnt;i++){
+        const a=(k++)*1.4;
+        const sx=center.x+Math.cos(a)*420,sz=center.z+Math.sin(a)*420;
+        const sy=this.world.ground(sx,sz);
+        const wp=[new THREE.Vector3(sx,0,sz),new THREE.Vector3(center.x+(i%2?260:-260),0,center.z+(i%2?-220:220))];
+        const v=new VehicleAI(tag,enemyFac,new THREE.Vector3(sx,sy,sz),a,wp,(x,z)=>this.world.ground(x,z),undefined,this.world.waterY);
+        v.hp=Math.round(v.hp*diff.hp);v.maxHp=v.hp;v.mesh.userData.entityRef=v;
+        this.scene.add(v.mesh);this.vehicles.push(v);
+      }
+    }
   }
   // ---------- миссии ----------
   currentStep(){const steps=this.missionData?.steps;return(steps&&this.currentMission)?steps[this.missionStep]||null:null;}
@@ -621,6 +733,7 @@ export class Game{
     const step=this.currentStep();
     if(!step){this.completeMission();return;}
     this.defendProgress=0;this.defendAbsent=0;
+    if(step.spawn)this.spawnStepWave(step.spawn);
     if(!first)this.hud.banner('ЦЕЛЬ ОБНОВЛЕНА',step.text.toUpperCase(),1800);
     const stepRadio=mission.radio?.onStep?.[this.missionStep];
     if(stepRadio?.length)this.playRadioSeq(stepRadio);
@@ -640,6 +753,14 @@ export class Game{
     if(!step)return null;
     const aliveVeh=t=>this.vehicles.find(v=>!v.dead&&v.role!=='ally'&&v.type===t);
     switch(step.type){
+      case 'action':{
+        if(step.act==='hit_moving'){const mv=this.vehicles.find(v=>!v.dead&&v.role!=='ally'&&v.moving)||aliveVeh('technical');return mv?mv.mesh.position.clone():null;}
+        if(step.act==='lock_target'){const bv=aliveVeh('bmp')||this.vehicles.find(v=>!v.dead&&v.role!=='ally');return bv?bv.mesh.position.clone():null;}
+        if(step.act==='switch_rocket_air'){const h=aliveVeh('heli')||this.aiBirds.find(b=>!b.dead&&b.role==='enemy');return h?(h.pos?h.pos.clone():h.mesh.position.clone()):null;}
+        if(step.act==='bomb_sight'){const a=aliveVeh('aa')||this.vehicles.find(v=>!v.dead&&v.role!=='ally');return a?a.mesh.position.clone():null;}
+        const any=aliveVeh('technical')||this.vehicles.find(v=>!v.dead&&v.role!=='ally');
+        return any?any.mesh.position.clone():null;
+      }
       case 'kill_tag':{
         if(step.tag==='groundBird'){const g=this.aiBirds.find(x=>!x.dead&&x.role==='enemy'&&x.groundMode)||this.aiBirds.find(x=>!x.dead&&x.role==='enemy');return g?g.pos.clone():null;}
         const v=aliveVeh(step.tag)||this.vehicles.find(x=>!x.dead&&x.role!=='ally');return v?v.mesh.position.clone():null;
@@ -658,7 +779,8 @@ export class Game{
     if(this.missionDone||this.missionFailed||!this.currentMission)return;
     const step=this.currentStep();if(!step)return;
     let done=false;
-    if(step.type==='kill_tag'){done=(this.missionCounters[step.tag]||0)>=step.count;}
+    if(step.type==='action'){done=!!this.missionActions?.has(step.act);}
+    else if(step.type==='kill_tag'){done=(this.missionCounters[step.tag]||0)>=step.count;}
     else if(step.type==='stealth_kill'){done=(this.missionCounters['stealth']||0)>=step.count;}
     else if(step.type==='kill_target'){done=this.missionCounters['target:'+step.name]||this.aiBirds.some(b=>b.name===step.name&&b.dead);}
     else if(step.type==='reach'){done=this.player.pos.distanceTo(this.missionData.reachPoint)<(step.radius||65);}
@@ -708,13 +830,20 @@ export class Game{
     this.input.hangarMode=true;
     if(document.pointerLockElement)try{document.exitPointerLock();}catch(_){}
     const id=this.currentMission;
-    this.save.unlocked=Math.max(this.save.unlocked,Math.min(MISSIONS.length,id+1));this.saveNow();
+    if(!this.save.completed)this.save.completed=[];
+    if(!this.save.completed.includes(id))this.save.completed.push(id);
+    this.save.trainingDone=[1,2,3].every(tid=>this.save.completed.includes(tid));
+    this.save.unlocked=Math.max(this.save.unlocked,Math.min(MISSIONS.length,id+1));
+    if(this.save.trainingDone)this.save.unlocked=Math.max(this.save.unlocked,4);
+    this.saveNow();
     const secs=Math.max(1,Math.round(this.time-this.stats.startAt));
     const hpPct=this.player?Math.max(0,Math.round(this.player.hp/Math.max(1,this.player.maxHp)*100)):0;
     const stats=[[this.stats.kills,'УНИЧТОЖЕНО'],[this.stats.shots,'ВЫСТРЕЛОВ'],[this.stats.hits,'ПОПАДАНИЙ'],[Math.round(this.stats.dmg),'УРОНА'],[secs+' с','ВРЕМЯ'],[hpPct+'%','ПРОЧНОСТЬ']];
     this.mode='result';
     document.body.classList.remove('in-combat');
-    this.hangar.showResult({title:'ОПЕРАЦИЯ ЗАВЕРШЕНА',sub:`Операция ${id} · ${missionById(id).title}`,stats,nextLabel:id<MISSIONS.length?'СЛЕДУЮЩАЯ ОПЕРАЦИЯ':'В АНГАР'});
+    document.body.classList.add('paused');
+    const trUnlock=id===3&&this.save.trainingDone?' · КАМПАНИИ СТРАН ОТКРЫТЫ!':'';
+    this.hangar.showResult({title:'ОПЕРАЦИЯ ЗАВЕРШЕНА',sub:`Операция ${id} · ${missionById(id).title}${trUnlock}`,stats,nextLabel:id<MISSIONS.length?'СЛЕДУЮЩАЯ ОПЕРАЦИЯ':'В АНГАР'});
     this.hud.show(false);
   }
   failMission(reason){
@@ -728,6 +857,7 @@ export class Game{
     const stats=[[this.stats.kills,'УНИЧТОЖЕНО'],[this.stats.shots,'ВЫСТРЕЛОВ'],[Math.round(this.stats.dmg),'УРОНА'],[hpPct+'%','ПРОЧНОСТЬ']];
     this.mode='result';
     document.body.classList.remove('in-combat');
+    document.body.classList.add('paused');
     this.hangar.showResult({title:'ОПЕРАЦИЯ ПРОВАЛЕНА',sub:reason,stats,nextLabel:'ЕЩЁ РАЗ'});
     this.hud.show(false);
   }
@@ -738,7 +868,7 @@ export class Game{
     const from=b.muzzlePos(_v).clone();
     let target;
     if(ally){
-      const foe=this.aiBirds.find(x=>x.role==='enemy'&&!x.dead)||this.vehicles.find(x=>!x.dead);
+      const foe=this.aiBirds.find(x=>x.role==='enemy'&&!x.dead)||this.vehicles.find(x=>!x.dead&&x.role!=='ally');
       if(!foe)return;
       target=(foe.pos||foe.mesh.position).clone();
     }else{
@@ -746,13 +876,25 @@ export class Game{
       if(this.stealthT>0){target.x+=(Math.random()-0.5)*90;target.y+=(Math.random()-0.5)*60;target.z+=(Math.random()-0.5)*90;}
       else{target.addScaledVector(this.player.vel,from.distanceTo(target)/380*0.75);
         target.x+=(Math.random()-0.5)*diff.miss;target.y+=(Math.random()-0.5)*diff.miss*0.8;target.z+=(Math.random()-0.5)*diff.miss;}
-      if(this.player.grounded&&from.distanceTo(this.player.pos)>90)return;
+      if(this.player.grounded&&from.distanceTo(this.player.pos)>115)return;
     }
+    const dist=from.distanceTo(target);
     const dir=target.sub(from).normalize();
     const w=b.spec.weapons[0];
-    if(!ally&&!this.player.grounded&&from.distanceTo(this.player.pos)>90&&Math.random()<0.14*diff.aggro){
+    const cls=b.spec.cls;
+    const airTgt=!ally&&!this.player.grounded;
+    // Боевые птицы-боты используют профильное вооружение своего класса (УРВВ ИК/АРЛ, рельса, флак-шрапнель, НАР, автопушка)
+    if(!ally&&airTgt&&dist>95&&Math.random()<(cls==='interceptor'||cls==='night'?0.22:0.13)*diff.aggro){
+      const isIr=cls!=='ew'&&cls!=='sniper';
       const tgt={dead:false,pos:this.player.pos.clone(),vel:this.player.vel,getWorldPos:()=>this.player.pos};
-      this.projectiles.spawn({pos:from,dir,speed:235,dmg:34*diff.dmg,kind:'missile',ownerFaction:b.faction,ownerId:b.name,homing:tgt,homingStr:0.85,maxTurn:1.55,ir:true,aoe:4,life:5.5});
+      this.projectiles.spawn({pos:from,dir,speed:235,dmg:34*diff.dmg,kind:isIr?'missile':'arh',role:'air',ownerFaction:b.faction,ownerId:b.name,homing:tgt,homingStr:0.85,maxTurn:1.55,ir:isIr,aoe:4,life:5.5});
+    }else if(cls==='sniper'||cls==='night'){
+      this.projectiles.spawn({pos:from,dir,speed:Math.max(360,w.speed*0.9),dmg:ally?18:22*diff.dmg,kind:'slug',ownerFaction:b.faction,ownerId:b.name,life:3.2});
+    }else if(cls==='bomber'||cls==='assault'){
+      const k=(Math.random()<0.25)?'rocket':(w.kind==='bomb'?'burst':w.kind);
+      this.projectiles.spawn({pos:from,dir,speed:k==='rocket'?215:w.speed,dmg:ally?15:w.dmg*0.58*diff.dmg,kind:k,role:k==='rocket'?'ground':'multi',ownerFaction:b.faction,ownerId:b.name,aoe:k==='rocket'?5:0,life:3.4});
+    }else if(cls==='ground'||cls==='ew'){
+      this.projectiles.spawn({pos:from,dir,speed:w.speed,dmg:ally?12:w.dmg*0.52*diff.dmg,kind:cls==='ground'?'flak':w.kind,ownerFaction:b.faction,ownerId:b.name,aoe:cls==='ground'?4:0,life:3.2});
     }else{
       this.projectiles.spawn({pos:from,dir,speed:w.speed,dmg:ally?12:w.dmg*0.55*diff.dmg,kind:w.kind,ownerFaction:b.faction,ownerId:b.name,life:3.2});
     }
@@ -796,6 +938,7 @@ export class Game{
       v.dead=true;
       if(v.role!=='ally'){
         this.stats.kills++;
+        if(v.moving)this.missionActions?.add('hit_moving');
         this.missionCounters[v.type]=(this.missionCounters[v.type]||0)+1;
         if(!this.stealthAlerted)this.missionCounters['stealth']=(this.missionCounters['stealth']||0)+1;
         this.player.stamina.gainAdren(18);
@@ -898,11 +1041,26 @@ export class Game{
   // ---------- ввод боя ----------
   handleTouchButton(name,down){
     if(this.mode!=='combat')return;
-    if(name==='look'){this.input.freeLook=down;return;}
+    if(name==='look'){
+      if(down){
+        this._touchLookToggle=!this._touchLookToggle;
+        if(this._touchLookToggle&&this.weaponMode)this.toggleWeaponMode();
+        this.input.freeLook=!!this._touchLookToggle;
+        document.getElementById('tbtn-look')?.classList.toggle('active',!!this._touchLookToggle);
+      }
+      return;
+    }
     if(!down)return;
     if(name==='dive'||name==='exitScope'){if(this.weaponMode)this.toggleWeaponMode();return;}
     if(name==='cancel'){this.cancelAbilityAim();return;}
-    if(name==='scope'){this.toggleScopeZoom();return;}
+    if(name==='scope'){
+      if(this.bombSight)this.toggleBombSight();
+      this.toggleWeaponMode();
+      return;
+    }
+    if(name==='optZoom'){this.toggleScopeZoom();return;}
+    if(name==='zoomIn'){this.hud.onZoomStep&&this.hud.onZoomStep(1);return;}
+    if(name==='zoomOut'){this.hud.onZoomStep&&this.hud.onZoomStep(-1);return;}
     if(name==='bombSight'){this.toggleBombSight();return;}
     if(name==='jump'){this.input.edgeKeys.add(KEYMAP.jump);return;}
     if(name==='land'){this.input.edgeKeys.add(KEYMAP.land);return;}
@@ -925,6 +1083,7 @@ export class Game{
     if(this.flareCd>0)return;
     if(p.flares<=0){this.hud.killfeed('ЛТЦ','боезапас пуст · сядьте для пополнения','#ff9a7a');return;}
     p.flares--;this.flareCd=1.6;
+    this.missionActions?.add('use_flare');
     this.projectiles.spawnFlares(p.pos,p.vel,this.save.faction,'player',4);
     this.fxParticles.burst(p.pos,0xffee99,14,16,0.5,-1,3);
     this.hud.killfeed('ЛТЦ','сброшены ('+p.flares+'/'+p.maxFlares+')','#ffd98a');
@@ -1026,33 +1185,43 @@ export class Game{
     });
   }
   toggleScopeZoom(){
-    if(!this.player)return;
+    if(!this.player||this.mode!=='combat')return;
     if(this.bombSight){
-      this.bombZoom=this.bombZoom<2.2?2.4:(this.bombZoom<2.9?3.0:1.2);
+      this.bombZoom=this.bombZoom<2.1?2.3:(this.bombZoom<2.95?3.2:1.2);
+      this.missionActions?.add('scope_zoom');
       this._refreshScopeHud();
       return;
     }
-    if(!this.weaponMode){this.toggleWeaponMode();}
+    // Двухэтапное разделение: оптика [V] доступна ТОЛЬКО внутри режима оружия [H] (или бомбоприцела [B])!
+    if(!this.weaponMode){
+      this.hud.killfeed('Оптика','доступна внутри режима оружия [H]','#ffb35c');
+      return;
+    }
     if(this.scopeSrc==='rocket'&&!this.player.rocket)this.scopeSrc='gun';
     const s=this._scopeFor(this._scopeSrc()||this.player.weapon);
-    if(!this.scopeOn||this.scopeZoom<s.step-0.05){
+    if(!this.scopeOn){
       this.scopeOn=true;this.scopeZoom=s.step;
     }else if(this.scopeZoom<s.maxZoom-0.05){
       this.scopeZoom=s.maxZoom;
     }else{
-      this.toggleWeaponMode();return;
+      this.scopeOn=false;this.scopeZoom=1.0;
     }
+    if(this.scopeOn)this.missionActions?.add('scope_zoom');
     this._refreshScopeHud();
   }
   toggleBombSight(){
     const p=this.player;if(!p||this.mode!=='combat')return;
     if(p.grounded){this.hud.killfeed('Бомбоприцел','доступен в воздухе после взлёта [Space]','#ffb35c');return;}
     if(!this.bombSight){
+      this._touchLookToggle=false;
+      document.getElementById('tbtn-look')?.classList.remove('active');
       if(this.weaponMode)this.toggleWeaponMode();
       this.bombSight=true;this.scopeOn=true;this.bombZoom=1.6;
+      this.missionActions?.add('bomb_sight');
       const fwd=_v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
       this.input.setAim(Math.atan2(fwd.x,-fwd.z),0);
-      this.hud.banner('БОМБОВЫЙ ПРИЦЕЛ [B]','Птица выровнена в горизонт · A/D — курс · Колесо/V — зум · ЛКМ — сброс',2600);
+      if(!this.input.isTouch)this.hud.banner('БОМБОВЫЙ ПРИЦЕЛ [B]','Птица выровнена в горизонт · A/D — курс · Колесо/V — зум · ЛКМ — сброс',2600);
+      else this.hud.killfeed('Бомбоприцел','курс — стиком · зум — щипком/панелью · ОГОНЬ — сброс','#8ce0ff');
       this._refreshScopeHud();
     }else{
       this.bombSight=false;this.scopeOn=false;this.bombRing.visible=false;
@@ -1104,45 +1273,58 @@ export class Game{
     const headingYaw=Math.atan2(fwd.x,-fwd.z);
     const nosePitch=Math.asin(clamp(fwd.y,-1,1));
     if(!this.weaponMode){
+      this._touchLookToggle=false;
+      document.getElementById('tbtn-look')?.classList.remove('active');
       this.weaponMode=true;
+      this.missionActions?.add('weapon_mode');
       this.frozenAim={yaw:headingYaw,pitch:nosePitch};
       this.frozenAimDir.copy(fwd);
       this.frozenAimUp.copy(up);
-      this.weaponAim={yaw:this.input.aimYaw,pitch:this.input.aimPitch};
-      this.scopeSrc='gun';this.scopeOn=true;this.scopeZoom=1.2;
+      this.weaponAim={yaw:headingYaw,pitch:clamp(nosePitch,-1.2,1.2)};
+      this.input.setAim(headingYaw,clamp(nosePitch,-1.2,1.2));
+      this.scopeSrc='gun';this.scopeOn=false;this.scopeZoom=1.0;
       this.setThermalMode(false);
       this._refreshScopeHud();
       document.getElementById('aim-circle')?.classList.add('weapon-mode');
-      this.hud.banner('ПРИЦЕЛ · '+p.weapon.name.toUpperCase(),'V — кратность · ПКМ — лок · T — ТВП · X — ракета · H — выход',2000);
+      if(!this.input.isTouch)this.hud.banner('РЕЖИМ ОРУЖИЯ [H]','V / Колесо — оптика · ПКМ — LOCK · X — ракета · H — выход',1500);
+      else this.hud.killfeed('Режим оружия','тап ОПТ для оптики · LOCK для захвата ракет','#8ce0ff');
     }else{
       this.weaponMode=false;
       this.scopeOn=false;
       this.scopeZoom=1.0;
+      p.bird.root.visible=true;
       this.setThermalMode(false);
       this.hud.setScopeHud(false);
       this.input.setAimDir(fwd,up);
       document.getElementById('aim-circle')?.classList.remove('weapon-mode');
       const m=p.bird.parts.mount;if(m){m.rotation.y=0;m.rotation.x=0;}
-      this.hud.banner('ПОЛЁТ ПО КУРСУ','Мышь снова ведёт птицу',1400);
+      if(!this.input.isTouch)this.hud.banner('ПОЛЁТ ПО КУРСУ','Мышь снова ведёт птицу',1200);
     }
   }
   slewWeapon(dt){
     if(!this.weaponMode)return;
+    this.input.aimUp.set(0,1,0);
+    this.input.rawAimDir.y=clamp(this.input.rawAimDir.y,-0.93,0.93);
+    this.input.rawAimDir.normalize();
+    this.input.syncEuler();
     const wa=this.weaponAim;
+    const targetPitch=clamp(this.input.aimPitch,-1.22,1.22);
     const dyaw=wrapAngle(this.input.aimYaw-wa.yaw);
-    const dpitch=this.input.aimPitch-wa.pitch;
-    // физическая задержка доводки: экспоненциальное отставание + лимит угловой скорости привода
-    wa.yaw+=clamp(dyaw*(1-Math.exp(-5*dt)),-dt*2.4,dt*2.4);
-    wa.pitch+=clamp(dpitch*(1-Math.exp(-4*dt)),-dt*1.9,dt*1.9);
-    // визуально орудие на спине поворачивается за направлением огня — ТОЛЬКО башня turret (подвесы неподвижны)
+    const dpitch=targetPitch-wa.pitch;
+    wa.yaw+=clamp(dyaw*(1-Math.exp(-7*dt)),-dt*3.2,dt*3.2);
+    wa.pitch=clamp(wa.pitch+clamp(dpitch*(1-Math.exp(-6*dt)),-dt*2.4,dt*2.4),-1.22,1.22);
+    // Верхняя турель следует за прицелом ОТНОСИТЕЛЬНО носа птицы (локальная ротация
+    // складывается с ориентацией тела): вниз — до −1.22 рад от носа, вверх — до +1.22.
+    // Раньше нижний clamp −0.06 не давал турели смотреть вниз, и ракета при пикировании
+    // улетала вверх мимо цели.
     const p=this.player;
     _v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
     const headingYaw=Math.atan2(_v.x,-_v.z);
     const nosePitch=Math.asin(clamp(_v.y,-1,1));
     const turret=p.bird.parts.mount?.getObjectByName('turret');
     if(turret){
-      turret.rotation.y=-wrapAngle(wa.yaw-headingYaw);
-      turret.rotation.x=clamp(wa.pitch-nosePitch,-0.7,0.7);
+      turret.rotation.y=clamp(-wrapAngle(wa.yaw-headingYaw),-1.45,1.45);
+      turret.rotation.x=clamp(wa.pitch-nosePitch,-1.22,1.22);
     }
   }
   fireWeapon(dt){
@@ -1189,18 +1371,29 @@ export class Game{
         p.rocketCd=1/Math.max(0.2,p.rocket.rof);
         const rw=p.rocket;
         const fwdR=_v2.set(0,0,-1).applyQuaternion(p.bird.root.quaternion).clone();
+        const rOnTur=turretPolicy(p.spec.cls,p.weapon,rw).rocket;
+        const turObj=p.bird.parts.mount?.getObjectByName('turret');
+        const launchDir=fwdR.clone();
+        if(rOnTur&&turObj&&(this.weaponMode||p.grounded)){
+          // Турельная ракета стартует строго по ПРИЦЕЛУ (weaponAim на земле/в weaponMode),
+          // а НЕ по мировой оси турели: локальная ротация турели при повороте корпуса
+          // (порядок XYZ) ломает pitch — ракета улетала вверх мимо цели при пикировании.
+          // В полёте без weaponMode — по носу птицы (как с пилонов).
+          if(this.weaponMode)launchDir.set(Math.sin(this.weaponAim.yaw)*Math.cos(this.weaponAim.pitch),Math.sin(this.weaponAim.pitch),-Math.cos(this.weaponAim.yaw)*Math.cos(this.weaponAim.pitch)).normalize();
+          else if(p.grounded)launchDir.set(Math.sin(this.input.aimYaw)*Math.cos(this.input.aimPitch),Math.sin(this.input.aimPitch),-Math.cos(this.input.aimYaw)*Math.cos(this.input.aimPitch)).normalize();
+        }
         const homingRawR=(rw.homing>0)?this.lockTarget:null;
         const homingR=homingRawR?{dead:false,vel:homingRawR.vel||null,getWorldPos:()=>homingRawR.dead?null:(homingRawR.pos||homingRawR.mesh?.position||homingRawR.getWorldPos?.())}:null;
         const cntR=Math.min(6,rw.count||1);
         for(let i=0;i<cntR;i++){
-          const dir=fwdR.clone();
-          if(homingRawR){const tp=homingRawR.pos||homingRawR.mesh?.position;if(tp){dir.copy(tp).sub(p.pos).normalize();}}
+          // Физический старт: ракеты с подкрыльевых пилонов уходят строго ПО КУРСУ ПТИЦЫ и лишь через armDelay доворачивают в цель!
+          // Ракеты на верхней поворотной турели уходят по оси турели. Никогда не вылетают сквозь спину назад!
+          const dir=launchDir.clone();
           dir.x+=(Math.random()-0.5)*2*rw.spread;dir.y+=(Math.random()-0.5)*2*rw.spread;dir.normalize();
           const side=i%2===0?-1:1;
-          const rOnTur=turretPolicy(p.spec.cls,p.weapon?.kind,rw.kind).rocket;
-          const offY=rOnTur?p.spec.len*0.26:-p.spec.len*0.21;
-          const off=new THREE.Vector3(side*p.spec.len*(rOnTur?0.32:0.43),offY,-p.spec.len*0.64).applyQuaternion(p.bird.root.quaternion);
-          this.projectiles.spawn({pos:p.pos.clone().add(off),dir,speed:rw.speed,dmg:rw.dmg,kind:rw.kind,ownerFaction:this.save.faction,ownerId:'player',homing:homingR,homingStr:rw.homing,maxTurn:rw.maxTurn||1.7,ir:!!rw.ir,aoe:rw.aoe,grav:0,role:rw.role,life:(rw.kind==='atgm')?8.5:(rw.kind==='missile'||rw.kind==='arh')?6.5:4.2});
+          const offY=rOnTur?p.spec.len*0.28:-p.spec.len*0.21;
+          const off=new THREE.Vector3(side*p.spec.len*(rOnTur?0.32:0.43),offY,-p.spec.len*0.66).applyQuaternion(p.bird.root.quaternion);
+          this.projectiles.spawn({pos:p.pos.clone().add(off),dir,speed:rw.speed,dmg:rw.dmg,kind:rw.kind,ownerFaction:this.save.faction,ownerId:'player',homing:homingR,homingStr:rw.homing,maxTurn:rw.maxTurn||1.7,armDelay:rOnTur?0.05:0.14,ir:!!rw.ir,aoe:rw.aoe,grav:0,role:rw.role,life:(rw.kind==='atgm')?8.5:(rw.kind==='missile'||rw.kind==='arh')?6.5:4.2});
         }
         this.stats.shots+=cntR;
         if(this.audio.enabled)this.audio.playSfx('rocket',p.pos,{vol:0.6});
@@ -1422,7 +1615,7 @@ export class Game{
         break;}
     }
   }
-  nearestEnemy(maxDist=600){
+  nearestEnemy(maxDist=1600){
     let best=null,bd=maxDist;
     const wrap=e=>({ent:e,pos:e.pos||e.mesh?.position,dead:e.dead});
     for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy'){const d=b.pos.distanceTo(this.player.pos);if(d<bd){bd=d;best=wrap(b);}}
@@ -1445,7 +1638,7 @@ export class Game{
     const w=p.rocket&&this.scopeSrc==='rocket'?p.rocket:(p.weapon||{});
     const role=w.role||(w.kind==='atgm'||w.kind==='rocket'?'ground':w.kind==='missile'||w.kind==='arh'||w.kind==='swarm'?'air':'multi');
     const isArh=w.kind==='arh',isIr=w.kind==='missile'||w.kind==='swarm'||!!w.ir,isAtgm=w.kind==='atgm';
-    const maxDistBase=isArh?1500:isAtgm?1350:isIr?1150:1100;
+    const maxDistBase=isArh?2800:isAtgm?2400:isIr?2000:1900;
     const minDot=allowWide?0.15:(isArh?0.80:isIr?0.85:0.88);
     // Направление перекрестия: прицел X / земля / сферический курсор в воздухе
     const aim=_v;
@@ -1471,24 +1664,26 @@ export class Game{
       if(isIr&&isBird&&ent.mesh){
         _v3.set(0,0,-1).applyQuaternion(ent.mesh.quaternion);
         const tailAspect=toEnt.dot(_v3); // >0: смотрим в хвост цели!
-        if(tailAspect<0.15)maxR=720;
+        if(tailAspect<0.15)maxR=1350;
       }
       if(d>maxR){if(!tooFar||d<tooFar)tooFar=d;return;}
       const score=dot-(d/maxR)*0.07;
       if(score>bestScore){bestScore=score;best=ent;bestDist=d;}
     };
-    for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy')consider(b.pos,b,true,b.vel);
-    for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')consider(v.mesh.position,v,(v.type==='heli'||v.type==='jet'),null); if(this.boss&&!this.boss.dead)consider(this.boss.pos,this.boss,true,null);
+    for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy')consider(b.pos,b,!b.groundMode,b.vel);
+    for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')consider(v.mesh.position,v,(v.type==='heli'||v.type==='jet'),null);
+    if(this.boss&&!this.boss.dead)consider(this.boss.pos,this.boss,true,null);
 
     this.lockTarget=best;
     if(best){
-      const lbl=best.name||(best.kind?'БОСС':best.type?.toUpperCase())||'Цель';
-      const tag=isArh?'АРЛ':isIr?'ИК-ГСН':isAtgm?'ЛЦУ':'ОПТИКА';
-      this.hud.killfeed('Захват · '+tag,`${lbl} (${Math.round(bestDist)} м)`,'#ff9a9a');
+      this.missionActions?.add('lock_target');
+      const lbl=best.name||(best.kind?'БОСС':(VEHICLE_LABELS[best.type]||best.type?.toUpperCase()))||'Цель';
+      const tag=isArh?'ARH':isIr?'IR':isAtgm?'ATGM':'OPT';
+      this.hud.killfeed('LOCK · '+tag,`${lbl} (${Math.round(bestDist)} м)`,'#ff9a9a');
     }else if(tooFar){
-      this.hud.killfeed('ГСН','цель вне дальности ('+Math.round(tooFar)+' > '+maxDistBase+' м)','#ffb35c');
+      this.hud.killfeed('SEEKER','вне дальности ('+Math.round(tooFar)+' > '+maxDistBase+' м)','#ffb35c');
     }else if(!allowWide){
-      this.hud.killfeed('Захват','нет целей в перекрестии','#9fb4c8');
+      this.hud.killfeed('LOCK','нет подходящей цели ('+(role==='air'?'A/A':role==='ground'?'A/G':'ВСЕ')+') у перекрестия','#9fb4c8');
     }
   }
   // [ОТКЛЮЧЕНО по запросу] Циклическая смена цели (бывший Shift+R / R-лок). Код сохранён — вернуть: раскомментировать метод и обработчик в updateCombat.
@@ -1515,19 +1710,20 @@ export class Game{
     const now=this.time||0;
     const cdLeft=Math.max(0,(this.radarCdUntil||0)-now);
     if(cdLeft>0){this.hud.killfeed('Радар','перезарядка '+Math.ceil(cdLeft)+' с','#ffb35c');return;}
+    this.missionActions?.add('radar_scan');
     this.radarCdUntil=now+30;
-    const R=900,list=[];
+    const R=2600,list=[];
     const camDir=_v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
     const camYaw=Math.atan2(camDir.x,-camDir.z);
     const push=(pos,name)=>{const d=pos.distanceTo(p.pos);if(d<R){const ang=wrapAngle(Math.atan2(pos.x-p.pos.x,-(pos.z-p.pos.z))-camYaw);list.push({name,dist:d,angle:ang});}};
     for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy')push(b.pos,b.name||'Птица врага');
-    for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')push(v.mesh.position,v.name||v.type?.toUpperCase()||'Техника');
+    for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')push(v.mesh.position,v.name||VEHICLE_LABELS[v.type]||'Техника');
     if(this.boss&&!this.boss.dead)push(this.boss.pos,'БОСС');
     list.sort((a,b)=>a.dist-b.dist);
     const shown=list.slice(0,8);
     this.radarList=shown;this.radarUntil=now+8;
     this.hud.showRadar(shown,30);
-    this.hud.killfeed('Радар',shown.length?`ближайшие цели: ${shown.length} · КД 30 с`:'целей в радиусе 900 м нет · КД 30 с','#7ad0ff');
+    this.hud.killfeed('Радар',shown.length?`ближайшие цели: ${shown.length} · КД 30 с`:'целей в радиусе 2600 м нет · КД 30 с','#7ad0ff');
   }
   // ---------- главный цикл ----------
   update(dtRaw){
@@ -1571,9 +1767,11 @@ export class Game{
         const L=p.spec.len;
         const dist=Math.max(0.45,L*1.1);
         const parts=ch.userData.animParts;
+        const mask=ch.userData.animMask||'all';
         if(parts){
           const drive=(list,tStart,tEnd,offX,offY,offZ,rotX,rotY,rotZ,useBack)=>{
             for(const obj of list){
+              if(mask!=='all'&&obj.userData._slot&&obj.userData._slot!==mask)continue;
               const st=obj.userData._stagger||0;
               const u=clamp((t-(tStart+st*0.14))/Math.max(0.08,tEnd-tStart),0,1);
               const e=useBack?easeBack(u):easeOut(u);
@@ -1628,6 +1826,7 @@ export class Game{
     const dist=clamp((apparentSize*1.16+1.85)*aspectMul,3.6,8.6);
     this.rig.dist=dist;
     _v2.set(Math.sin(this.rig.freeYaw)*Math.cos(this.rig.freePitch),Math.sin(this.rig.freePitch),Math.cos(this.rig.freeYaw)*Math.cos(this.rig.freePitch)).normalize();
+    this.camera.up.set(0,1,0);
     this.camera.position.copy(target).addScaledVector(_v2,dist);
     this.camera.lookAt(target);
     this.camera.fov=damp(this.camera.fov,clamp(this.input.fov*0.58,28,62),6,dt);this.camera.updateProjectionMatrix();
@@ -1657,12 +1856,13 @@ export class Game{
     if(this.pressed(KEYMAP.radar))this.radarScan();
     if(this.pressed('KeyZ'))this.cycleWeapon();
     if(this.pressed('KeyX'))this.cycleRocket();
-    if(this.pressed(KEYMAP.weapon)&&(this.weaponMode||this.bombSight))this.toggleScopeZoom();
+    if(this.pressed(KEYMAP.weapon))this.toggleScopeZoom();
     if(this.pressed('KeyT')&&(this.weaponMode||this.bombSight))this.setThermalMode(!this.flirOn);
 
-    // --- WT-курс + свободный осмотр C + бомбовый режим + сферическое наведение
-    const freeLookHeld=inp.down(KEYMAP.look)||inp.touchBtn.look;
+    // --- WT-курс + свободный осмотр C / one-tap ОСМ + бомбовый режим + сферическое наведение
+    const freeLookHeld=inp.down(KEYMAP.look)||this._touchLookToggle;
     inp.freeLook=!!freeLookHeld;
+    document.getElementById('tbtn-look')?.classList.toggle('active',!!this._touchLookToggle);
     inp.combatFov=this.camera.fov;
     if(p.alive){
       this.updatePlayerFlight(dt);
@@ -1720,8 +1920,8 @@ export class Game{
       this.rushT=0;
       this.shockwaves.spawn(p.pos.clone(),24,0xff9a55);
     }
-    // --- сущности мира (в т.ч. союзная колонна и телеграф ЗСУ «Шилка»)
-    if(this.world){this.world.update(dt,this.time);this.engine.updateSun(p.pos);}
+    // --- сущности мира (в т.ч. границу мира с подсветкой при приближении)
+    if(this.world){this.world.update(dt,this.time,this._borderWarn||0);this.engine.updateSun(p.pos);}
     const enemiesAlive=this.vehicles.filter(x=>!x.dead&&x.role!=='ally');
     const alliesList=this.vehicles.filter(x=>!x.dead&&x.role==='ally');
     for(const v of this.vehicles){
@@ -1778,9 +1978,9 @@ export class Game{
   }
   updatePlayerFlight(dt){
     const p=this.player,inp=this.input;
-    const freeLook=inp.down(KEYMAP.look)||inp.touchBtn.look;
+    const freeLook=inp.down(KEYMAP.look)||this._touchLookToggle;
     inp.freeLook=!!freeLook;
-    inp.stepAim(dt,!this.weaponMode&&!p.grounded,p.grounded);
+    inp.stepAim(dt,!this.weaponMode&&!p.grounded,p.grounded||this.weaponMode);
     // лёгкие порывы ветра
     const baseW=MOODS[this.currentMap?.mood]?.wind||[6,-3];
     this.windVec.set(baseW[0]+Math.sin(this.time*0.23)*1.6,0,baseW[1]+Math.cos(this.time*0.19)*1.6);
@@ -1860,7 +2060,7 @@ export class Game{
       if(wAxis>0&&Math.abs(xAxis)<0.25)this.groundRollT=(this.groundRollT||0)+dt;
       else this.groundRollT=Math.max(0,(this.groundRollT||0)-dt*3);
 
-      const walkMax=Math.min(p.spec.ground*0.68,5.2);
+      const walkMax=p.spec.ground*0.85;
       const sprintMax=p.spec.ground*1.38;
       if(this.groundRollT>1.05){
         // Длительное удержание W вперёд — разбег и плавный взлёт по полосе
@@ -1889,7 +2089,7 @@ export class Game{
       p.vel.set(mvLen>0.05?(mvX/mvLen)*p.speed:0,0,mvLen>0.05?(mvZ/mvLen)*p.speed:0);
       const groundNow=this.world.ground(p.pos.x,p.pos.z);
       p.pos.y=groundNow;
-      p.walkPhase+=dt*p.speed*3.2;
+      p.walkPhase+=dt*p.speed*(2.2/Math.max(0.2,p.spec.anat.leg||0.35));
 
       // Поворот головы и турели на спине к свободному прицелу мыши
       const relYaw=wrapAngle(inp.aimYaw-bodyYaw);
@@ -1915,7 +2115,7 @@ export class Game{
     }else{
       this.groundRollT=0;
       p.animator.setHeadLook(0,0);
-      const flightEnv={groundY:groundBelow,waterY:waterBelow,thermal,windVec:this.windVec,dt,impact:null};
+      const flightEnv={groundY:groundBelow,waterY:waterBelow,thermal,windVec:this.windVec,dt,impact:null,terrainAt:(x,z)=>this.world.terrainY(x,z),landing:!!this.landingAssist};
       if(!landing){
         stepFlight(p,p.spec,flightInput,flightEnv,this.scratch);
       }else{
@@ -1961,10 +2161,11 @@ export class Game{
     }else{
       this.waterT=Math.max(0,this.waterT-dt*2);
     }
-    // Честные скользящие коллизии со зданиями + валунами/бункерами/деревьями (и на земле, и в воздухе!)
+    // Честные скользящие коллизии со зданиями, кораблями, контейнерами, валунами и деревьями!
     const padR=p.grounded?1.15:0.95;
     for(const b of this.world.buildings){
-      if(p.pos.y<b.top-1.0&&p.pos.y>=0){
+      const bMinY=b.bottom!==undefined?b.bottom:-60;
+      if(p.pos.y<b.top-0.15&&p.pos.y>=bMinY){
         const dx=p.pos.x-b.x,dz=p.pos.z-b.z;
         const ox=(b.hw+padR)-Math.abs(dx),oz=(b.hd+padR)-Math.abs(dz);
         if(ox>0&&oz>0){
@@ -1974,11 +2175,11 @@ export class Game{
           if(!p.grounded){
             const fwdN=_v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
             const headOn=-(fwdN.x*nx+fwdN.z*nz);
-            if(headOn>0.72&&p.speed>p.spec.max/3.6*0.88){
+            if(headOn>0.72&&p.speed>p.spec.max/3.6*0.86){
               this.explodeAt(p.pos.clone(),14,0,'player','player');
               p.hp=0;p.alive=false;
               if(this.lives>1){this.respawnTimer=1.4;}
-              else{this.failMission('Столкновение со стеной здания на высокой скорости.');}
+              else{this.failMission('Столкновение со зданием на высокой скорости.');}
               return;
             }
             p.speed*=0.72;
@@ -1986,21 +2187,27 @@ export class Game{
             this.applyPlayerDamage(8,p.pos);
             this.fxParticles.burst(p.pos,0xe8dcc0,8,8,0.45,0,2);
           }
-          break;
         }
       }
     }
     for(const c of this.world.colliders||[]){
-      if(p.pos.y>c.top)continue;
+      if(p.pos.y>c.top||(c.bottom!==undefined&&p.pos.y<c.bottom))continue;
       const dx=p.pos.x-c.x,dz=p.pos.z-c.z,rr=c.r+padR;
       const dSq=dx*dx+dz*dz;
       if(dSq>0&&dSq<rr*rr){
+        if(c.kind==='canopy'){
+          if(!p.grounded){
+            p.speed*=Math.max(0.88,1-dt*2.4);
+            if(Math.random()<dt*9)this.fxParticles.burst(p.pos,0x3c7a34,2,5,0.4,-1,1);
+          }
+          continue;
+        }
         const d=Math.sqrt(dSq),nx=dx/d,nz=dz/d,push=rr-d;
         p.pos.x+=nx*push;p.pos.z+=nz*push;
         if(!p.grounded&&p.speed>stall*1.1&&c.kind!=='tree'){
-          p.speed*=0.78;
-          this.applyPlayerDamage(6,p.pos);
-          this.fxParticles.burst(p.pos,0xc8b89a,6,6,0.4,0,1);
+          p.speed*=0.76;
+          this.applyPlayerDamage(c.kind==='trunk'?10:6,p.pos);
+          this.fxParticles.burst(p.pos,c.kind==='trunk'?0x5c422c:0xc8b89a,6,6,0.4,0,1);
         }
       }
     }
@@ -2030,25 +2237,34 @@ export class Game{
     }
     p.density=airDensityAt(p.spec,p.pos.y);
 
-    // Граница карты 1100 м и потолок
+    // Граница мира WORLD_RADIUS (8500 м): красная полупрозрачная стена, предупреждение и плавный возврат!
     {
       const rr=Math.hypot(p.pos.x,p.pos.z);
-      if(rr>1055){
-        const nx=p.pos.x/rr, nz=p.pos.z/rr;
-        const push=(rr-1055)*0.65;
-        p.pos.x-=nx*push*dt*10; p.pos.z-=nz*push*dt*10;
-        p.vel.x-=nx*push*dt*25; p.vel.z-=nz*push*dt*25;
-        if(rr>1100){
-          const k=1100/rr;p.pos.x*=k;p.pos.z*=k;
-          if(this._warnCd<=0){this._warnCd=5;this.hud.killfeed('Граница карты','возврат в зону боя','#ffb35c');}
+      const softR=WORLD_RADIUS-380;
+      const nx=rr>0.001?p.pos.x/rr:0, nz=rr>0.001?p.pos.z/rr:0;
+      const vOut=p.vel.x*nx+p.vel.z*nz;
+      // Предупреждение: близость к стене + полёт навстречу ей. Pushback уравновешивается у softR,
+      // поэтому глубина проникновения не годится как мера — стена должна краснеть заранее.
+      const distWall=WORLD_RADIUS-rr;
+      let warnTarget=clamp(1-distWall/700,0,1);
+      if(vOut>0)warnTarget=clamp(warnTarget+vOut/240*0.45,0,1);
+      this._borderWarn=damp(this._borderWarn||0,warnTarget,6,dt);
+      if(rr>softR){
+        if(vOut>0){p.vel.x-=nx*vOut*dt*3.5;p.vel.z-=nz*vOut*dt*3.5;}
+        const push=(rr-softR)*0.75;
+        p.pos.x-=nx*push*dt*8; p.pos.z-=nz*push*dt*8;
+        if(rr>WORLD_RADIUS){
+          const k=WORLD_RADIUS/rr;p.pos.x*=k;p.pos.z*=k;
+          if(this._warnCd<=0){this._warnCd=4.5;this.hud.killfeed('ГРАНИЦА РАЙОНА','развернитесь в зону боя!','#ff5a5a');}
         }
       }
       this._warnCd-=dt;
       if(p.pos.y>p.spec.ceiling*0.92&&this._warnCd<=0){this._warnCd=5;this.hud.killfeed('Потолок',Math.round(p.spec.ceiling)+' м · подъёмная сила падает','#ffb35c');}
       if(p.pos.y>p.spec.ceiling*1.3){p.vel.y-=(p.pos.y-p.spec.ceiling*1.3)*0.12;p.speed=damp(p.speed,stall*1.15,2.0,dt);}
     }
+    if(!p.grounded)this.missionActions?.add('takeoff');
     const walking=p.grounded&&p.speed>0.5;
-    p.stamina.update(dt,{boost:boost&&!p.grounded,flapping:!p.grounded&&this.locoPose(p,dt)!==POSES.GLIDE,grounded:p.grounded,walking,sprinting:boost&&p.grounded,gForce:p.gForce||1});
+    p.stamina.update(dt,{boost:boost&&!p.grounded,flapping:!p.grounded&&this.locoPose(p,dt)!==POSES.GLIDE,grounded:p.grounded,walking,sprinting:boost&&p.grounded,gForce:p.gForce||1,speedKmh:p.speed*3.6});
     const pose=this.locoPose(p,dt);
     const flapRate=p.spec.anim.flapFreq*(pose===POSES.GLIDE?0.2:pose===POSES.DIVE?0.5:1)*(0.7+p.throttle*0.8)*(boost?1.85:1);
     if(pose===POSES.FLIGHT&&!p.grounded)p.flapPhase+=dt*flapRate*5.2;
@@ -2059,7 +2275,7 @@ export class Game{
     p.bird.root.updateMatrixWorld(true);
 
     const speedKmh=p.speed*3.6;
-    const fovBase=this.weaponMode
+    const fovBase=(this.weaponMode&&this.scopeOn)
       ?clamp(86/Math.max(this.scopeZoom,1),6.8,86)
       :(p.grounded?clamp(inp.fov,55,95):clamp(inp.fov+Math.max(0,speedKmh-180)*0.05,55,118));
     const [fdx,fdy]=inp.consumeFree();
@@ -2072,40 +2288,45 @@ export class Game{
     if(this.bombSight&&!p.grounded){
       this.rig.updateBombSight(p.pos,p.bird.root.quaternion,p.vel,groundBelow,dt,this.bombZoom,freeLook,fdx,fdy);
     }else{
-      this.rig.updateChase(p.pos,p.bird.root.quaternion,freeLook?this.input.fov:fovBase,dt,freeLook,fdx,fdy,aimOverride,camUpHint,this.weaponMode);
+      this.rig.updateChase(p.pos,p.bird.root.quaternion,freeLook?this.input.fov:fovBase,dt,freeLook,fdx,fdy,aimOverride,camUpHint,this.weaponMode,groundBelow);
     }
     if(this.weaponMode&&!this.bombSight&&!freeLook){
-      // Чёткий плечевой прицел справа-сверху от птицы: птица всегда слева-снизу, прицел не прыгает при развороте!
       _v3.copy(aimOverride).normalize();
       _scRight.crossVectors(_v3,_v2.set(0,1,0));
       if(_scRight.lengthSq()<1e-4)_scRight.set(1,0,0);else _scRight.normalize();
       _scUp.crossVectors(_scRight,_v3).normalize();
-      const camBack=clamp(this.rig.dist*0.58,3.8,10.2);
-      const fovHalf=(this.camera.fov||72)*Math.PI/360;
-      const aspect=this.camera.aspect||(window.innerWidth/Math.max(1,window.innerHeight));
-      const offSide=clamp(camBack*Math.tan(fovHalf)*aspect*0.28,Math.max(0.24,p.spec.len*0.26),2.8);
-      const offHigh=clamp(camBack*Math.tan(fovHalf)*0.28,Math.max(0.18,p.spec.len*0.22),1.5);
-      const tgtX=p.pos.x-_v3.x*camBack+_scRight.x*offSide+_scUp.x*offHigh;
-      const tgtY=Math.max(groundBelow+1.25,p.pos.y-_v3.y*camBack+_scRight.y*offSide+_scUp.y*offHigh);
-      const tgtZ=p.pos.z-_v3.z*camBack+_scRight.z*offSide+_scUp.z*offHigh;
+      const opticalPod=this.scopeOn&&this.scopeZoom>=1.55;
+      p.bird.root.visible=!opticalPod;
+      const tgtX=opticalPod
+        ?p.pos.x+_v3.x*Math.max(0.55,p.spec.len*0.65)+_scUp.x*Math.max(0.35,p.spec.len*0.42)
+        :p.pos.x-_v3.x*clamp(this.rig.dist*0.60,3.8,9.2)+_scRight.x*clamp(p.spec.len*1.04,0.58,2.3)+_scUp.x*clamp(p.spec.len*0.54,0.34,1.20);
+      const tgtZ=opticalPod
+        ?p.pos.z+_v3.z*Math.max(0.55,p.spec.len*0.65)+_scUp.z*Math.max(0.35,p.spec.len*0.42)
+        :p.pos.z-_v3.z*clamp(this.rig.dist*0.60,3.8,9.2)+_scRight.z*clamp(p.spec.len*1.04,0.58,2.3)+_scUp.z*clamp(p.spec.len*0.54,0.34,1.20);
+      const camTerrainFloor=Math.max(groundBelow,this.world.ground(tgtX,tgtZ),(waterBelow??-99));
+      const rawTgtY=opticalPod
+        ?p.pos.y+_v3.y*Math.max(0.55,p.spec.len*0.65)+_scUp.y*Math.max(0.35,p.spec.len*0.42)
+        :p.pos.y-_v3.y*clamp(this.rig.dist*0.60,3.8,9.2)+_scRight.y*clamp(p.spec.len*1.04,0.58,2.3)+_scUp.y*clamp(p.spec.len*0.54,0.34,1.20);
+      const tgtY=Math.max(camTerrainFloor+1.35,rawTgtY);
       if(!this._scopeCamPos)this._scopeCamPos=new THREE.Vector3(tgtX,tgtY,tgtZ);
       if(!this._scopeCamLook)this._scopeCamLook=new THREE.Vector3();
       if(!this._scopeCamInit){
         this._scopeCamInit=true;
         this._scopeCamPos.set(tgtX,tgtY,tgtZ);
-        this._scopeCamLook.set(tgtX+_v3.x*160,tgtY+_v3.y*160,tgtZ+_v3.z*160);
+        this._scopeCamLook.set(tgtX+_v3.x*220,tgtY+_v3.y*220,tgtZ+_v3.z*220);
       }
-      const kP=1-Math.exp(-15*dt);
+      const kP=1-Math.exp(-20*dt);
       this._scopeCamPos.x+=(tgtX-this._scopeCamPos.x)*kP;
       this._scopeCamPos.y+=(tgtY-this._scopeCamPos.y)*kP;
       this._scopeCamPos.z+=(tgtZ-this._scopeCamPos.z)*kP;
-      _aimP.set(this._scopeCamPos.x+_v3.x*160,this._scopeCamPos.y+_v3.y*160,this._scopeCamPos.z+_v3.z*160);
-      this._scopeCamLook.lerp(_aimP,1-Math.exp(-18*dt));
+      _aimP.set(this._scopeCamPos.x+_v3.x*220,this._scopeCamPos.y+_v3.y*220,this._scopeCamPos.z+_v3.z*220);
+      this._scopeCamLook.lerp(_aimP,1-Math.exp(-24*dt));
       this.camera.position.copy(this._scopeCamPos);
       this.camera.up.copy(_scUp);
       this.camera.lookAt(this._scopeCamLook);
-    }else if(this._scopeCamPos){
-      this._scopeCamInit=false;
+    }else{
+      p.bird.root.visible=true;
+      if(this._scopeCamPos)this._scopeCamInit=false;
     }
 
     const showRing=!p.grounded&&altAbove<20&&altAbove>0.5;
@@ -2183,7 +2404,7 @@ export class Game{
     const proj=h.proj;const pos=h.pos;
     const friendly=proj.ownerFaction===this.save.faction;
     const damageEntity=(ent,mult=1)=>{
-      const dmg=proj.dmg*mult;
+      let dmg=proj.dmg*mult;
       if(ent.isPlayer){
         if(friendly)return;
         this.stats.hits+=0;
@@ -2191,8 +2412,17 @@ export class Game{
         this.fxParticles.burst(pos,0xff5555,8,9,0.5,-2,2);
         return;
       }
-      if(friendly&&proj.ownerFaction===ent.faction)return; // дружественный огонь исключён
+      if(friendly&&proj.ownerFaction===ent.faction)return;
       if(!friendly&&ent.faction===this.save.faction&&!ent.isPlayer)return;
+      // Разделение В-В / В-З: ракета воздух-воздух неэффективна по земле, воздух-земля — по воздушным целям!
+      const entIsAir=(ent.isBird&&!ent.aiRef?.groundMode)||(ent.isVehicle&&(ent.vehRef?.type==='heli'||ent.vehRef?.type==='jet'))||ent.isBoss;
+      if(proj.role==='air'&&!entIsAir){
+        dmg*=0.12;
+        if(proj.ownerId==='player')this.hud.killfeed('В-В ракета','неэффективна по наземной цели [X]','#ffb35c');
+      }else if(proj.role==='ground'&&entIsAir){
+        dmg*=0.15;
+        if(proj.ownerId==='player')this.hud.killfeed('В-З ракета','малоэффективна по воздуху [X]','#ffb35c');
+      }
       if(ent.isBird){
         let back=false;
         if(this.player.spec.cls==='sniper'||this.player.spec.cls==='night'||this.player.spec.id==='filin'||this.player.spec.id==='sihuha'){
@@ -2244,8 +2474,16 @@ export class Game{
     this.fxParticles.smoke(pos,4,0x555555);
     this.engine.flashPoint(pos,0xffaa55,180,0.4,90);
     if(ownerPlayer){
-      for(const v of this.vehicles)if(!v.dead&&v.role!=='ally'&&v.mesh.position.distanceTo(pos)<radius+6)this.damageVehicle(v,dmg*0.8);
-      for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy'&&b.pos.distanceTo(pos)<radius+5)this.damageBirdAI(b,dmg*0.65,false);
+      for(const v of this.vehicles)if(!v.dead&&v.role!=='ally'&&v.mesh.position.distanceTo(pos)<radius+6){
+        const isAirV=v.type==='heli'||v.type==='jet';
+        const dMul=(proj.role==='air'&&!isAirV)?0.12:(proj.role==='ground'&&isAirV)?0.15:1.0;
+        this.damageVehicle(v,dmg*0.8*dMul);
+      }
+      for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy'&&b.pos.distanceTo(pos)<radius+5){
+        const isAirB=!b.groundMode;
+        const dMul=(proj.role==='air'&&!isAirB)?0.12:(proj.role==='ground'&&isAirB)?0.15:1.0;
+        this.damageBirdAI(b,dmg*0.65*dMul,false);
+      }
       if(this.boss&&!this.boss.dead)this.bossDamageAt(pos.clone(),radius+8,dmg*0.7);
     }else{
       const d=pos.distanceTo(this.player.pos);
@@ -2255,9 +2493,10 @@ export class Game{
     if(dpl<70)this.rig.addShake(0.8*(1-dpl/70));
   }
   updateHud(dt){
+    // Критично: обновляем матрицу камеры ЗА ЭТОТ КАДР до любых projectToScreen, чтобы рамки целей и ромб LOCK не разъезжались!
+    this.camera.updateMatrixWorld(true);
     const p=this.player;
     const speedKmh=p._speedKmh||p.speed*3.6;
-    // курс компаса
     _v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
     const heading=Math.atan2(_v.x,-_v.z);
     const stall=p.stalled||(p.speed<stallSpeed(p.spec)/3.6&&!p.grounded);
@@ -2274,11 +2513,10 @@ export class Game{
     const headwind=-(Math.sin(heading)*wx+(-Math.cos(heading))*wz);
     document.getElementById('aim-circle')?.classList.toggle('weapon-mode',this.weaponMode||p.grounded);
     this.hud.update({throttle:p.throttle,boost:(this.input.down(KEYMAP.boost)||this.input.touchBtn.boost)&&!p.grounded&&p.stamina.canBoost(),
-      speedKmh,alt:p.pos.y,stall,hyper,hp:Math.max(p.hp,0),maxHp:p.maxHp,stamina:p.stamina,heading,fps:this.fpsEstimate||60,radioLevel:(this.radio.playing||this.radioVoice.playing)?1:0,
-      flares:p.flares,maxFlares:p.maxFlares,threat,blackout:p.stamina.blackout||0,windSpd,windRelAngle,headwind},dt);
-    // Док-панель и MFD-рамки целей ГСН (разделение В-В / В-З)
+      speedKmh,alt:p.pos.y,stall,hyper,hp:Math.max(p.hp,0),maxHp:p.maxHp,stamina:p.stamina,heading,fps:this.fpsEstimate||60,
+      flares:p.flares,maxFlares:p.maxFlares,threat,blackout:p.stamina.blackout||0,gloc:(p.stamina.glocT||0)>0,borderWarn:this._borderWarn||0,windSpd,windRelAngle,headwind},dt);
     const rk=p.rocket;
-    const rkRole=rk?.role==='ground'?'В-З':rk?.role==='air'?'В-В':'В-В/В-З';
+    const rkRole=rk?.role==='ground'?'A/G':rk?.role==='air'?'A/A':'В-В/В-З';
     this.hud.setCombatDock({
       rocketLabel:rk?.name?.split(' — ')[1]||rk?.name||'РАКЕТА',
       rocketRole:rkRole,
@@ -2290,11 +2528,33 @@ export class Game{
     });
     const altAbove=this.world?Math.max(0,p.pos.y-this.world.ground(p.pos.x,p.pos.z)):(p._altAbove||0);
     const inWater=this.world?this.world.isInWater(p.pos.x,p.pos.y,p.pos.z):false;
+    let allowedBtns=null;
+    if(this.currentMission>=1&&this.currentMission<=3){
+      const st=this.missionStep||0;
+      if(this.currentMission===1){
+        allowedBtns=new Set(['look','scope']);
+        if(st>=1){allowedBtns.add('optZoom');allowedBtns.add('zoomIn');allowedBtns.add('zoomOut');allowedBtns.add('flir');}
+        if(st>=2)allowedBtns.add('fire');
+        if(st>=4){allowedBtns.add('lock');allowedBtns.add('xmiss');}
+      }else if(this.currentMission===2){
+        allowedBtns=new Set(['look','jump','boost']);
+        if(st>=2)allowedBtns.add('land');
+        if(st>=3){allowedBtns.add('radar');allowedBtns.add('scope');allowedBtns.add('optZoom');allowedBtns.add('fire');allowedBtns.add('lock');allowedBtns.add('zoomIn');allowedBtns.add('zoomOut');allowedBtns.add('xmiss');}
+      }else{
+        allowedBtns=new Set(['look','jump','boost','land','scope','optZoom','fire','lock','xmiss','zoomIn','zoomOut','radar']);
+        if(st>=2)allowedBtns.add('flare');
+        if(st>=3){allowedBtns.add('bombSight');allowedBtns.add('flir');allowedBtns.add('spec');allowedBtns.add('ult');}
+      }
+    }
     this.hud.setTouchContext({
       grounded:!!p.grounded,inWater,altAbove,hasRocket:!!p.rocket,
       weaponCount:p.spec.weapons?.length||1,flares:p.flares||0,
-      weaponMode:this.weaponMode,bombSight:this.bombSight,abilityAim:this.abilityAim,
-      canSprint:(p.spec.ground||0)>=12,speed:p.speed||0
+      weaponMode:this.weaponMode,bombSight:this.bombSight,scopeOn:this.scopeOn,abilityAim:this.abilityAim,
+      canSprint:(p.spec.ground||0)>=12,speed:p.speed||0,
+      flirOn:!!this.flirOn,lookToggle:!!this._touchLookToggle,
+      zoomLabel:'×'+Math.max(1,(this.bombSight?this.bombZoom:this.scopeZoom)||1).toFixed(1),
+      rocketRole:rkRole,
+      allowedBtns
     });
     if(this.weaponMode&&!this.bombSight&&rk){
       const rRole=rk.role||(rk.kind==='atgm'||rk.kind==='rocket'?'ground':'air');
@@ -2306,13 +2566,12 @@ export class Game{
         items.push({x:sp.x,y:sp.y,tag:valid?tag:'НЕ ТА ЦЕЛЬ [X]',dist:pos.distanceTo(p.pos),valid,air:isAir,locked:this.lockTarget===ent});
       };
       for(const b of this.aiBirds)if(!b.dead&&b.role==='enemy')pushS(b.pos,b.name||'ПТИЦА',!b.groundMode,b);
-      for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')pushS(v.mesh.position,v.type.toUpperCase(),v.type==='heli'||v.type==='jet',v);
+      for(const v of this.vehicles)if(!v.dead&&v.role!=='ally')pushS(v.mesh.position,VEHICLE_LABELS[v.type]||v.type?.toUpperCase()||'ЦЕЛЬ',v.type==='heli'||v.type==='jet',v);
       if(this.boss&&!this.boss.dead)pushS(this.boss.pos,'БОСС',true,this.boss);
       this.hud.renderSeekerBoxes(items.slice(0,12));
     }else{
       this.hud.renderSeekerBoxes(null);
     }
-    // маркеры
     const markers=this.computeMarkers();
     this.hud.projectMarkers(markers);
     this.hud.killfeedThrottle=0;
@@ -2327,25 +2586,34 @@ export class Game{
     const camDir=this.camera.getWorldDirection(_v);
     const camYaw=Math.atan2(camDir.x,-camDir.z);
     const W=window.innerWidth,H=window.innerHeight,cx=W/2,cy=H/2;
-    // Кружок прицела по сферическому лучу rawAimDir (полные 360° петли + инерция в пространстве камеры!)
-    _q.copy(this.camera.quaternion).invert();
-    _aimP.copy(this.input.rawAimDir).applyQuaternion(_q);
-    const tanH=Math.tan(deg(this.camera.fov*0.5));
-    const aspect=W/Math.max(H,1);
-    let dx,dy;
-    if(-_aimP.z>0.06){
-      dx=(_aimP.x/(-_aimP.z*tanH*aspect))*cx;
-      dy=(-_aimP.y/(-_aimP.z*tanH))*cy;
-    }else{
-      const len=Math.hypot(_aimP.x,_aimP.y)||1;
-      dx=(_aimP.x/len)*W*2;
-      dy=(-_aimP.y/len)*H*2;
+    // Сферический прицел проецируется в точку сведения на 220 м — без бокового плечевого параллакса!
+    let aim;
+    if(this.weaponMode||p.grounded){
+      const aimPt=_aimP.copy(p.pos).addScaledVector(this.input.rawAimDir,220);
+      const ap=this.projectToScreen(aimPt);
+      if(!ap.behind){
+        const dxA=ap.x-cx, dyA=ap.y-cy, lenA=Math.hypot(dxA,dyA), R=Math.max(40,Math.min(cx,cy)-70), sA=lenA>R?R/lenA:1;
+        aim={x:cx+dxA*sA,y:cy+dyA*sA,block:true};
+      }
     }
-    // War Thunder: кружок не выходит за радиус экрана — на границе плавно скользит по окружности
-    const R=Math.max(40,Math.min(cx,cy)-70),len=Math.hypot(dx,dy),s=len>R?R/len:1;
-    const aim={x:cx+dx*s,y:cy+dy*s,block:true};
+    if(!aim){
+      _q.copy(this.camera.quaternion).invert();
+      _aimP.copy(this.input.rawAimDir).applyQuaternion(_q);
+      const tanH=Math.tan(deg(this.camera.fov*0.5));
+      const aspect=W/Math.max(H,1);
+      let dx,dy;
+      if(-_aimP.z>0.06){
+        dx=(_aimP.x/(-_aimP.z*tanH*aspect))*cx;
+        dy=(-_aimP.y/(-_aimP.z*tanH))*cy;
+      }else{
+        const len=Math.hypot(_aimP.x,_aimP.y)||1;
+        dx=(_aimP.x/len)*W*2;
+        dy=(-_aimP.y/len)*H*2;
+      }
+      const R=Math.max(40,Math.min(cx,cy)-70),len=Math.hypot(dx,dy),s=len>R?R/len:1;
+      aim={x:cx+dx*s,y:cy+dy*s,block:true};
+    }
 
-    // Перекрестие: в режиме X или на земле показывает направление огня (weaponAim / aimYaw), иначе — нос птицы
     if(this.weaponMode){
       _v2.set(Math.sin(this.weaponAim.yaw)*Math.cos(this.weaponAim.pitch),Math.sin(this.weaponAim.pitch),-Math.cos(this.weaponAim.yaw)*Math.cos(this.weaponAim.pitch));
     }else if(p.grounded){
@@ -2353,7 +2621,7 @@ export class Game{
     }else{
       _v2.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
     }
-    const nosePos=_aimP.copy(p.pos).addScaledVector(_v2,140);
+    const nosePos=_aimP.copy(p.pos).addScaledVector(_v2,220);
     const np=this.projectToScreen(nosePos);
     const nose={x:np.x,y:np.y,block:!np.behind&&np.ndcX>-1.2&&np.ndcX<1.2&&np.ndcY>-1.2&&np.ndcY<1.2};
 
@@ -2362,12 +2630,14 @@ export class Game{
     if(lt&&!lt.dead){
       const tp=lt.pos?lt.pos:(lt.mesh?lt.mesh.position:lt.getWorldPos&&lt.getWorldPos());
       if(tp){
-        const tv=lt.vel||p.vel;
+        const tv=lt.vel||null;
         const dist=tp.distanceTo(p.pos);
         const tof=dist/Math.max(p.weapon.speed,60);
-        _v.copy(tp).addScaledVector(tv||{x:0,y:0,z:0},tof);
-        const lp=this.projectToScreen(_v);
-        if(!lp.behind)lead={x:lp.x,y:lp.y,block:true};
+        if(tv&&tv.lengthSq()>1){
+          _v.copy(tp).addScaledVector(tv,tof);
+          const lp=this.projectToScreen(_v);
+          if(!lp.behind)lead={x:lp.x,y:lp.y,block:true};
+        }
         const sp=this.projectToScreen(tp);
         if(!sp.behind)lock={x:sp.x,y:sp.y,block:true};
       }
@@ -2379,7 +2649,10 @@ export class Game{
       const dir=_v.copy(tp2).sub(p.pos);
       const bearing=wrapAngle(Math.atan2(dir.x,-dir.z)-camYaw);
       const onScreen=!sp.behind&&sp.ndcX>-1&&sp.ndcX<1&&sp.ndcY>-1&&sp.ndcY<1;
-      target={x:sp.x,y:sp.y,dist:tp2.distanceTo(p.pos),onScreen,angle:bearing};
+      // Не накладываем второй оранжевый маркер с текстом прямо поверх уже выделенной красным рамкой цели!
+      const dupWithLock=lock&&Math.hypot(sp.x-lock.x,sp.y-lock.y)<36;
+      if(!dupWithLock)target={x:sp.x,y:sp.y,dist:tp2.distanceTo(p.pos),onScreen,angle:bearing};
+      else if(!onScreen)target={x:sp.x,y:sp.y,dist:tp2.distanceTo(p.pos),onScreen:false,angle:bearing};
     }
     const reticle=(this.weaponMode||p.grounded||!nose.block)?aim:nose;
     const landHint=!p.grounded&&(p._altAbove||99)<20;
@@ -2394,6 +2667,7 @@ export class Game{
   pauseGame(){
     this.mode='paused';
     this.setThermalMode(false);this.hud&&this.hud.setScopeHud(false);document.body.classList.remove('alt-cursor');
+    document.body.classList.add('paused');
     this.input.hangarMode=true;
     if(document.pointerLockElement)try{document.exitPointerLock();}catch(_){}
     const presets=[{name:'ULTRA',desc:'DPR 1.5 · Bloom · тени 2048'},{name:'HIGH',desc:'DPR 1.0 · Bloom · 120 FPS'},{name:'PERF',desc:'DPR 0.9 · макс FPS · без HDR'}];
@@ -2402,6 +2676,7 @@ export class Game{
   }
   resume(){
     this.hangar.closeAllModals();
+    document.body.classList.remove('paused');
     if(this.mode==='paused'){this.mode='combat';this.input.hangarMode=false;}
   }
   applyPreset(name,announce=true){
@@ -2441,17 +2716,12 @@ export class Game{
     }
     return this.audio.enabled;
   }
-  toggleRadio(){
-    this.radio.toggle(document.body).then(()=>{
-      this.hud.setRadio(this.radio.playing?'LAZZY FM · ИГРАЕТ':'LAZZY FM · ВЫКЛ',this.radio.playing);
-    });
-  }
   toHangar(){
     this.hangar.closeAllModals();
     this.enterHangar();
   }
   resetProgress(){
-    this.save.unlocked=1;this.saveNow();
+    this.save.unlocked=1;this.save.completed=[];this.save.trainingDone=false;this.saveNow();
     this.toHangar();
     this.hud&&this.hud.killfeed('Прогресс','сброшен');
   }
@@ -2491,10 +2761,14 @@ export class Game{
       counters:this.missionCounters,drawCalls:this.engine.renderer.info.render.calls,triangles:this.engine.renderer.info.render.triangles};
   }
   qaHudRects(){
-    const ids=['hud-top-left','hud-top-center','hud-top-right','hud-bottom-left','hud-bottom-right','boss-bar'];
+    const ids=['hud-top-left','hud-top-center','hud-top-right','hud-bottom-left','hud-bottom-right','boss-bar','touch-left-zone','touch-btns','touch-top-utils','touch-optics-bar','scope-badge'];
     const out=[];
-    for(const id of ids){const e=document.getElementById(id);if(!e)continue;const r=e.getBoundingClientRect();
-      if(r.width>0&&r.height>0)out.push({id,x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:getComputedStyle(e).display});}
+    for(const id of ids){
+      const e=document.getElementById(id);if(!e)continue;
+      const st=getComputedStyle(e);if(st.display==='none'||st.visibility==='hidden')continue;
+      const r=e.getBoundingClientRect();
+      if(r.width>0&&r.height>0)out.push({id,x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:st.display});
+    }
     return out;
   }
   qaMeasureFPS(seconds=5){

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { clamp, wrapAngle } from './MathUtils.js';
-// Управление v2.0: War Thunder круг 360° БЕЗ упора в край экрана (PointerLock + виртуальный руль от центра без стенок), C — осмотр, Alt — свободный курсор.
+import { clamp } from './MathUtils.js';
+// Управление v3: нулевая задержка при наведении (PointerLock без стенок + виртуальный руль), плоский горизонт в режиме стрельбы/на земле.
 const _right=new THREE.Vector3(),_qYaw=new THREE.Quaternion(),_qPit=new THREE.Quaternion(),_UP=new THREE.Vector3(0,1,0),_tUp=new THREE.Vector3();
 
 export class Input{
@@ -8,24 +8,36 @@ export class Input{
     this.canvas=canvas;
     this.keys=new Set(); this.edgeKeys=new Set(); this.mouseDown={l:false,r:false,m:false}; this.edgeMouse={l:false,r:false,m:false};
     this.onScopeWheel=null;
+    this.onScopePinch=null;
     this.aimDir=new THREE.Vector3(0,0,-1);
     this.rawAimDir=new THREE.Vector3(0,0,-1);
     this.aimUp=new THREE.Vector3(0,1,0);
     this.aimYaw=0; this.aimPitch=0;
     this.freeYaw=0; this.freePitch=0.05; this.freeLook=false; this.freeDX=0; this.freeDY=0;
     this.hangarMode=true; this.hangarDrag=false; this.altFree=false;
+    this.flatAim=false; // true когда птица сидит или открыт режим стрельбы — 0 наклона горизонта!
     this.fov=86; this.combatFov=86; this.joy={x:0,y:0,active:false}; this.touchBtn={};
     this.pinchDist=0; this.pointers=new Map();
+    this.isTouch=typeof window!=='undefined'&&(('ontouchstart' in window)||(navigator.maxTouchPoints>0));
     this.mouseX=window.innerWidth/2; this.mouseY=window.innerHeight/2;
-    this.virtX=0; this.virtY=0; // WT-виртуальный курсор (-0.55..0.55)
-    this.cursorSteer=false;     // true когда без PointerLock ведём виртуальным рулём от центра экрана
+    this.virtX=0; this.virtY=0;
+    this.cursorSteer=false;
     this._prevClientX=null; this._prevClientY=null; this.hasAbs=false;
     this.onAnyInteract=null;
 
     document.addEventListener('pointerlockchange',()=>{
       const locked=document.pointerLockElement===canvas;
-      if(locked){this.cursorSteer=false;this._prevClientX=null;this._prevClientY=null;}
+      this._prevClientX=null;this._prevClientY=null;
+      if(locked){this.cursorSteer=false;this.virtX*=0.35;this.virtY*=0.35;}
     });
+    const resetWindowInput=()=>{
+      this.keys.clear();this.edgeKeys.clear();this.freeLook=false;this.altFree=false;
+      this.mouseDown.l=false;this.mouseDown.r=false;this.mouseDown.m=false;this.hangarDrag=false;
+      this._prevClientX=null;this._prevClientY=null;this.cursorSteer=false;this.virtX=0;this.virtY=0;
+    };
+    window.addEventListener('blur',resetWindowInput);
+    window.addEventListener('focus',resetWindowInput);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden||!document.hidden)resetWindowInput();});
 
     window.addEventListener('keydown',e=>{
       if(e.code==='AltLeft'||e.code==='AltRight'){
@@ -54,6 +66,7 @@ export class Input{
     });
     window.addEventListener('mousemove',e=>{
       this.mouseX=e.clientX; this.mouseY=e.clientY; this.hasAbs=true;
+      if(this._prevClientX===null){this._prevClientX=e.clientX;this._prevClientY=e.clientY;}
       const locked=document.pointerLockElement===canvas;
       let dx=e.movementX||0, dy=e.movementY||0;
 
@@ -79,13 +92,28 @@ export class Input{
       }
 
       if(locked){
-        // Бесконечное наведение без стенок при активном PointerLock
+        // Бесконечное наведение без стенок при PointerLock: прямое вращение без застревания на краю виртуального круга!
         this.cursorSteer=false;
         const zoomScale=clamp((this.combatFov||86)/86,0.12,1.0);
-        this.moveAimVirtual(dx*0.0024*zoomScale,-dy*0.0024*zoomScale);
+        const sens=0.0023*zoomScale;
+        this.rotateAim(dx*sens,-dy*sens);
+        const R=0.55;
+        let nx=this.virtX+dx*0.0014*zoomScale, ny=this.virtY-dy*0.0014*zoomScale;
+        const len=Math.hypot(nx,ny);
+        if(len>R&&len>1e-6){nx*=R/len;ny*=R/len;}
+        this.virtX=nx;this.virtY=ny;
+      }else if(this.flatAim){
+        // На земле или в режиме стрельбы (как плавный осмотр) без PointerLock: прямое плавное панорамирование по дельте мыши — БЕЗ самопроизвольного дрейфа/тряски!
+        this.cursorSteer=false;
+        if(this._prevClientX!==null){
+          const cdx=e.clientX-this._prevClientX, cdy=e.clientY-this._prevClientY;
+          const zoomScale=clamp((this.combatFov||86)/86,0.12,1.0);
+          this.rotateAim(cdx*0.0032*zoomScale,-cdy*0.0030*zoomScale);
+        }
+        this._prevClientX=e.clientX;this._prevClientY=e.clientY;
+        this.virtX*=0.5;this.virtY*=0.5;
       }else{
-        // Без PointerLock (окно/Alt-возврат/headless): честный War Thunder виртуальный руль от центра экрана.
-        // Курсор у края экрана продолжает плавно крутить птицу бесконечно — ноль упора в край!
+        // Без PointerLock в полёте: честный виртуальный руль War Thunder с мягкой мёртвой зоной 12%
         this.cursorSteer=true;
         const W=Math.max(320,window.innerWidth),H=Math.max(240,window.innerHeight);
         const scale=Math.min(W,H)*0.34;
@@ -94,19 +122,24 @@ export class Input{
         const len=Math.hypot(vx,vy),R=0.55;
         if(len>R&&len>1e-6){vx*=R/len;vy*=R/len;}
         this.virtX=vx;this.virtY=vy;
-        // Малый мгновенный отклик на микродвижение, но основной разворот — в stepAim
         if(this._prevClientX!==null){
           const cdx=e.clientX-this._prevClientX,cdy=e.clientY-this._prevClientY;
           const zoomScale=clamp((this.combatFov||86)/86,0.12,1.0);
-          this.rotateAim(cdx*0.0014*zoomScale,-cdy*0.0014*zoomScale);
+          this.rotateAim(cdx*0.0018*zoomScale,-cdy*0.0018*zoomScale);
         }
         this._prevClientX=e.clientX;this._prevClientY=e.clientY;
       }
     });
-    canvas.addEventListener('mousedown',e=>{
+    window.addEventListener('mousedown',e=>{
+      if(this.hangarMode&&e.target!==canvas)return;
+      if(e.target&&(e.target.closest&&e.target.closest('button,.modal,.hud-ico-btn,#weapon-chip,#combat-dock,#call-modal')))return;
       if(e.button===0){this.mouseDown.l=true;this.edgeMouse.l=true;if(this.hangarMode)this.hangarDrag=true;}
       if(e.button===1){e.preventDefault();this.mouseDown.m=true;this.edgeMouse.m=true;}
       if(e.button===2){this.mouseDown.r=true;this.edgeMouse.r=true;}
+      // После возврата из другого окна любой клик по игре мгновенно возвращает PointerLock и мышь!
+      if(!navigator.webdriver&&!this.hangarMode&&!this.altFree&&document.pointerLockElement!==canvas&&!(this.pointers&&this.pointers.size)){
+        try{const pr=canvas.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}
+      }
       if(this.onAnyInteract)this.onAnyInteract();
     });
     window.addEventListener('mouseup',e=>{
@@ -118,7 +151,7 @@ export class Input{
     window.addEventListener('wheel',e=>{
       if(this.hangarMode&&e.target!==canvas)return;
       if(!this.hangarMode&&this.onScopeWheel&&this.onScopeWheel(Math.sign(e.deltaY)))return;
-      const minFov=this.hangarMode?34:55;
+      const minFov=this.hangarMode?34:58;
       this.fov=clamp(this.fov+Math.sign(e.deltaY)*4,minFov,110);
     },{passive:true});
     canvas.addEventListener('pointerdown',e=>{
@@ -133,7 +166,11 @@ export class Input{
       this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(this.pointers.size===2){
         const p=[...this.pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-        if(this.pinchDist>0) this.fov=clamp(this.fov-(d-this.pinchDist)*0.12,this.hangarMode?34:55,110);
+        if(this.pinchDist>0){
+          const delta=d-this.pinchDist;
+          if(!this.hangarMode&&this.onScopePinch&&this.onScopePinch(delta)){/* handled by optical scope */}
+          else this.fov=clamp(this.fov-delta*0.12,this.hangarMode?34:58,110);
+        }
         this.pinchDist=d;
       }else if(e.pointerType==='touch'){
         const isFree=this.freeLook||this.keys.has('KeyC')||this.touchBtn.look===true;
@@ -141,7 +178,8 @@ export class Input{
         else{
           const zoomScale=clamp((this.combatFov||86)/86,0.18,1.0);
           if(this.hangarMode){this.aimYaw+=dx*0.006;this.aimPitch=clamp(this.aimPitch-dy*0.005,-1.2,1.2);}
-          else this.moveAimVirtual(dx*0.0052*zoomScale,-dy*0.0052*zoomScale);
+          else if(this.flatAim){this.rotateAim(dx*0.0055*zoomScale,-dy*0.0052*zoomScale);}
+          else this.moveAimVirtual(dx*0.0055*zoomScale,-dy*0.0055*zoomScale);
         }
       }
     });
@@ -159,6 +197,16 @@ export class Input{
   }
   rotateAim(yawDelta,pitchDelta){
     if(Math.abs(yawDelta)<1e-8&&Math.abs(pitchDelta)<1e-8)return;
+    if(this.flatAim){
+      // На земле и в режиме стрельбы — всегда строгий ровный горизонт (как плавный осмотр, без завала крена)!
+      this.aimUp.set(0,1,0);
+      this.syncEuler();
+      this.aimYaw+=yawDelta;
+      this.aimPitch=clamp(this.aimPitch+pitchDelta,-1.38,1.38);
+      const cp=Math.cos(this.aimPitch);
+      this.rawAimDir.set(Math.sin(this.aimYaw)*cp,Math.sin(this.aimPitch),-Math.cos(this.aimYaw)*cp).normalize();
+      return;
+    }
     _qYaw.setFromAxisAngle(this.aimUp,-yawDelta);
     this.rawAimDir.applyQuaternion(_qYaw).normalize();
     _right.crossVectors(this.rawAimDir,this.aimUp);
@@ -171,35 +219,29 @@ export class Input{
     this.syncEuler();
   }
   stepAim(dt,stabilize=true,grounded=false){
-    if(this.altFree||this.freeLook){const dk=Math.exp(-6*dt);this.virtX*=dk;this.virtY*=dk;}
+    this.flatAim=!!grounded;
+    if(this.altFree||this.freeLook||grounded){const dk=Math.exp(-8*dt);this.virtX*=dk;this.virtY*=dk;}
     if(!this.hangarMode&&!this.altFree&&!this.freeLook){
       const kYaw=(this.keys.has('ArrowRight')?1:0)-(this.keys.has('ArrowLeft')?1:0);
       const kPit=(this.keys.has('ArrowUp')?1:0)-(this.keys.has('ArrowDown')?1:0);
       if(kYaw!==0||kPit!==0){
         const zScale=clamp((this.combatFov||86)/86,0.2,1.0);
-        this.rotateAim(kYaw*2.1*zScale*dt,kPit*1.8*zScale*dt);
+        this.rotateAim(kYaw*2.2*zScale*dt,kPit*1.9*zScale*dt);
       }
       const vLen=Math.hypot(this.virtX,this.virtY),vMax=0.55;
-      if(this.cursorSteer){
-        // Режим без PointerLock: пропорциональное руление за кружком (мёртвая зона 0.06, полная скорость до края)
-        if(vLen>0.06){
-          const dead=0.06;
+      if(this.cursorSteer&&!grounded){
+        if(vLen>0.08){
+          const dead=0.08;
           const f=clamp((vLen-dead)/(vMax-dead),0,1);
           const zScale=clamp((this.combatFov||86)/86,0.18,1.0);
-          const rate=2.15*Math.pow(f,1.15)*zScale*dt;
+          const rate=2.4*Math.pow(f,1.15)*zScale*dt;
           this.rotateAim((this.virtX/vLen)*rate,(this.virtY/vLen)*rate*0.9);
         }
-      }else{
-        // В PointerLock: у границы кружка WT (вне 78% радиуса) продолжается плавный вираж,
-        // а внутри свободной зоны смещение плавно подтягивается к носу при покое мыши
-        if(vLen>vMax*0.80){
-          const f=clamp((vLen/vMax-0.80)/0.20,0,1);
-          const zScale=clamp((this.combatFov||86)/86,0.18,1.0);
-          this.rotateAim((this.virtX/vLen)*f*1.85*zScale*dt,(this.virtY/vLen)*f*1.6*zScale*dt);
-        }
+      }else if(!grounded){
+        this.virtX*=Math.exp(-2.8*dt);
+        this.virtY*=Math.exp(-2.8*dt);
       }
     }
-    // Плавная стабилизация aimUp к горизонту земли (всегда кроме вертикального пика петли — не застревает вверх ногами!)
     if(grounded){
       this.aimUp.set(0,1,0);
     }else if(stabilize){
@@ -207,12 +249,12 @@ export class Input{
         _tUp.copy(_UP).addScaledVector(this.rawAimDir,-this.rawAimDir.dot(_UP));
         if(_tUp.lengthSq()>1e-4){
           _tUp.normalize();
-          const invK=this.aimUp.dot(_UP)<0?1.2:2.6;
+          const invK=this.aimUp.dot(_UP)<0?1.6:3.2;
           this.aimUp.lerp(_tUp,1-Math.exp(-invK*dt)).normalize();
         }
       }
     }
-    this.aimDir.lerp(this.rawAimDir,1-Math.exp(-15*dt)).normalize();
+    this.aimDir.lerp(this.rawAimDir,1-Math.exp(-36*dt)).normalize();
     this.syncEuler();
   }
   syncEuler(){
@@ -235,6 +277,7 @@ export class Input{
     const p=clamp(pitch,-1.54,1.54);
     this.rawAimDir.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),-Math.cos(yaw)*Math.cos(p)).normalize();
     this.aimDir.copy(this.rawAimDir);
+    if(this.flatAim){this.aimUp.set(0,1,0);return;}
     _right.set(Math.cos(yaw),0,Math.sin(yaw));
     this.aimUp.crossVectors(_right,this.rawAimDir).normalize();
     if(this.aimUp.lengthSq()<0.1)this.aimUp.set(0,1,0);
@@ -242,7 +285,7 @@ export class Input{
   setAimDir(dir,up){
     this.rawAimDir.copy(dir).normalize();this.virtX=0;this.virtY=0;
     this.aimDir.copy(this.rawAimDir);
-    if(up&&up.lengthSq()>0.1)this.aimUp.copy(up).normalize();
+    if(up&&up.lengthSq()>0.1&&!this.flatAim)this.aimUp.copy(up).normalize();
     else this.aimUp.set(0,1,0);
     this.syncEuler();
   }

@@ -1,5 +1,7 @@
 import { clamp } from '../engine/MathUtils.js';
 import { portraitSVG } from './Portraits.js';
+import { LG_ICONS } from './LiquidIcons.js';
+import { WORLD_RADIUS } from '../world/World.js';
 const $=id=>document.getElementById(id);
 
 const HI={
@@ -15,27 +17,27 @@ const HI={
 };
 
 const CALL_SPEAKER_NAME={
-  prigozhin:'Е. ПРИГОЖИН · ВАГНЕР-1',
-  utkin:'Д. УТКИН · ВАГНЕР-2',
-  lotus:'«ЛОТОС» · ШТУРМ',
-  vks:'КОМАНДИР ВКС · ГРОЗА-1',
-  surovikin:'ШТАБ-ЮГ · ОГВ',
-  admiral:'АДМИРАЛ · БУХТА-1',
-  teplinsky:'ВДВ «ДНЕПР» · ШТАБ',
-  magyar:'МАДЯР · КРЫЛО-1',
-  africa:'САВАННА-1 · КОРПУС',
-  tuareg:'БОЕВИКИ САХЕЛЯ',
-  hq:'ШТАБ · ВЫШКА-1',
-  wingman:'ВЕДОМЫЙ · ГРАЧ-2',
-  isis:'ПЕРЕХВАТ ЭФИРА'
+  prigozhin:'Е. ПРИГОЖИН · ПЕРВЫЙ',
+  utkin:'Д. УТКИН · ДЕВЯТЫЙ',
+  lotus:'А. ЕЛИЗАРОВ · ЛОТОС-1',
+  vks:'В. БОНДАРЕВ · БОРТ-101',
+  surovikin:'С. СУРОВИКИН · ЗАКАТ-ЮГ',
+  admiral:'А. ВИТКО · СЕВАСТОПОЛЬ-1',
+  teplinsky:'М. ТЕПЛИНСКИЙ · БУРЯ-ВДВ',
+  magyar:'Р. БРОВДИ «МАДЯР» · 414-Й БПС',
+  africa:'Ю.-Б. ЕВКУРОВ · САХЕЛЬ-1',
+  tuareg:'ИЯД АГ ГАЛИ · JNIM',
+  hq:'ЦУП · ВЫШКА-1',
+  wingman:'ВЕДОМЫЙ · БОРТ-2',
+  isis:'АШ-ШИШАНИ · РАККА-7'
 };
 
 export class HUD{
   constructor(input,cameras){
     this.input=input;this.cameras=cameras;
-    this.floats=[];this.onButton=null;this.onRadioPlay=null;this.onCycleWeapon=null;this.onCycleRocket=null;
+    this.floats=[];this.onButton=null;this.onCycleWeapon=null;this.onCycleRocket=null;
     this.onCallChoice=null;
-    this.eqBars=[];this._joyPid=null;this._swipePid=null;this._swipeLast={x:0,y:0};
+    this._joyPid=null;this._swipePid=null;this._swipeLast={x:0,y:0};
     this._radioTimer=null;this._hmTimer=null;
     this.build();
   }
@@ -75,7 +77,8 @@ export class HUD{
 
     // Верх справа: fps + карта + пауза + босс + killfeed + радар
     const tr=this.el('div','hud-top-right');
-    const fps=this.el('div','fps-chip','glass',tr);fps.innerHTML=`<b id="fps-val">60</b> FPS <button id="hud-map-btn" title="Карта [M]">M</button><button id="hud-pause-btn" title="Пауза [Esc]">II</button>`;
+    const fps=this.el('div','fps-chip','glass lg-pill',tr);
+    fps.innerHTML=`<b id="fps-val">60</b> FPS <button id="hud-map-btn" class="hud-ico-btn" title="Карта [M]" aria-label="Карта">${LG_ICONS.map(15)}</button><button id="hud-pause-btn" class="hud-ico-btn" title="Пауза [Esc]" aria-label="Пауза">${LG_ICONS.pause(15)}</button>`;
     $('hud-map-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onMapToggle)this.onMapToggle();});
     $('hud-pause-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onPause)this.onPause();});
     const boss=this.el('div','boss-bar','glass',tr);boss.style.display='none';
@@ -87,7 +90,8 @@ export class HUD{
     // Прицельная зона (оружие, ракетный ГСН-MFD, бомбоприцел, Q/E способности)
     const aim=this.el('div','aim-wrap');
     const bv=this.el('div','blackout-veil','',aim);
-    bv.innerHTML=`<div class="bw" id="blackout-warn">ПЕРЕГРУЗКА · ОТПУСТИТЕ SHIFT</div>`;
+    bv.innerHTML=`<div class="bw" id="blackout-warn">ПЕРЕГРУЗКА</div>`;
+    this.el('div','border-warn','border-warn',aim,'⚠ ГРАНИЦА РАЙОНА — РАЗВЕРНИТЕСЬ В ЗОНУ БОЯ');
     this.el('div','seeker-boxes','',aim);
     this.el('div','aim-circle','',aim);
     this.el('div','nose-cross','',aim);
@@ -98,7 +102,7 @@ export class HUD{
     const optics=this.el('div','optics-hud','',aim);
     optics.innerHTML=`<div class="opt-vignette"></div><svg class="opt-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"></svg><div class="opt-meta"><span id="opt-mode">ОПТИКА</span><span id="opt-zoom">×1.0</span><span id="opt-flir">ТВП ВЫКЛ</span></div>`;
     const smfd=this.el('div','seeker-mfd','glass',aim);
-    smfd.innerHTML=`<div class="sm-head"><span id="sm-rocket">РАКЕТА</span><span class="sm-role" id="sm-role">В-В</span></div><div id="sm-status">ПКМ — ЗАХВАТ · X — СМЕНА ТИПА</div>`;
+    smfd.innerHTML=`<div class="sm-head"><span id="sm-rocket">РАКЕТА</span><span class="sm-role" id="sm-role">A/A</span></div><div id="sm-status">ПКМ — LOCK · X — A/A / A/G</div>`;
     const ahud=this.el('div','ability-hud','',aim);
     ahud.innerHTML=`<svg class="ab-svg" viewBox="0 0 400 400"></svg><div class="ab-card glass"><div id="ab-title"></div><div id="ab-hint"></div></div>`;
     const tm=this.el('div','target-marker','',aim);
@@ -135,10 +139,14 @@ export class HUD{
 
     // Низ справа: пушка + ракета + тактические кнопки (БЕЗ ДРОНОВ) + радио
     const br=this.el('div','hud-bottom-right');
-    const wep=this.el('div','weapon-chip','glass',br);
+    const wep=this.el('div','weapon-chip','glass lg-pill',br);
     wep.title='Переключить оружие (Z / клик)';
-    wep.innerHTML=`<span class="wep-ico">${HI.wep}</span><span id="wep-name">—</span><span class="wkind" id="wep-kind"></span><span class="wkey">[Z]</span><span class="wflares" id="wep-flares" title="Ложные тепловые цели (G)">ЛТЦ 8</span>`;
-    wep.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onCycleWeapon)this.onCycleWeapon();});
+    wep.innerHTML=`<span class="wep-ico">${LG_ICONS.gun(15)}</span><span id="wep-name">—</span><span class="wkind" id="wep-kind"></span><span class="wkey">[Z]</span><button type="button" class="wep-rkt-pill" id="wep-rkt-pill" title="Сменить ракету В-В/В-З (X / тап)">В-В</button><span class="wflares" id="wep-flares" title="ЛТЦ (G)">ЛТЦ 8</span>`;
+    wep.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
+      if(e.target?.closest('#wep-rkt-pill')){if(this.onCycleRocket)this.onCycleRocket();}
+      else if(this.onCycleWeapon)this.onCycleWeapon();
+    });
 
     const dock=this.el('div','combat-dock','',br);
     dock.innerHTML=`
@@ -150,11 +158,6 @@ export class HUD{
     $('cd-bomb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.press('bombSight',true);setTimeout(()=>this.press('bombSight',false),60);});
     $('cd-spec').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.press('spec',true);setTimeout(()=>this.press('spec',false),60);});
     $('cd-ult').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.press('ult',true);setTimeout(()=>this.press('ult',false),60);});
-
-    const radio=this.el('div','radio-chip','glass',br);
-    radio.innerHTML=`<span id="radio-state">ЭФИР</span><span id="eq"></span><button id="radio-play" aria-label="Play/Pause">▶</button>`;
-    const eq=$('eq');for(let i=0;i<5;i++){const bar=document.createElement('i');eq.appendChild(bar);this.eqBars.push(bar);}
-    $('radio-play').addEventListener('click',()=>{if(this.onRadioPlay)this.onRadioPlay();});
 
     // Тактическая карта
     const tm2=this.el('div','tacmap','glass');
@@ -169,15 +172,33 @@ export class HUD{
 
   buildTouch(){
     const ui=this.el('div','touch-ui');
-    // Свайп-наведение по свободной центральной зоне экрана на мобильном
+    this._padPtrs=new Map();this._padPinchDist=0;
+
+    // Центральная сенсорная зона: 1 палец — наведение/обзор, 2 пальца — непрерывный зум в прицеле
     const pad=this.el('div','touch-aim-pad','',ui);
     pad.addEventListener('pointerdown',e=>{
       if(e.target!==pad)return;
-      this._swipePid=e.pointerId;
-      this._swipeLast={x:e.clientX,y:e.clientY};
+      this._padPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this._padPtrs.size===1){
+        this._swipePid=e.pointerId;
+        this._swipeLast={x:e.clientX,y:e.clientY};
+      }else if(this._padPtrs.size===2){
+        this._swipePid=null;
+        const pts=[...this._padPtrs.values()];
+        this._padPinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      }
       try{pad.setPointerCapture(e.pointerId);}catch(_){}
     });
     pad.addEventListener('pointermove',e=>{
+      if(!this._padPtrs.has(e.pointerId))return;
+      this._padPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this._padPtrs.size===2){
+        const pts=[...this._padPtrs.values()];
+        const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+        if(this._padPinchDist>0&&this.onPinchZoom)this.onPinchZoom(d-this._padPinchDist);
+        this._padPinchDist=d;
+        return;
+      }
       if(this._swipePid!==e.pointerId)return;
       const dx=e.clientX-this._swipeLast.x,dy=e.clientY-this._swipeLast.y;
       this._swipeLast={x:e.clientX,y:e.clientY};
@@ -187,17 +208,44 @@ export class HUD{
         this.input.rotateAim(dx*0.0046*zScale,-dy*0.0046*zScale);
       }
     });
-    const endSwipe=e=>{if(this._swipePid===e.pointerId)this._swipePid=null;};
+    const endSwipe=e=>{
+      this._padPtrs.delete(e.pointerId);
+      if(this._padPtrs.size<2)this._padPinchDist=0;
+      if(this._swipePid===e.pointerId)this._swipePid=null;
+    };
     pad.addEventListener('pointerup',endSwipe);pad.addEventListener('pointercancel',endSwipe);
 
-    const joy=this.el('div','joy-base','',ui);this.el('div','joy-nub','',joy);
+    // Верхняя компактная панель утилит (1-тап ОСМ + РЛС)
+    const topUtils=this.el('div','touch-top-utils','',ui);
+    const addLgBtn=(name,ico,lbl,cls,parent)=>{
+      const b=this.el('button','tbtn-'+name,'tbtn lg-glass '+cls,parent);
+      b.innerHTML=`<span class="tb-ico">${ico}</span><span class="tb-lbl">${lbl}</span>`;
+      const activePids=new Set();
+      const down=e=>{e.preventDefault();e.stopPropagation();activePids.add(e.pointerId);b.classList.add('held');this.press(name,true);};
+      const up=e=>{activePids.delete(e.pointerId);if(!activePids.size){b.classList.remove('held');this.press(name,false);}};
+      b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);
+      b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+      b.addEventListener('contextmenu',e=>e.preventDefault());
+      return b;
+    };
+    addLgBtn('look',LG_ICONS.look(17),'ОСМ','util-pill',topUtils);
+    addLgBtn('radar',LG_ICONS.radar(17),'РЛС','util-pill',topUtils);
+
+    // Левая зона большого пальца: стик хода/тяги + единая умная кнопка над стиком (ВЗЛЁТ / ФОРС + ПОСАД)
+    const leftZone=this.el('div','touch-left-zone','',ui);
+    const leftPills=this.el('div','touch-left-pills','',leftZone);
+    addLgBtn('jump',LG_ICONS.takeoff(18),'ВЗЛЁТ','flight-pill',leftPills);
+    addLgBtn('boost',LG_ICONS.boost(18),'ФОРС','flight-pill',leftPills);
+    addLgBtn('land',LG_ICONS.land(18),'ПОСАД','flight-pill',leftPills);
+
+    const joy=this.el('div','joy-base','',leftZone);this.el('div','joy-nub','',joy);
     const nub=$('joy-nub');
     const setJoy=(cx,cy)=>{
       const r=joy.getBoundingClientRect();
       let dx=(cx-(r.left+r.width/2))/(r.width/2),dy=(cy-(r.top+r.height/2))/(r.height/2);
       const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
       this.input.joy.x=dx;this.input.joy.y=dy;this.input.joy.active=true;
-      nub.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;
+      nub.style.transform=`translate(calc(-50% + ${dx*30}px),calc(-50% + ${dy*30}px))`;
     };
     joy.addEventListener('pointerdown',e=>{
       e.preventDefault();e.stopPropagation();
@@ -216,63 +264,69 @@ export class HUD{
     };
     joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 
-    // Контекстно-зависимый правый блок управления (208×172 — помещается с запасом даже на iPhone 5 320px!)
-    // Никаких мёртвых кнопок: ВЗЛЁТ только на земле, ПОСАД/БОМБ только в воздухе, ЛОК/В-В/З при ракетах, ТВП в оптике, ОТМЕНА в прицеле Q/E!
+    // Контекстная панель оптики — появляется НАД триггером ТОЛЬКО в режиме оружия [H] / бомбоприцеле [B]
+    const optBar=this.el('div','touch-optics-bar','glass lg-pill',ui);
+    addLgBtn('optZoom',LG_ICONS.scope(16),'ОПТ','opt-mini lbl',optBar);
+    addLgBtn('zoomOut',LG_ICONS.zoomOut(16),'','opt-mini',optBar);
+    this.el('span','to-zoom-lbl','opt-zread',optBar,'×1.0');
+    addLgBtn('zoomIn',LG_ICONS.zoomIn(16),'','opt-mini',optBar);
+    addLgBtn('flir',LG_ICONS.flir(16),'FLIR','opt-mini lbl',optBar);
+    addLgBtn('xmiss',LG_ICONS.rocket(16),'A/A','opt-mini lbl',optBar);
+
+    // Эргономичная дуга справа (компактная раскладка без вылета за нижний край)
     const wrap=this.el('div','touch-btns','',ui);
-    const btns=[
-      // Ряд 0 (y:0..36)
-      ['look','ОСМ','small',8,0],
-      ['boost','ФОРС','small',48,0],
-      ['bombSight','БОМБ','small',88,0],
-      ['xmiss','В-В/З','small',128,0],
-      ['radar','РЛС','small',168,0],
-      // Ряд 1 (y:40..82)
-      ['jump','ВЗЛЁТ','mid',6,40],
-      ['land','ПОСАД','mid',6,40],
-      ['spec','СПЕЦ','mid',52,40],
-      ['talon','КОГТИ','small',98,43],
-      ['flare','ЛТЦ','small',135,43],
-      ['flir','ТВП','small',172,43],
-      // Ряд 2 (y:86..128)
-      ['brake','ТОРМ','small',6,90],
-      ['ult','УЛЬТ','mid',44,86],
-      ['lock','ЛОК','small',90,90],
-      ['cancel','ОТМНА','small',90,90],
-      ['scope','ПРИЦ','mid',128,86],
-      ['wep','ПУШК','small',172,90],
-      // Ряд 3 (y:132..186)
-      ['exitScope','ВЫХ','small',90,140],
-      ['fire','ОГОНЬ','big',150,132]
+    const arc=[
+      ['spec',LG_ICONS.spec(18),'СПЕЦ','mid',16,34],
+      ['ult',LG_ICONS.ult(18),'УЛЬТ','mid',68,14],
+      ['flare',LG_ICONS.flare(16),'ЛТЦ','small',120,4],
+      ['lock',LG_ICONS.lock(18),'LOCK','mid',56,66],
+      ['cancel',LG_ICONS.cancel(18),'ОТМ','mid danger-btn',56,66],
+      ['scope',LG_ICONS.weaponMode(19),'ОРУЖ','mid',6,86],
+      ['bombSight',LG_ICONS.bomb(17),'БОМБ','small',118,48],
+      ['talon',LG_ICONS.talon(16),'КОГТ','small',54,118],
+      ['fire',LG_ICONS.fire(26),'ОГОНЬ','big',104,92]
     ];
-    for(const [name,label,size,x,y] of btns){
-      const b=this.el('button','tbtn-'+name,'tbtn '+size+(name==='cancel'?' danger-btn':''),wrap,label);
+    for(const [name,ico,lbl,cls,x,y] of arc){
+      const b=addLgBtn(name,ico,lbl,cls,wrap);
       b.style.left=x+'px';b.style.top=y+'px';
-      const activePids=new Set();
-      const down=e=>{e.preventDefault();e.stopPropagation();activePids.add(e.pointerId);b.classList.add('held');this.press(name,true);};
-      const up=e=>{activePids.delete(e.pointerId);if(!activePids.size){b.classList.remove('held');this.press(name,false);}};
-      b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);
-      b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
-      b.addEventListener('contextmenu',e=>e.preventDefault());
     }
   }
-  setTouchContext({grounded,inWater,altAbove,hasRocket,weaponCount,flares,weaponMode,bombSight,abilityAim,canSprint,speed}){
-    const show=(id,cond)=>{const e=$('tbtn-'+id);if(e)e.style.display=cond?'flex':'none';};
+  setTouchContext({grounded,inWater,altAbove,hasRocket,weaponCount,flares,weaponMode,bombSight,scopeOn,abilityAim,canSprint,speed,flirOn,lookToggle,zoomLabel,rocketRole,allowedBtns}){
+    const allow=k=>!allowedBtns||allowedBtns.has(k);
+    const show=(id,cond)=>{const e=$('tbtn-'+id);if(e)e.style.display=(cond&&allow(id))?'flex':'none';};
     show('jump',grounded||inWater);
+    show('boost',(!grounded&&!inWater)||canSprint);
     show('land',!grounded&&!inWater&&altAbove<85);
     show('bombSight',!grounded&&!abilityAim);
-    show('boost',!grounded||canSprint);
-    show('brake',!grounded||speed>1.2);
     show('lock',hasRocket&&!abilityAim);
     show('cancel',!!abilityAim);
-    show('xmiss',hasRocket&&!abilityAim);
+    show('flare',!grounded&&(flares||0)>0);
+    show('talon',grounded||altAbove<38);
+    show('scope',!abilityAim);
+    show('fire',true);
+    show('spec',!abilityAim);
+    show('ult',!abilityAim);
+    show('radar',true);
+    show('look',true);
+    show('xmiss',hasRocket&&(weaponMode||bombSight));
     show('flir',weaponMode||bombSight);
-    show('wep',(weaponCount||1)>1);
-    show('flare',(flares||0)>0);
-    show('exitScope',!!weaponMode&&!bombSight);
-    const fb=$('tbtn-fire');
-    if(fb)fb.textContent=bombSight?'СБРОС':abilityAim?'ЗАЛП':'ОГОНЬ';
-    const sb=$('tbtn-scope');
-    if(sb){sb.textContent=weaponMode?'ЗУМ':'ПРИЦ';sb.classList.toggle('active',!!weaponMode);}
+    show('optZoom',weaponMode||bombSight);
+    show('zoomIn',weaponMode||bombSight);
+    show('zoomOut',weaponMode||bombSight);
+    const ob=$('touch-optics-bar');
+    if(ob)ob.style.display=((weaponMode||bombSight)&&(allow('optZoom')||allow('xmiss')||allow('flir')||allow('zoomIn')))?'flex':'none';
+    const zl=$('to-zoom-lbl');if(zl&&zoomLabel)zl.textContent=scopeOn?zoomLabel:'×1.0';
+    const setLbl=(id,txt)=>{const e=$('tbtn-'+id)?.querySelector('.tb-lbl');if(e)e.textContent=txt;};
+    setLbl('fire',bombSight?'СБРОС':abilityAim?'ЗАЛП':'ОГОНЬ');
+    $('tbtn-scope')?.classList.toggle('active',!!weaponMode);
+    $('tbtn-optZoom')?.classList.toggle('active',!!scopeOn);
+    $('tbtn-bombSight')?.classList.toggle('active',!!bombSight);
+    $('tbtn-flir')?.classList.toggle('active',!!flirOn);
+    $('tbtn-look')?.classList.toggle('active',!!lookToggle);
+    setLbl('look',lookToggle?'ВОЗВР':'ОСМ');
+    if(rocketRole)setLbl('xmiss',rocketRole);
+    const wr=$('wep-rkt-pill');
+    if(wr){wr.style.display=hasRocket?'inline-flex':'none';if(rocketRole)wr.textContent=rocketRole;}
   }
 
   press(name,down){
@@ -304,8 +358,7 @@ export class HUD{
     $('cd-ult')?.classList.toggle('aim',aimSlot==='ult');
     $('tbtn-bombSight')?.classList.toggle('active',!!bombActive);
     $('tbtn-flir')?.classList.toggle('active',!!flirOn);
-    $('tbtn-xmiss')?.querySelectorAll('*');
-    const xm=$('tbtn-xmiss');if(xm&&rocketRole)xm.textContent=rocketRole;
+    const xm=$('tbtn-xmiss')?.querySelector('.tb-lbl');if(xm&&rocketRole)xm.textContent=rocketRole;
   }
   showRadioComm({speaker,text,dur=3.5}){
     const box=$('radio-comm');if(!box)return;
@@ -351,9 +404,9 @@ export class HUD{
       if(showMfd){
         $('sm-rocket').textContent=rocketName||kind.toUpperCase();
         const roleEl=$('sm-role');
-        roleEl.textContent=rocketRole==='air'?'ТОЛЬКО В-В':rocketRole==='ground'?'ТОЛЬКО В-З':'УНИВЕРС. В-В/В-З';
+        roleEl.textContent=rocketRole==='air'?'A/A · В-В':rocketRole==='ground'?'A/G · В-З':'УНИВЕРС.';
         roleEl.className='sm-role '+rocketRole;
-        $('sm-status').textContent=opts.lockName?`ЗАХВАТ: ${opts.lockName} · ЛКМ — ПУСК`:`ГСН ГОТОВА (${rocketRole==='air'?'ИЩЕТ ВОЗДУХ':rocketRole==='ground'?'ИЩЕТ ЗЕМЛЮ/МОРЕ':'ВСЕ ЦЕЛИ'}) · ПКМ — ЛОК · X — СМЕНА`;
+        $('sm-status').textContent=opts.lockName?`LOCKED: ${opts.lockName} · ЛКМ — ПУСК`:`SEEKER READY (${rocketRole==='air'?'A/A ВОЗДУХ':rocketRole==='ground'?'A/G ЗЕМЛЯ/МОРЕ':'ВСЕ'}) · ПКМ LOCK · X`;
       }
     }
     if(!on)return;
@@ -490,13 +543,13 @@ export class HUD{
     $('ab-hint').textContent=info.hint||'Наведите и подтвердите · C — свободный обзор · ПКМ — отмена';
   }
 
-  // Рамки целей ГСН: показывают, какие цели подходят для активной ракеты (В-В / В-З)
+  // Рамки целей ГСН: чёткие угловые скобки, с индикацией LOCKED и точным русским типом техники/птицы
   renderSeekerBoxes(items){
     const box=$('seeker-boxes');if(!box)return;
     if(!items||!items.length){box.innerHTML='';return;}
     box.innerHTML=items.map(it=>{
       const cls=it.valid?'sb-item valid '+(it.air?'air':'gnd'):'sb-item invalid';
-      return `<div class="${cls}${it.locked?' locked':''}" style="left:${it.x}px;top:${it.y}px"><span class="sb-tag">${it.tag}</span><span class="sb-d">${Math.round(it.dist)}м</span></div>`;
+      return `<div class="${cls}${it.locked?' locked':''}" style="left:${it.x}px;top:${it.y}px"><span class="sb-tag">${it.locked?'LOCK · ':''}${it.tag}</span><span class="sb-d">${Math.round(it.dist)} м</span></div>`;
     }).join('');
   }
 
@@ -529,10 +582,6 @@ export class HUD{
     const b=$('boss-bar');b.style.display=showBoss?'block':'none';
     if(showBoss){$('boss-name').textContent=name;$('boss-fill').style.width=(clamp(frac,0,1)*100)+'%';}
   }
-  setRadio(state,playing){
-    $('radio-state').textContent=state;
-    $('radio-play').textContent=playing?'❚❚':'▶';
-  }
   showRadar(list,cdLeft){
     const rp=$('radar-panel');if(!rp)return;
     rp.style.display='block';
@@ -541,12 +590,6 @@ export class HUD{
     $('radar-list').innerHTML=list.length?list.map(t=>`<div class="radar-row"><span class="radar-dot"></span><span class="radar-name">${t.name}</span><span class="radar-dist">${Math.round(t.dist)} М</span><span class="radar-dir">${dirWord(t.angle)}</span></div>`).join(''):'<div class="radar-row empty">ЦЕЛЕЙ В РАДИУСЕ НЕТ</div>';
   }
   hideRadar(){$('radar-panel').style.display='none';}
-  eqAnimate(level){
-    this.eqBars.forEach((b,i)=>{
-      const h=level?(Math.abs(Math.sin(performance.now()*0.004+i*1.7))*0.6+0.35):0.14;
-      b.style.height=(2+h*10)+'px';
-    });
-  }
   update(s,dt){
     const thr=Math.round(s.throttle*100);
     $('t-throttle').textContent=s.boost?'ФОРС':thr+'%';
@@ -572,15 +615,22 @@ export class HUD{
       if(s.threat){
         th.style.display='inline-flex';
         th.textContent=s.threat.aa
-          ?`! ЗАХВАТ ЗСУ «ШИЛКА» · ${Math.round(s.threat.dist)} М · КРЕН [A/D] / НИЗКО!`
-          :`! ${s.threat.ir?'ИК-РАКЕТА':'АРЛ-РАКЕТА'} · ${Math.round(s.threat.dist)} М${s.threat.ir&&s.flares>0?' · ЛТЦ [G]':' · УХОД!'}`;
+          ?`! RWR: ЗСУ «ШИЛКА» · ${Math.round(s.threat.dist)} М · КРЕН [A/D] / НИЖЕ`
+          :`! ${s.threat.ir?'ПУСК ИК-РАКЕТЫ':'ПУСК ЗУР'} · ${Math.round(s.threat.dist)} М${s.threat.ir&&s.flares>0?' · ЛТЦ [G]':' · ОТВОРОТ!'}`;
       }else th.style.display='none';
+    }
+    const bwEl=$('border-warn');
+    if(bwEl&&s.borderWarn!==undefined){
+      bwEl.style.display=s.borderWarn>0.02?'block':'none';
     }
     const bv=$('blackout-veil'),bw=$('blackout-warn');
     if(bv&&s.blackout!==undefined){
       const b=clamp(s.blackout,0,1);
       bv.style.opacity=b>0.04?String(clamp(b*0.96,0,0.96)):'0';
-      if(bw)bw.style.display=b>0.42?'block':'none';
+      if(bw){
+        bw.style.display=b>0.38?'block':'none';
+        bw.textContent=s.gloc?'ПЕРЕГРУЗКА · ПОТЕРЯ УПРАВЛЕНИЯ':'ПЕРЕГРУЗКА';
+      }
     }
     const wa=$('wind-arrow'),ws=$('wind-spd'),wt=$('wind-tag');
     if(wa&&s.windSpd!==undefined){
@@ -609,7 +659,6 @@ export class HUD{
     const cw=strip.parentElement?strip.parentElement.clientWidth:300;
     strip.style.transform=`translateX(${cw*0.5-zeroCenter-hdg*pxPerDeg}px)`;
     this.updateFloats(dt);
-    this.eqAnimate(s.radioLevel||0);
   }
   projectMarkers(m){
     const set=(id,p)=>{const e=$(id);if(!p){e.style.display='none';return;}e.style.display=p.block?'block':'none';if(p.block){e.style.left=p.x+'px';e.style.top=p.y+'px';}};
@@ -635,16 +684,16 @@ export class HUD{
   }
   drawTacMap(data){
     const cv=$('tacCanvas');if(!cv||!$('tacmap').classList.contains('on'))return;
-    const x=cv.getContext('2d');const W=cv.width,H=cv.height,scale=W/2400;
+    const x=cv.getContext('2d');const W=cv.width,H=cv.height,half=WORLD_RADIUS,scale=W/(half*2);
     x.fillStyle='#0b121c';x.fillRect(0,0,W,H);
     x.strokeStyle='rgba(122,208,255,.12)';x.lineWidth=1;
     for(let g=0;g<=W;g+=W/6){x.beginPath();x.moveTo(g,0);x.lineTo(g,H);x.stroke();}
     for(let g=0;g<=H;g+=H/4){x.beginPath();x.moveTo(0,g);x.lineTo(W,g);x.stroke();}
     x.fillStyle='#2a3e54';
     for(const b of data.buildings||[]){
-      x.fillRect((b.x+1200)*scale-(b.hw||8)*scale,(b.z+1200)*scale-(b.hd||8)*scale,Math.max(2,(b.hw||8)*2*scale),Math.max(2,(b.hd||8)*2*scale));
+      x.fillRect((b.x+half)*scale-(b.hw||8)*scale,(b.z+half)*scale-(b.hd||8)*scale,Math.max(2,(b.hw||8)*2*scale),Math.max(2,(b.hd||8)*2*scale));
     }
-    const dot=(p,col,r)=>{x.fillStyle=col;x.beginPath();x.arc((p.x+1200)*scale,(p.z+1200)*scale,r,0,7);x.fill();};
+    const dot=(p,col,r)=>{x.fillStyle=col;x.beginPath();x.arc((p.x+half)*scale,(p.z+half)*scale,r,0,7);x.fill();};
     for(const e of data.enemies||[])dot(e,'#ff5a5a',4.5);
     for(const a of data.allies||[])dot(a,'#5effa0',4.5);
     if(data.objective)dot(data.objective,'#ffb35c',6.5);
