@@ -165,25 +165,29 @@ export class HUD{
 
   buildTouch(){
     const ui=this.el('div','touch-ui');
-    // Свайп-наведение по свободной центральной зоне экрана на мобильном
+    // На мобильном свайп временно переводит камеру в свободный осмотр.
+    // После отпускания CameraRig плавно возвращает её за птицей.
     const pad=this.el('div','touch-aim-pad','',ui);
     pad.addEventListener('pointerdown',e=>{
       if(e.target!==pad)return;
+      e.preventDefault();
       this._swipePid=e.pointerId;
       this._swipeLast={x:e.clientX,y:e.clientY};
+      this.input.touchLookActive=true;
       try{pad.setPointerCapture(e.pointerId);}catch(_){}
     });
     pad.addEventListener('pointermove',e=>{
       if(this._swipePid!==e.pointerId)return;
       const dx=e.clientX-this._swipeLast.x,dy=e.clientY-this._swipeLast.y;
       this._swipeLast={x:e.clientX,y:e.clientY};
-      if(this.input.freeLook){this.input.freeDX+=dx*1.4;this.input.freeDY+=dy*1.4;}
-      else{
-        const zScale=Math.max(0.18,Math.min(1,(this.input.combatFov||86)/86));
-        this.input.rotateAim(dx*0.0046*zScale,-dy*0.0046*zScale);
-      }
+      this.input.freeDX+=dx*1.4;
+      this.input.freeDY+=dy*1.4;
     });
-    const endSwipe=e=>{if(this._swipePid===e.pointerId)this._swipePid=null;};
+    const endSwipe=e=>{
+      if(this._swipePid!==e.pointerId)return;
+      this._swipePid=null;
+      this.input.touchLookActive=false;
+    };
     pad.addEventListener('pointerup',endSwipe);pad.addEventListener('pointercancel',endSwipe);
 
     // Наземный джойстик: появляется только при контакте с землёй.
@@ -235,10 +239,9 @@ export class HUD{
     const wrap=this.el('div','touch-btns','',ui);
     const btns=[
       // Ряд 1 (y:0..38)
-      ['look','ОСМ','small',46,0],
-      ['boost','ФОРС','small',94,0],
-      ['bombSight','БОМБ','small',142,0],
-      ['xmiss','В-В/З','small',190,0],
+      ['boost','ФОРС','small',46,0],
+      ['bombSight','БОМБ','small',100,0],
+      ['xmiss','В-В/З','small',154,0],
       // Ряд 2 (y:46..92)
       ['jump','ВЗЛЁТ','mid',6,46],
       ['spec','СПЕЦ','mid',60,46],
