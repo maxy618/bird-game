@@ -1,0 +1,24 @@
+{
+  "name": "bird-game-orchestra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BIRD GAME: ОРКЕСТР — тактический птичий экшен (Three.js, без RTX)",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "assets": "node scripts/fetch_assets.mjs",
+    "qa": "node scripts/qa_test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "playwright-core": "^1.49.0"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  }
+}
