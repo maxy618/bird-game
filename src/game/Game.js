@@ -1831,7 +1831,7 @@ export class Game{
       aimUp:this.weaponMode?this.frozenAimUp:this.input.aimUp,
       aimYaw:this.weaponMode?this.frozenAim.yaw:this.input.aimYaw,
       aimPitch:this.weaponMode?this.frozenAim.pitch:this.input.aimPitch,
-      thrW,thrS,touchThrottle:inp.touchThrottle,boost:boost&&!landing,
+      thrW,thrS,touchThrottle:p.grounded?null:inp.touchThrottle,boost:boost&&!landing,
       rollL:inp.down(KEYMAP.rollL),
       rollR:inp.down(KEYMAP.rollR),
       flapBoost:p.flapBoost,
@@ -1839,10 +1839,11 @@ export class Game{
       levelFlight:this.bombSight
     };
     const wasGrounded=p.grounded;
+    document.body.classList.toggle('on-ground',p.grounded&&!landing);
     if(p.grounded&&!landing){
       // Наземный режим: ходьба на WASD относительно взгляда камеры, а курсор целиком в режиме свободной стрельбы!
-      const wAxis=inp.touchThrottle!==null?inp.touchThrottle:(inp.down(KEYMAP.throttle)?1:0)-(inp.down(KEYMAP.brake)?1:0);
-      const xAxis=(inp.down(KEYMAP.rollR)?1:0)-(inp.down(KEYMAP.rollL)?1:0);
+      const wAxis=inp.joy.active?(-inp.joy.y):(inp.down(KEYMAP.throttle)?1:0)-(inp.down(KEYMAP.brake)?1:0);
+      const xAxis=inp.joy.active?inp.joy.x:(inp.down(KEYMAP.rollR)?1:0)-(inp.down(KEYMAP.rollL)?1:0);
       const camYaw=inp.aimYaw;
       const fwdX=Math.sin(camYaw),fwdZ=-Math.cos(camYaw);
       const rightX=Math.cos(camYaw),rightZ=Math.sin(camYaw);

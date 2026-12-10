@@ -586,6 +586,18 @@ body.touch #land-ring-hint{bottom:auto;top:36%}
 #touch-ui{position:fixed;inset:0;z-index:11;pointer-events:none;display:none}
 body.touch.in-combat #touch-ui{display:block}
 #touch-aim-pad{position:fixed;inset:72px 0 90px 0;pointer-events:auto;touch-action:none;z-index:0}
+#joy-base{
+  display:none;position:absolute;left:calc(12px + var(--safe-l));bottom:calc(96px + var(--safe-b));width:108px;height:108px;border-radius:50%;z-index:3;
+  border:1.5px solid var(--md-outline);background:rgba(255,255,255,.08);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 26px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;
+}
+#joy-nub{
+  position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--md-primary) 90%,#fff),var(--md-primary-container));
+  border:1.5px solid rgba(255,255,255,.5);box-shadow:0 6px 14px rgba(0,0,0,.38);
+}
+body.touch.in-combat.on-ground #joy-base{display:block}
+body.touch.in-combat.on-ground #touch-throttle{display:none}
 #touch-throttle{
   position:absolute;left:calc(13px + var(--safe-l));bottom:calc(94px + var(--safe-b));
   width:66px;height:190px;z-index:3;pointer-events:auto;touch-action:none;
