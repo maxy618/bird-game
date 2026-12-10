@@ -17,11 +17,14 @@ const HI={
 const CALL_SPEAKER_NAME={
   prigozhin:'Е. ПРИГОЖИН · ВАГНЕР-1',
   utkin:'Д. УТКИН · ВАГНЕР-2',
+  lotus:'«ЛОТОС» · ШТУРМ',
   vks:'КОМАНДИР ВКС · ГРОЗА-1',
   surovikin:'ШТАБ-ЮГ · ОГВ',
   admiral:'АДМИРАЛ · БУХТА-1',
+  teplinsky:'ВДВ «ДНЕПР» · ШТАБ',
   magyar:'МАДЯР · КРЫЛО-1',
   africa:'САВАННА-1 · КОРПУС',
+  tuareg:'БОЕВИКИ САХЕЛЯ',
   hq:'ШТАБ · ВЫШКА-1',
   wingman:'ВЕДОМЫЙ · ГРАЧ-2',
   isis:'ПЕРЕХВАТ ЭФИРА'
@@ -70,9 +73,10 @@ export class HUD{
     const rc=this.el('div','radio-comm','glass',tl);
     rc.innerHTML=`<div class="rc-port" id="rc-port"></div><div class="rc-body"><div class="rc-head"><span id="rc-speaker">ШТАБ</span><span class="rc-led"><i></i>ЭФИР</span></div><div id="rc-text"></div></div>`;
 
-    // Верх справа: fps + пауза + босс + killfeed + радар
+    // Верх справа: fps + карта + пауза + босс + killfeed + радар
     const tr=this.el('div','hud-top-right');
-    const fps=this.el('div','fps-chip','glass',tr);fps.innerHTML=`<b id="fps-val">60</b> FPS <button id="hud-pause-btn" title="Пауза [Esc]">II</button>`;
+    const fps=this.el('div','fps-chip','glass',tr);fps.innerHTML=`<b id="fps-val">60</b> FPS <button id="hud-map-btn" title="Карта [M]">M</button><button id="hud-pause-btn" title="Пауза [Esc]">II</button>`;
+    $('hud-map-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onMapToggle)this.onMapToggle();});
     $('hud-pause-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onPause)this.onPause();});
     const boss=this.el('div','boss-bar','glass',tr);boss.style.display='none';
     boss.innerHTML=`<div class="boss-name" id="boss-name">БОСС</div><div class="boss-track"><div id="boss-fill"></div></div>`;
@@ -212,34 +216,36 @@ export class HUD{
     };
     joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
 
-    // Аккуратная неперекрывающаяся сетка 250×214 (включая Бомбоприцел, ЛОК, Смену ракет В-В/В-З, Когти, Прицел, Спец, Ульт)
+    // Контекстно-зависимый правый блок управления (208×172 — помещается с запасом даже на iPhone 5 320px!)
+    // Никаких мёртвых кнопок: ВЗЛЁТ только на земле, ПОСАД/БОМБ только в воздухе, ЛОК/В-В/З при ракетах, ТВП в оптике, ОТМЕНА в прицеле Q/E!
     const wrap=this.el('div','touch-btns','',ui);
     const btns=[
-      // Ряд 1 (y:0..38)
-      ['look','ОСМ','small',46,0],
-      ['boost','ФОРС','small',94,0],
-      ['bombSight','БОМБ','small',142,0],
-      ['xmiss','В-В/З','small',190,0],
-      // Ряд 2 (y:46..92)
-      ['jump','ВЗЛЁТ','mid',6,46],
-      ['spec','СПЕЦ','mid',60,46],
-      ['talon','КОГТИ','mid',114,46],
-      ['flare','ЛТЦ','small',168,50],
-      ['scope','ПРИЦ','small',212,50],
-      // Ряд 3 (y:102..160)
-      ['brake','ТОРМ','small',4,106],
-      ['ult','УЛЬТ','big',50,102],
-      ['land','ПОСАД','mid',116,108],
-      ['fire','ОГОНЬ','big',176,102],
-      // Ряд 4 (y:168..206)
-      ['dive','ТУР','small',10,168],
-      ['lock','ЛОК','small',58,168],
-      ['wep','ПУШК','small',106,168],
-      ['flir','ТВП','small',154,168],
-      ['radar','РЛС','small',202,168]
+      // Ряд 0 (y:0..36)
+      ['look','ОСМ','small',8,0],
+      ['boost','ФОРС','small',48,0],
+      ['bombSight','БОМБ','small',88,0],
+      ['xmiss','В-В/З','small',128,0],
+      ['radar','РЛС','small',168,0],
+      // Ряд 1 (y:40..82)
+      ['jump','ВЗЛЁТ','mid',6,40],
+      ['land','ПОСАД','mid',6,40],
+      ['spec','СПЕЦ','mid',52,40],
+      ['talon','КОГТИ','small',98,43],
+      ['flare','ЛТЦ','small',135,43],
+      ['flir','ТВП','small',172,43],
+      // Ряд 2 (y:86..128)
+      ['brake','ТОРМ','small',6,90],
+      ['ult','УЛЬТ','mid',44,86],
+      ['lock','ЛОК','small',90,90],
+      ['cancel','ОТМНА','small',90,90],
+      ['scope','ПРИЦ','mid',128,86],
+      ['wep','ПУШК','small',172,90],
+      // Ряд 3 (y:132..186)
+      ['exitScope','ВЫХ','small',90,140],
+      ['fire','ОГОНЬ','big',150,132]
     ];
     for(const [name,label,size,x,y] of btns){
-      const b=this.el('button','tbtn-'+name,'tbtn '+size,wrap,label);
+      const b=this.el('button','tbtn-'+name,'tbtn '+size+(name==='cancel'?' danger-btn':''),wrap,label);
       b.style.left=x+'px';b.style.top=y+'px';
       const activePids=new Set();
       const down=e=>{e.preventDefault();e.stopPropagation();activePids.add(e.pointerId);b.classList.add('held');this.press(name,true);};
@@ -248,6 +254,25 @@ export class HUD{
       b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
       b.addEventListener('contextmenu',e=>e.preventDefault());
     }
+  }
+  setTouchContext({grounded,inWater,altAbove,hasRocket,weaponCount,flares,weaponMode,bombSight,abilityAim,canSprint,speed}){
+    const show=(id,cond)=>{const e=$('tbtn-'+id);if(e)e.style.display=cond?'flex':'none';};
+    show('jump',grounded||inWater);
+    show('land',!grounded&&!inWater&&altAbove<85);
+    show('bombSight',!grounded&&!abilityAim);
+    show('boost',!grounded||canSprint);
+    show('brake',!grounded||speed>1.2);
+    show('lock',hasRocket&&!abilityAim);
+    show('cancel',!!abilityAim);
+    show('xmiss',hasRocket&&!abilityAim);
+    show('flir',weaponMode||bombSight);
+    show('wep',(weaponCount||1)>1);
+    show('flare',(flares||0)>0);
+    show('exitScope',!!weaponMode&&!bombSight);
+    const fb=$('tbtn-fire');
+    if(fb)fb.textContent=bombSight?'СБРОС':abilityAim?'ЗАЛП':'ОГОНЬ';
+    const sb=$('tbtn-scope');
+    if(sb){sb.textContent=weaponMode?'ЗУМ':'ПРИЦ';sb.classList.toggle('active',!!weaponMode);}
   }
 
   press(name,down){

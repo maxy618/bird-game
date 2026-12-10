@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1b3048"/>
+      <stop offset="55%" stop-color="#0d1826"/>
+      <stop offset="100%" stop-color="#05090f"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#ff8a4c" stop-opacity="0.32"/>
+      <stop offset="52%" stop-color="#48c4ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassPlate" x1="0.1" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="35%" stop-color="#9ad8ff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+      <stop offset="50%" stop-color="#ffb899" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#69d2ff" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="wingDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a4e63"/>
+      <stop offset="60%" stop-color="#1d2938"/>
+      <stop offset="100%" stop-color="#0e1620"/>
+    </linearGradient>
+    <linearGradient id="wingLight" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#eef7ff"/>
+      <stop offset="45%" stop-color="#9eb6cc"/>
+      <stop offset="100%" stop-color="#3f546b"/>
+    </linearGradient>
+    <linearGradient id="goldBronze" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffe7cf"/>
+      <stop offset="35%" stop-color="#ffb478"/>
+      <stop offset="80%" stop-color="#c4592d"/>
+      <stop offset="100%" stop-color="#6b2511"/>
+    </linearGradient>
+    <linearGradient id="beakGold" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fff0aa"/>
+      <stop offset="50%" stop-color="#ffb83c"/>
+      <stop offset="100%" stop-color="#b55d10"/>
+    </linearGradient>
+    <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="14" y="14" width="484" height="484" rx="114" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="114" fill="url(#coreGlow)"/>
+  <rect x="14" y="14" width="484" height="484" rx="114" fill="none" stroke="url(#rim)" stroke-width="5"/>
+
+  <g transform="translate(256 256) scale(0.9) translate(-256 -256)">
+    <!-- Circular Liquid Glass Optical Housing -->
+    <circle cx="256" cy="256" r="204" fill="url(#glassPlate)" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+    <circle cx="256" cy="256" r="184" fill="none" stroke="#6ce2ff" stroke-width="3" stroke-dasharray="58 16 14 16" opacity="0.82"/>
+    <circle cx="256" cy="256" r="142" fill="none" stroke="#ff9552" stroke-width="2" stroke-opacity="0.48" stroke-dasharray="8 8"/>
+
+    <!-- Tactical Corner Brackets & Reticle Crosshairs -->
+    <g stroke="#7ce6ff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.9">
+      <line x1="256" y1="30" x2="256" y2="74"/>
+      <line x1="256" y1="438" x2="256" y2="482"/>
+      <line x1="30" y1="256" x2="74" y2="256"/>
+      <line x1="438" y1="256" x2="482" y2="256"/>
+      <path d="M120 144 L144 120 L164 120"/>
+      <path d="M392 144 L368 120 L348 120"/>
+      <path d="M120 368 L144 392 L164 392"/>
+      <path d="M392 368 L368 392 L348 392"/>
+    </g>
+
+    <!-- Back WingLayer (dark titanium under-feathers, swept eagle silhouette) -->
+    <path d="M240 248 C184 180, 108 120, 34 114 C68 152, 82 172, 104 190 C62 184, 48 182, 42 186 C76 212, 92 224, 118 236 C78 238, 66 240, 58 246 C96 268, 128 278, 178 276 Z" fill="url(#wingDark)" stroke="#6a85a1" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M272 248 C328 180, 404 120, 478 114 C444 152, 430 172, 408 190 C450 184, 464 182, 470 186 C436 212, 420 224, 394 236 C434 238, 446 240, 454 246 C416 268, 384 278, 334 276 Z" fill="url(#wingDark)" stroke="#6a85a1" stroke-width="2" stroke-linejoin="round"/>
+
+    <!-- Main Sculpted Metallic Eagle Covert Wings (Sweeping forward/outward pinions) -->
+    <path d="M242 232 C192 174, 124 126, 56 122 C88 156, 114 176, 146 196 C112 198, 86 202, 68 208 C102 224, 134 232, 168 242 C136 250, 114 258, 96 268 C134 274, 176 272, 224 256 Z" fill="url(#wingLight)" stroke="rgba(255,255,255,0.68)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M270 232 C320 174, 388 126, 456 122 C424 156, 398 176, 366 196 C400 198, 426 202, 444 208 C410 224, 378 232, 344 242 C376 250, 398 258, 416 268 C378 274, 336 272, 288 256 Z" fill="url(#wingLight)" stroke="rgba(255,255,255,0.68)" stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Underwing Missiles tucked along pylon rails -->
+    <g>
+      <path d="M138 250 L152 246 L154 294 L145 304 L136 294 Z" fill="url(#goldBronze)" stroke="#0d1520" stroke-width="2"/>
+      <path d="M174 252 L188 248 L190 290 L181 299 L172 290 Z" fill="url(#goldBronze)" stroke="#0d1520" stroke-width="2"/>
+      <path d="M374 250 L360 246 L358 294 L367 304 L376 294 Z" fill="url(#goldBronze)" stroke="#0d1520" stroke-width="2"/>
+      <path d="M338 252 L324 248 L322 290 L331 299 L340 290 Z" fill="url(#goldBronze)" stroke="#0d1520" stroke-width="2"/>
+    </g>
+
+    <!-- Feathered Tail Fan -->
+    <path d="M226 306 L192 396 L224 382 L238 408 L256 386 L274 408 L288 382 L320 396 L286 306 Z" fill="url(#wingDark)" stroke="#9ab4ce" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Dorsal Twin Cannon Turret Behind Head -->
+    <rect x="239" y="128" width="34" height="38" rx="9" fill="#182433" stroke="#9ac2e6" stroke-width="2.2"/>
+    <rect x="245" y="88" width="7" height="44" rx="3" fill="#dcefff"/>
+    <rect x="260" y="88" width="7" height="44" rx="3" fill="#dcefff"/>
+
+    <!-- Sculpted Armored Eagle Torso -->
+    <path d="M210 218 C220 198, 292 198, 302 218 L286 320 C272 344, 240 344, 226 320 Z" fill="url(#goldBronze)" stroke="rgba(255,255,255,0.7)" stroke-width="2.8"/>
+    <path d="M224 256 L256 280 L288 256 M230 282 L256 302 L282 282" fill="none" stroke="rgba(255,244,230,0.82)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Fierce Sculpted Eagle Head + Brow Ridge + Curved Hooked Beak -->
+    <path d="M224 196 C226 170, 240 156, 256 156 C272 156, 286 170, 288 196 C284 214, 272 228, 256 238 C240 228, 228 214, 224 196 Z" fill="#f2f7ff" stroke="#14202e" stroke-width="3"/>
+    <!-- Aggressive Tactical Helmet / Brow -->
+    <path d="M220 184 C236 168, 276 168, 292 184 L284 196 L256 190 L228 196 Z" fill="#1a293a" stroke="#7bd6ff" stroke-width="1.8"/>
+    <!-- Narrow Eagle Predator Eyes -->
+    <polygon points="229,191 250,197 235,204" fill="#ff4830"/>
+    <polygon points="283,191 262,197 277,204" fill="#ff4830"/>
+    <!-- Heavy Hooked Beak -->
+    <path d="M242 204 C250 196, 262 196, 270 204 L264 226 L256 248 L248 226 Z" fill="url(#beakGold)" stroke="#241508" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Center Glowing Holographic Target Reticle -->
+    <g filter="url(#glowCyan)">
+      <circle cx="256" cy="248" r="28" fill="none" stroke="#72e4ff" stroke-width="2.6" stroke-dasharray="14 6"/>
+      <line x1="216" y1="248" x2="238" y2="248" stroke="#72e4ff" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="274" y1="248" x2="296" y2="248" stroke="#72e4ff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="256" cy="248" r="4.5" fill="#ff4830"/>
+    </g>
+
+    <!-- Upper Glass Dome Specular Highlight -->
+    <path d="M112 156 C182 90, 330 90, 400 156" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

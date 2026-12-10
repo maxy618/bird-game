@@ -5,17 +5,24 @@ window.addEventListener('error',e=>{
   fatal.hidden=false;
   fatal.innerHTML=`<div style="font-family:'Chakra Petch';font-size:22px">ОШИБКА ЗАГРУЗКИ</div><div style="color:#9fb4c8;max-width:640px">${String(e.message||e.error||'unknown')}</div><button onclick="location.reload()">ПОПРОБОВАТЬ СНОВА</button>`;
 });
-if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+if(window.matchMedia&&(window.matchMedia('(pointer:coarse)').matches||window.matchMedia('(any-pointer:coarse)').matches))document.body.classList.add('touch');
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');},{passive:true});
 // Material You ripple на всех кнопках (делегирование, один обработчик)
 document.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('.btn,.army-tab,.bird-chip,.tbtn,.nav-arrow');if(!b)return;
+  const b=e.target.closest('.btn,.fac-arrow,.st-chip,.bird-chip,.tbtn,.nav-arrow,.cd-btn,.mb-btn');if(!b)return;
   const r=b.getBoundingClientRect();const d=Math.max(r.width,r.height);
   const s=document.createElement('span');s.className='ripple';
   s.style.width=s.style.height=d+'px';
   s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
   b.appendChild(s);setTimeout(()=>s.remove(),600);
 });
+window.__pwaInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwaInstallPrompt=e;});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+}
 function enterFullscreenLandscape(){
+  if(!document.body.classList.contains('touch'))return;
   try{
     const request=document.documentElement.requestFullscreen?.({navigationUI:'hide'});
     if(request&&typeof request.then==='function'){

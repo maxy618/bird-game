@@ -1,29 +1,29 @@
 import { BIRDS,CLASSES,FACTIONS } from '../birds/BirdSpecs.js';
-import { MISSIONS,mapById,COMMANDERS } from '../missions/Missions.js';
+import { MISSIONS,MAPS,mapById,COMMANDERS } from '../missions/Missions.js';
 import { portraitSVG,enemyCommanderPortrait } from './Portraits.js';
 const $=id=>document.getElementById(id);
 
 const STI={
   mission:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 21V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 5h14l-4 4 4 4H5" fill="currentColor"/></svg>',
-  weather:'<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  radio:'<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="17" r="2" fill="currentColor"/><path d="M8 14a5.5 5.5 0 0 1 8 0M5 11a9.5 9.5 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+  radio:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>',
   audio:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 10v4h4l6 5V5L8 10H4Z" fill="currentColor"/><path d="M17 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
-  server:'<svg viewBox="0 0 24 24" width="14" height="14"><rect x="4" y="4" width="16" height="6" rx="2" fill="currentColor"/><rect x="4" y="14" width="16" height="6" rx="2" fill="currentColor" opacity=".65"/></svg>',
-  quality:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 17a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 17l4-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.8" cy="12" r="1.3" fill="currentColor"/><circle cx="14.2" cy="12" r="1.3" fill="currentColor"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  battle:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>',
   lock:'<svg viewBox="0 0 24 24" width="13" height="13"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   check:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  spec:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M13 2L5 13h6l-1 9 9-11h-6l0-9z" fill="currentColor"/></svg>',
-  ult:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 2l2.6 6.2L21 9l-5 4.3L17.5 20 12 16.5 6.5 20 8 13.3 3 9l6.4-.8z" fill="currentColor"/></svg>',
   grid:'<svg viewBox="0 0 24 24" width="17" height="17"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" opacity=".75"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>',
   prev:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5L8 12l7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  next:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  next:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  spec:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M13 2L5 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>',
+  ult:'<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg>'
 };
 
 const FAC_ICON={
-  wagner:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="10" r="6" fill="currentColor"/><rect x="9" y="15" width="6" height="4" rx="1" fill="currentColor"/><circle cx="9.8" cy="10" r="1.4" fill="#141414"/><circle cx="14.2" cy="10" r="1.4" fill="#141414"/></svg>',
-  ru:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3l2.4 5.5 6 .6-4.5 4 1.4 5.9L12 16l-5.3 3 1.4-5.9-4.5-4 6-.6z" fill="currentColor"/></svg>',
-  ukr:'<svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3v17M7 6v7c0 3 2.5 5 5 5s5-2 5-5V6M4 4v6M20 4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  africa:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="11" r="4.5" fill="currentColor"/><path d="M12 3v2M12 17v4M4 11h2M18 11h2M6.4 5.4l1.4 1.4M16.2 15.2l1.4 1.4M17.6 5.4l-1.4 1.4M7.8 15.2l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  wagner:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="10" r="6" fill="currentColor"/><rect x="9" y="15" width="6" height="4" rx="1" fill="currentColor"/><circle cx="9.8" cy="10" r="1.4" fill="#141414"/><circle cx="14.2" cy="10" r="1.4" fill="#141414"/></svg>',
+  ru:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l2.4 5.5 6 .6-4.5 4 1.4 5.9L12 16l-5.3 3 1.4-5.9-4.5-4 6-.6z" fill="currentColor"/></svg>',
+  ukr:'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v17M7 6v7c0 3 2.5 5 5 5s5-2 5-5V6M4 4v6M20 4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  africa:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="11" r="4.5" fill="currentColor"/><path d="M12 3v2M12 17v4M4 11h2M18 11h2M6.4 5.4l1.4 1.4M16.2 15.2l1.4 1.4M17.6 5.4l-1.4 1.4M7.8 15.2l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
 
 const CLS_COLOR={assault:'#ff9a3c',interceptor:'#7ad0ff',bomber:'#ffd24d',sniper:'#d2b4ff',ew:'#66d9ff',scout:'#5effa0',dive:'#3ce8d8',glider:'#9ad67a',night:'#9cb8ff',ground:'#e88a5a'};
@@ -51,33 +51,35 @@ export class Hangar{
   build(){
     const root=this.el('div','hangar');
 
-    // --- Верх: компактный бренд, сегментированный переключатель армий и единый статус-бар
+    // --- Верх: центральный переключатель стороны (как птиц) + справа музыка, звук, ИИ и Настройки
     const top=this.el('div','hangar-top','',root);
-    const banner=this.el('div','army-banner','glass lg-pill',top);
-    banner.innerHTML=`<div class="ab-ico" id="ab-ico">${FAC_ICON.wagner}</div><div><div class="ab-name" id="ab-name">ЧВК «ВАГНЕР»</div><div class="ab-call" id="ab-call">ВАГНЕР-1</div></div>`;
+    this.el('div','ht-spacer','ht-spacer',top);
 
-    const tabs=this.el('div','army-tabs','glass lg-pill',top);
-    for(const [fid,fac] of Object.entries(FACTIONS)){
-      if(fid==='isis')continue;
-      const t=this.el('button','tab-'+fid,'army-tab',tabs);
-      t.innerHTML=`<span class="tab-ico">${FAC_ICON[fid]||''}</span><span class="tab-txt">${fac.short}</span><span class="tab-chk">${STI.check}</span>`;
-      t.addEventListener('click',()=>this.selectFaction(fid));
-    }
+    const fsw=this.el('div','faction-switcher','glass lg-capsule',top);
+    fsw.innerHTML=`
+      <button class="nav-arrow sw-arrow" id="fac-prev" title="Предыдущая сторона" aria-label="Предыдущая сторона">${STI.prev}</button>
+      <button class="fac-center" id="fac-center" title="Переключить сторону">
+        <span class="ab-ico" id="ab-ico">${FAC_ICON.wagner}</span>
+        <span class="fac-texts">
+          <strong id="ab-name">ЧВК «ВАГНЕР»</strong>
+          <small id="ab-call">ВАГНЕР-1</small>
+        </span>
+      </button>
+      <button class="nav-arrow sw-arrow" id="fac-next" title="Следующая сторона" aria-label="Следующая сторона">${STI.next}</button>`;
+    $('fac-prev').addEventListener('click',()=>this.stepFaction(-1));
+    $('fac-next').addEventListener('click',()=>this.stepFaction(1));
+    $('fac-center').addEventListener('click',()=>this.stepFaction(1));
 
     const status=this.el('div','hangar-status','glass lg-pill',top);
     status.innerHTML=`
-      <button class="status-chip" id="st-mission" title="Операции (40 миссий)">${STI.mission}<b>КАМПАНИЯ · 40</b></button>
-      <button class="status-chip" id="st-weather" title="Погода">${STI.weather}<b>ЗАКАТ</b></button>
-      <button class="status-chip" id="st-radio" title="LAZZY FM">${STI.radio}<b>STANDBY</b></button>
-      <button class="status-chip" id="st-audio" title="Звук">${STI.audio}<b>SAFE</b></button>
-      <button class="status-chip" id="st-diff" title="Сложность ботов">${STI.spec}<b>НОРМА</b></button>
-      <button class="status-chip" id="st-server" title="Рендер">${STI.server}<b>WEBGL2</b></button>
-      <button class="status-chip" id="st-quality" title="Качество графики">${STI.quality}<b>HIGH</b></button>`;
-    $('st-quality').addEventListener('click',()=>this.cb.onCyclePreset&&this.cb.onCyclePreset());
+      <button class="status-chip" id="st-radio" title="Музыка LAZZY FM">${STI.radio}<span class="sc-lbl">МУЗЫКА</span><b>ВЫКЛ</b></button>
+      <button class="status-chip" id="st-audio" title="Звук и рация">${STI.audio}<span class="sc-lbl">ЗВУК</span><b>ВЫКЛ</b></button>
+      <button class="status-chip" id="st-diff" title="Сложность ботов (ИИ)">${STI.ai}<span class="sc-lbl">ИИ</span><b>НОРМА</b></button>
+      <button class="status-chip" id="st-settings" title="Настройки игры и графики">${STI.settings}<span class="sc-lbl">НАСТРОЙКИ</span></button>`;
     $('st-audio').addEventListener('click',()=>this.cb.onToggleAudio&&this.cb.onToggleAudio());
     $('st-diff').addEventListener('click',()=>this.cb.onCycleDifficulty&&this.cb.onCycleDifficulty());
     $('st-radio').addEventListener('click',()=>this.cb.onToggleRadio&&this.cb.onToggleRadio());
-    $('st-mission').addEventListener('click',()=>this.openMissions());
+    $('st-settings').addEventListener('click',()=>this.openSettings());
 
     // --- Левая стеклянная карточка: характеристики вида + физика + Q/E
     const card=this.el('div','bird-card','glass lg-panel',root);
@@ -123,7 +125,7 @@ export class Hangar{
 
     const actions=this.el('div','hangar-actions','glass lg-capsule',bottom);
     const toBattle=this.el('button','btn-battle','btn primary lg-cta',actions);
-    toBattle.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 2L19 14h-5v6h-4v-6H5L12 2z" fill="currentColor"/></svg><span>В БОЙ</span>`;
+    toBattle.innerHTML=`<span class="btn-battle-ico">${STI.battle}</span><span>В БОЙ</span>`;
     const free=this.el('button','btn-free','btn lg-ghost',actions);
     free.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="currentColor" stroke-width="1.6"/></svg><span>СВОБОДНЫЙ МИР</span>`;
     const catBtn=this.el('button','btn-catalog','btn icon-only lg-icon',actions);
@@ -136,6 +138,10 @@ export class Hangar{
     ctrlBtn.setAttribute('aria-label','Управление');
     ctrlBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M17 11h.01M8 14.5h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
     ctrlBtn.addEventListener('click',()=>this.openModal('controls-modal'));
+    const setBtn=this.el('button','btn-settings','btn icon-only lg-icon',actions);
+    setBtn.title='Настройки';setBtn.setAttribute('aria-label','Настройки');
+    setBtn.innerHTML=STI.settings;
+    setBtn.addEventListener('click',()=>this.openSettings());
     toBattle.addEventListener('click',()=>this.openMissions());
     free.addEventListener('click',()=>this.startFreeRoam());
 
@@ -162,7 +168,7 @@ export class Hangar{
 
     const m=this.el('div','missions-modal','modal');
     m.innerHTML=`<div class="sheet glass lg-modal">
-      <div class="sheet-head"><h2>ОПЕРАЦИИ · КАМПАНИЯ</h2><div class="sub">${MISSIONS.length} операции · 12 карт · сюжет и квесты</div></div>
+      <div class="sheet-head"><h2>ОПЕРАЦИИ · КАМПАНИЯ</h2><div class="sub">${MISSIONS.length} операций · ${MAPS.length} карт</div></div>
       <div class="sheet-body"><div id="mission-list"></div></div>
       <div class="sheet-foot brief-btns" style="align-items:center">
         <button class="nav-arrow" id="missions-prev" aria-label="Назад">${STI.prev}</button>
@@ -216,6 +222,36 @@ export class Hangar{
         <div class="cg-row"><span>Взлёт / Посадка · Турель · Радар</span><span><kbd>Space</kbd>/<kbd>F</kbd> · <kbd>H</kbd>/<kbd>R</kbd></span></div>
       </div></div>
       <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="controls-close">ПОНЯТНО</button></div></div>`;
+    const sm=this.el('div','settings-modal','modal');
+    sm.innerHTML=`<div class="sheet glass lg-modal">
+      <div class="sheet-head"><h2>НАСТРОЙКИ</h2><div class="sub">Графика, сложность ИИ, звук и сброс кампании</div></div>
+      <div class="sheet-body settings-body">
+        <div class="set-group">
+          <div class="set-lbl">КАЧЕСТВО ГРАФИКИ</div>
+          <div class="preset-row" id="set-presets"></div>
+        </div>
+        <div class="set-group">
+          <div class="set-lbl">СЛОЖНОСТЬ ИИ ПРОТИВНИКА</div>
+          <div class="set-pills" id="set-diff-row"></div>
+        </div>
+        <div class="set-group">
+          <div class="set-lbl">АУДИО И МУЗЫКА</div>
+          <div class="set-pills">
+            <button class="btn" id="set-audio-btn">ЗВУК: ВЫКЛ</button>
+            <button class="btn" id="set-radio-btn">МУЗЫКА: ВЫКЛ</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot brief-btns">
+        <button class="btn" id="set-controls-btn">УПРАВЛЕНИЕ</button>
+        <button class="btn danger" id="set-reset-btn">СБРОС ПРОГРЕССА</button>
+        <button class="btn primary lg-cta" id="settings-close">ГОТОВО</button>
+      </div></div>`;
+    $('settings-close').addEventListener('click',()=>this.closeModal('settings-modal'));
+    $('set-controls-btn').addEventListener('click',()=>{this.closeModal('settings-modal');this.openModal('controls-modal');});
+    $('set-audio-btn').addEventListener('click',()=>{if(this.cb.onToggleAudio)this.cb.onToggleAudio();this.refreshSettings();});
+    $('set-radio-btn').addEventListener('click',()=>{if(this.cb.onToggleRadio)this.cb.onToggleRadio();setTimeout(()=>this.refreshSettings(),250);});
+    $('set-reset-btn').addEventListener('click',()=>{this.closeModal('settings-modal');if(this.cb.onResetProgress)this.cb.onResetProgress();});
     $('catalog-close').addEventListener('click',()=>this.closeModal('catalog-modal'));
     $('controls-close').addEventListener('click',()=>this.closeModal('controls-modal'));
     $('missions-close').addEventListener('click',()=>this.closeModal('missions-modal'));
@@ -237,10 +273,47 @@ export class Hangar{
   openModal(id){$(id).classList.add('on');}
   closeModal(id){$(id).classList.remove('on');}
   closeAllModals(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));}
+  stepFaction(delta){
+    const order=['wagner','ru','ukr','africa'];
+    const i=order.indexOf(this.faction);
+    const next=order[((i<0?0:i)+delta+order.length)%order.length];
+    this.selectFaction(next);
+  }
   selectFaction(fid){
     this.faction=fid;
-    document.querySelectorAll('.army-tab').forEach(t=>t.classList.toggle('selected',t.id==='tab-'+fid));
     this.refresh();if(this.cb.onSelectFaction)this.cb.onSelectFaction(fid);
+  }
+  openSettings(){
+    this.refreshSettings();
+    this.openModal('settings-modal');
+  }
+  refreshSettings(){
+    const st=this.cb.getSettingsState?this.cb.getSettingsState():{preset:'HIGH',diff:'normal',audio:false,radio:false};
+    const pr=$('set-presets');
+    if(pr){
+      const presets=[{name:'ULTRA',desc:'DPR 1.5 · Bloom · тени 2048'},{name:'HIGH',desc:'DPR 1.0 · Bloom · 120 FPS'},{name:'PERF',desc:'DPR 0.9 · макс FPS · без HDR'}];
+      pr.innerHTML='';
+      for(const p of presets){
+        const b=document.createElement('button');
+        b.className='btn preset-opt'+(p.name===st.preset?' selected':'');
+        b.innerHTML=`<span class="ps-name">${p.name}</span><span class="ps-desc">${p.desc}</span>`;
+        b.addEventListener('click',()=>{if(this.cb.onApplyPreset)this.cb.onApplyPreset(p.name.toLowerCase());this.refreshSettings();});
+        pr.appendChild(b);
+      }
+    }
+    const dr=$('set-diff-row');
+    if(dr){
+      dr.innerHTML='';
+      for(const [k,lbl] of [['easy','ЛЕГКО'],['normal','НОРМА'],['ace','АСЫ']]){
+        const b=document.createElement('button');
+        b.className='btn'+(st.diff===k?' selected':'');
+        b.textContent=lbl;
+        b.addEventListener('click',()=>{if(this.cb.onSetDifficulty)this.cb.onSetDifficulty(k);this.refreshSettings();});
+        dr.appendChild(b);
+      }
+    }
+    const ab=$('set-audio-btn');if(ab){ab.textContent='ЗВУК: '+(st.audio?'ВКЛ':'ВЫКЛ');ab.classList.toggle('selected',!!st.audio);}
+    const rb=$('set-radio-btn');if(rb){rb.textContent='МУЗЫКА: '+(st.radio?'ЭФИР':'ВЫКЛ');rb.classList.toggle('selected',!!st.radio);}
   }
   pageForBird(id){
     const i=BIRDS.findIndex(b=>b.id===id);
@@ -275,7 +348,7 @@ export class Hangar{
     $('ab-name').style.color=fac.color;
     $('ab-ico').innerHTML=FAC_ICON[this.faction]||FAC_ICON.wagner;
     $('ab-ico').style.color=fac.color;
-    document.querySelectorAll('.army-tab').forEach(t=>t.classList.toggle('selected',t.id==='tab-'+this.faction));
+    const fsw=$('faction-switcher');if(fsw)fsw.style.setProperty('--fac-col',fac.color);
 
     // Обновляем центральный свитчер со стрелками ◀ ▶
     const swName=$('sw-name'),swCount=$('sw-count'),swCls=$('sw-cls');
@@ -351,12 +424,26 @@ export class Hangar{
     });
     document.querySelectorAll('.bird-chip').forEach(c=>c.classList.toggle('selected',c.id==='chip-'+b.id));
   }
-  setStatusWeather(text){$('st-weather').innerHTML=`${STI.weather}<b>${text}</b>`;}
-  setStatusMission(text){$('st-mission').innerHTML=`${STI.mission}<b>${text}</b>`;}
-  setStatusRadio(text){$('st-radio').innerHTML=`${STI.radio}<b>${text}</b>`;}
-  setStatusAudio(on){$('st-audio').innerHTML=`${STI.audio}<b>${on?'ON':'SAFE'}</b>`;$('st-audio').classList.toggle('active',!!on);}
-  setStatusDifficulty(label){const e=$('st-diff');if(e)e.innerHTML=`${STI.spec}<b>${label}</b>`;}
-  setStatusQuality(name){$('st-quality').innerHTML=`${STI.quality}<b>${name}</b>`;}
+  setStatusWeather(){}
+  setStatusMission(){}
+  setStatusRadio(text){
+    const e=$('st-radio');if(!e)return;
+    const lbl=text==='ON AIR'?'ЭФИР':'ВЫКЛ';
+    e.innerHTML=`${STI.radio}<span class="sc-lbl">МУЗЫКА</span><b>${lbl}</b>`;
+    e.classList.toggle('active',text==='ON AIR');
+    if($('settings-modal')?.classList.contains('on'))this.refreshSettings();
+  }
+  setStatusAudio(on){
+    const e=$('st-audio');if(!e)return;
+    e.innerHTML=`${STI.audio}<span class="sc-lbl">ЗВУК</span><b>${on?'ВКЛ':'ВЫКЛ'}</b>`;
+    e.classList.toggle('active',!!on);
+    if($('settings-modal')?.classList.contains('on'))this.refreshSettings();
+  }
+  setStatusDifficulty(label){
+    const e=$('st-diff');if(e)e.innerHTML=`${STI.ai}<span class="sc-lbl">ИИ</span><b>${label}</b>`;
+    if($('settings-modal')?.classList.contains('on'))this.refreshSettings();
+  }
+  setStatusQuality(){if($('settings-modal')?.classList.contains('on'))this.refreshSettings();}
   openMissions(keepPage=false){
     if(!keepPage)this.missionPage=0;
     this.renderMissionsPage();
@@ -387,14 +474,14 @@ export class Hangar{
   }
   openBriefing(m){
     const map=mapById(m.mapId);const cmd=COMMANDERS[m.commander];
-    const enemyKey=(m.id===23||m.id===39)?'bossvalk':(m.id===24||m.id===40)?'bossfrig':(m.enemy==='isis'?'isis':m.enemy==='ukr'?'magyar':m.enemy==='ru'?'vks':'africa');
+    const enemyKey=m.bossKind==='valkyria'?'bossvalk':m.bossKind==='frigate'?'bossfrig':m.id===79?'bossvalk':m.id===80?'bossfrig':(m.enemy==='isis'?(m.id>=61&&m.id<=78?'tuareg':'isis'):m.enemy==='ukr'?'magyar':m.enemy==='ru'?'vks':'africa');
     const enemyCmd=COMMANDERS[enemyKey]||COMMANDERS.isis;
     if(m.playerFaction&&m.playerFaction!==this.faction)this.selectFaction(m.playerFaction);
     $('br-title').textContent=`ОПЕРАЦИЯ ${String(m.id).padStart(2,'0')} · ${m.title.toUpperCase()}`;
     $('br-sub').textContent=`${m.act?m.act+' · ':''}${map.name} · ${map.timeName} · ${FACTIONS[this.faction].name}`;
     $('br-portrait').innerHTML=portraitSVG(m.commander,96);
     $('br-cname').textContent=cmd.name;$('br-crole').textContent=cmd.role;$('br-cquote').textContent='«'+cmd.quote+'»';
-    $('br-eportrait').innerHTML=portraitSVG(enemyCommanderPortrait(m.enemy,m.id),96);
+    $('br-eportrait').innerHTML=portraitSVG(enemyCommanderPortrait(m.enemy,m.id,m.bossKind),96);
     $('br-ename').textContent=enemyCmd.name;$('br-erole').textContent=enemyCmd.role;$('br-equote').textContent='«'+enemyCmd.quote+'»';
     $('br-brief').textContent=m.brief;
     const recBox=$('br-rec');
