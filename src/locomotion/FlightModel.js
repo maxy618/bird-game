@@ -103,11 +103,8 @@ export function stepFlight(state,spec,input,env,scratch){
   const gForce=1+clamp((state.speed/30)*angErr*2.4,0,6);
   state.gForce=gForce;
 
-  if(input.touchThrottle!==null&&input.touchThrottle!==undefined) state.throttle=clamp(input.touchThrottle,0,1);
-  else{
-    if(input.thrW) state.throttle=clamp(state.throttle+dt*(state.grounded?1.45:0.95),0,1);
-    if(input.thrS) state.throttle=clamp(state.throttle-dt*1.6,0,1);
-  }
+  if(input.thrW) state.throttle=clamp(state.throttle+dt*(state.grounded?1.45:0.95),0,1);
+  if(input.thrS) state.throttle=clamp(state.throttle-dt*1.6,0,1);
   if(input.levelFlight) state.throttle=Math.max(state.throttle,0.55);
 
   const cruise=spec.cruise/3.6, maxV=spec.max/3.6;

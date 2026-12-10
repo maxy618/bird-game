@@ -165,32 +165,27 @@ export class HUD{
 
   buildTouch(){
     const ui=this.el('div','touch-ui');
-    // На мобильном свайп временно переводит камеру в свободный осмотр.
-    // После отпускания CameraRig плавно возвращает её за птицей.
+    // Свайп-наведение по свободной центральной зоне экрана на мобильном
     const pad=this.el('div','touch-aim-pad','',ui);
     pad.addEventListener('pointerdown',e=>{
       if(e.target!==pad)return;
-      e.preventDefault();
       this._swipePid=e.pointerId;
       this._swipeLast={x:e.clientX,y:e.clientY};
-      this.input.touchLookActive=true;
       try{pad.setPointerCapture(e.pointerId);}catch(_){}
     });
     pad.addEventListener('pointermove',e=>{
       if(this._swipePid!==e.pointerId)return;
       const dx=e.clientX-this._swipeLast.x,dy=e.clientY-this._swipeLast.y;
       this._swipeLast={x:e.clientX,y:e.clientY};
-      this.input.freeDX+=dx*1.4;
-      this.input.freeDY+=dy*1.4;
+      if(this.input.freeLook){this.input.freeDX+=dx*1.4;this.input.freeDY+=dy*1.4;}
+      else{
+        const zScale=Math.max(0.18,Math.min(1,(this.input.combatFov||86)/86));
+        this.input.rotateAim(dx*0.0046*zScale,-dy*0.0046*zScale);
+      }
     });
-    const endSwipe=e=>{
-      if(this._swipePid!==e.pointerId)return;
-      this._swipePid=null;
-      this.input.touchLookActive=false;
-    };
+    const endSwipe=e=>{if(this._swipePid===e.pointerId)this._swipePid=null;};
     pad.addEventListener('pointerup',endSwipe);pad.addEventListener('pointercancel',endSwipe);
 
-    // Наземный джойстик: появляется только при контакте с землёй.
     const joy=this.el('div','joy-base','',ui);this.el('div','joy-nub','',joy);
     const nub=$('joy-nub');
     const setJoy=(cx,cy)=>{
@@ -201,47 +196,30 @@ export class HUD{
       nub.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;
     };
     joy.addEventListener('pointerdown',e=>{
-      e.preventDefault();e.stopPropagation();this._joyPid=e.pointerId;
+      e.preventDefault();e.stopPropagation();
+      this._joyPid=e.pointerId;
       try{joy.setPointerCapture(e.pointerId);}catch(_){}
       setJoy(e.clientX,e.clientY);
     });
-    joy.addEventListener('pointermove',e=>{if(this._joyPid===e.pointerId)setJoy(e.clientX,e.clientY);});
+    joy.addEventListener('pointermove',e=>{
+      if(this._joyPid===e.pointerId||(this.input.joy.active&&this._joyPid===null))setJoy(e.clientX,e.clientY);
+    });
     const endJoy=e=>{
-      if(this._joyPid!==e.pointerId)return;
-      this._joyPid=null;this.input.joy.x=0;this.input.joy.y=0;this.input.joy.active=false;
+      if(e&&this._joyPid!==null&&e.pointerId!==this._joyPid)return;
+      this._joyPid=null;
+      this.input.joy.x=0;this.input.joy.y=0;this.input.joy.active=false;
       nub.style.transform='translate(-50%,-50%)';
     };
     joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
-
-    // Воздушный рычаг газа: выбранная тяга сохраняется после отпускания.
-    const throttle=this.el('div','touch-throttle','',ui);
-    throttle.innerHTML=`<div class="throttle-scale"><i>100</i><i>50</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
-    const setThrottle=e=>{
-      const r=$('throttle-track').getBoundingClientRect();
-      const value=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
-      this.input.touchThrottle=value;
-      $('throttle-knob').style.bottom=(value*100)+'%';
-      $('throttle-fill').style.height=(value*100)+'%';
-      $('throttle-value').textContent=Math.round(value*100)+'%';
-      throttle.classList.toggle('engaged',value>0.02);
-    };
-    throttle.addEventListener('pointerdown',e=>{
-      e.preventDefault();e.stopPropagation();this._throttlePid=e.pointerId;
-      try{throttle.setPointerCapture(e.pointerId);}catch(_){}
-      setThrottle(e);
-    });
-    throttle.addEventListener('pointermove',e=>{if(this._throttlePid===e.pointerId)setThrottle(e);});
-    const endThrottle=e=>{if(this._throttlePid===e.pointerId)this._throttlePid=null;};
-    throttle.addEventListener('pointerup',endThrottle);
-    throttle.addEventListener('pointercancel',endThrottle);
 
     // Аккуратная неперекрывающаяся сетка 250×214 (включая Бомбоприцел, ЛОК, Смену ракет В-В/В-З, Когти, Прицел, Спец, Ульт)
     const wrap=this.el('div','touch-btns','',ui);
     const btns=[
       // Ряд 1 (y:0..38)
-      ['boost','ФОРС','small',46,0],
-      ['bombSight','БОМБ','small',100,0],
-      ['xmiss','В-В/З','small',154,0],
+      ['look','ОСМ','small',46,0],
+      ['boost','ФОРС','small',94,0],
+      ['bombSight','БОМБ','small',142,0],
+      ['xmiss','В-В/З','small',190,0],
       // Ряд 2 (y:46..92)
       ['jump','ВЗЛЁТ','mid',6,46],
       ['spec','СПЕЦ','mid',60,46],
@@ -548,10 +526,6 @@ export class HUD{
     const thr=Math.round(s.throttle*100);
     $('t-throttle').textContent=s.boost?'ФОРС':thr+'%';
     const tf=$('thr-fill');tf.style.width=(s.boost?100:thr)+'%';tf.classList.toggle('boost',!!s.boost);
-    const lever=$('throttle-knob'),leverFill=$('throttle-fill'),leverValue=$('throttle-value');
-    if(lever&&this.input.touchThrottle===null){
-      lever.style.bottom=thr+'%';leverFill.style.height=thr+'%';leverValue.textContent=thr+'%';
-    }
     const sp=$('t-speed');sp.textContent=Math.round(s.speedKmh);
     sp.classList.toggle('stall',!!s.stall);sp.classList.toggle('hyper',!!s.hyper);
     $('t-alt').textContent=Math.round(Math.max(0,s.alt));

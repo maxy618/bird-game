@@ -14,7 +14,7 @@ export class Input{
     this.aimYaw=0; this.aimPitch=0;
     this.freeYaw=0; this.freePitch=0.05; this.freeLook=false; this.freeDX=0; this.freeDY=0;
     this.hangarMode=true; this.hangarDrag=false; this.altFree=false;
-    this.fov=86; this.combatFov=86; this.joy={x:0,y:0,active:false}; this.touchThrottle=null; this.touchLookActive=false; this.touchBtn={};
+    this.fov=86; this.combatFov=86; this.joy={x:0,y:0,active:false}; this.touchBtn={};
     this.pinchDist=0; this.pointers=new Map();
     this.mouseX=window.innerWidth/2; this.mouseY=window.innerHeight/2;
     this.virtX=0; this.virtY=0; // WT-виртуальный курсор (-0.55..0.55)
@@ -48,7 +48,7 @@ export class Input{
       if(e.code==='KeyC'&&!this.touchBtn.look) this.freeLook=false;
     });
     window.addEventListener('blur',()=>{
-      this.keys.clear();this.edgeKeys.clear();this.freeLook=false;this.touchLookActive=false;this.altFree=false;
+      this.keys.clear();this.edgeKeys.clear();this.freeLook=false;this.altFree=false;
       this.mouseDown.l=false;this.mouseDown.r=false;this.mouseDown.m=false;this.hangarDrag=false;
       this._prevClientX=null;this._prevClientY=null;this.cursorSteer=false;
     });
@@ -178,10 +178,6 @@ export class Input{
       if(kYaw!==0||kPit!==0){
         const zScale=clamp((this.combatFov||86)/86,0.2,1.0);
         this.rotateAim(kYaw*2.1*zScale*dt,kPit*1.8*zScale*dt);
-      }
-      if(!grounded&&this.joy.active){
-        const zScale=clamp((this.combatFov||86)/86,0.18,1.0);
-        this.rotateAim(this.joy.x*1.75*zScale*dt,-this.joy.y*1.45*zScale*dt);
       }
       const vLen=Math.hypot(this.virtX,this.virtY),vMax=0.55;
       if(this.cursorSteer){

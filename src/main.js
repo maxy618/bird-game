@@ -30,17 +30,7 @@ async function boot(){
   await prog(82,'Анатомия птиц…');
   await prog(100,'Ангар готов');
   btn.disabled=false;
-  btn.addEventListener('click',async()=>{
-    try {
-      if(!document.fullscreenElement && document.documentElement.requestFullscreen)
-        await document.documentElement.requestFullscreen({navigationUI:'hide'});
-    } catch {}
-    try {
-      if(screen.orientation && screen.orientation.lock)
-        await screen.orientation.lock('landscape');
-    } catch {}
-    game.enterHangar();
-  });
+  btn.addEventListener('click',()=>game.enterHangar());
   let last=performance.now();
   const loop=(t)=>{
     const dt=(t-last)/1000;last=t;
