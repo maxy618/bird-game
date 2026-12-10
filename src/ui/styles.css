@@ -587,21 +587,19 @@ body.touch #land-ring-hint{bottom:auto;top:36%}
 body.touch.in-combat #touch-ui{display:block}
 #touch-aim-pad{position:fixed;inset:72px 0 90px 0;pointer-events:auto;touch-action:none;z-index:0}
 #joy-base{
-  display:none;position:absolute;left:calc(12px + var(--safe-l));bottom:calc(96px + var(--safe-b));width:108px;height:108px;border-radius:50%;z-index:3;
+  display:block;position:absolute;left:calc(14px + var(--safe-l));bottom:calc(96px + var(--safe-b));width:116px;height:116px;border-radius:50%;z-index:3;
   border:1.5px solid var(--md-outline);background:rgba(255,255,255,.08);backdrop-filter:blur(18px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 26px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;
 }
 #joy-nub{
-  position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;transform:translate(-50%,-50%);
   background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--md-primary) 90%,#fff),var(--md-primary-container));
   border:1.5px solid rgba(255,255,255,.5);box-shadow:0 6px 14px rgba(0,0,0,.38);
 }
-body.touch.in-combat.on-ground #joy-base{display:block}
-body.touch.in-combat.on-ground #touch-throttle{display:none}
 #touch-throttle{
-  position:absolute;left:calc(13px + var(--safe-l));bottom:calc(94px + var(--safe-b));
-  width:66px;height:190px;z-index:3;pointer-events:auto;touch-action:none;
-  display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 7px;
+  position:absolute;left:calc(140px + var(--safe-l));bottom:calc(104px + var(--safe-b));
+  width:48px;height:142px;z-index:3;pointer-events:auto;touch-action:none;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px;
   border:1px solid rgba(255,255,255,.2);border-radius:18px;
   background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(8,13,22,.72));
   backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
@@ -611,7 +609,7 @@ body.touch.in-combat.on-ground #touch-throttle{display:none}
 .throttle-scale{position:absolute;left:4px;top:25px;bottom:25px;display:flex;flex-direction:column;justify-content:space-between;
   color:rgba(220,232,245,.5);font:7px 'JetBrains Mono';pointer-events:none}
 #throttle-track{
-  position:absolute;top:31px;bottom:31px;right:13px;width:18px;border-radius:999px;
+  position:absolute;top:25px;bottom:25px;right:8px;width:14px;border-radius:999px;
   background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.12));
   border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 2px 5px rgba(0,0,0,.45);
 }
@@ -785,7 +783,7 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   #objective-line{padding:3px 10px;font-size:11px}
   #weapon-chip,#radio-chip{padding:3px 9px;font-size:10.5px}
   #combat-dock{display:none}
-  #touch-throttle{height:154px;bottom:64px;transform:scale(.9);transform-origin:bottom left}
+  #touch-throttle{height:130px;bottom:64px;transform:scale(.86);transform-origin:bottom left}
   #touch-btns{bottom:64px;transform:scale(.82);transform-origin:bottom right}
   .brief-flex{display:none}
 }
