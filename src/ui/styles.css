@@ -608,8 +608,8 @@ body.touch.in-combat.on-ground #touch-throttle{display:none}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 9px 24px rgba(0,0,0,.38);
 }
 .throttle-head{font:700 10px 'Chakra Petch';letter-spacing:.16em;color:var(--md-primary)}
-.throttle-scale{position:absolute;left:6px;top:31px;bottom:32px;display:flex;flex-direction:column;justify-content:space-between;
-  color:rgba(220,232,245,.5);font:8px 'JetBrains Mono';pointer-events:none}
+.throttle-scale{position:absolute;left:4px;top:25px;bottom:25px;display:flex;flex-direction:column;justify-content:space-between;
+  color:rgba(220,232,245,.5);font:7px 'JetBrains Mono';pointer-events:none}
 #throttle-track{
   position:absolute;top:31px;bottom:31px;right:13px;width:18px;border-radius:999px;
   background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.12));
@@ -618,13 +618,13 @@ body.touch.in-combat.on-ground #touch-throttle{display:none}
 #throttle-fill{position:absolute;left:2px;right:2px;bottom:2px;height:0;border-radius:999px;
   background:linear-gradient(0deg,#b96c2d,#ffb35c 65%,#ffe0ae);box-shadow:0 0 10px rgba(255,179,92,.42)}
 #throttle-knob{
-  position:absolute;left:50%;bottom:0;width:30px;height:19px;transform:translate(-50%,50%);
+  position:absolute;left:50%;bottom:0;width:24px;height:16px;transform:translate(-50%,50%);
   border-radius:7px;border:1px solid rgba(255,255,255,.72);
   background:linear-gradient(180deg,#f5f8fc,#8fa2b8 48%,#42536a);
   box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 1px #fff;
 }
-#throttle-knob span{position:absolute;left:5px;right:5px;top:8px;height:2px;border-radius:2px;background:#34445a;box-shadow:0 2px 0 rgba(255,255,255,.55)}
-#throttle-value{position:absolute;bottom:7px;font:700 10px 'JetBrains Mono';color:var(--md-on-surface);letter-spacing:.02em}
+#throttle-knob span{position:absolute;left:4px;right:4px;top:6px;height:2px;border-radius:2px;background:#34445a;box-shadow:0 2px 0 rgba(255,255,255,.55)}
+#throttle-value{position:absolute;bottom:4px;font:700 8px 'JetBrains Mono';color:var(--md-on-surface);letter-spacing:.02em}
 #touch-throttle.engaged #throttle-value{color:var(--md-primary)}
 
 #touch-btns{position:absolute;right:calc(8px + var(--safe-r));bottom:calc(96px + var(--safe-b));width:254px;height:212px;pointer-events:none;z-index:2}
