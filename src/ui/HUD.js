@@ -186,9 +186,32 @@ export class HUD{
     const endSwipe=e=>{if(this._swipePid===e.pointerId)this._swipePid=null;};
     pad.addEventListener('pointerup',endSwipe);pad.addEventListener('pointercancel',endSwipe);
 
-    // Фиксируемая ручка газа: отпустил палец — тяга остаётся на выбранном уровне.
+    // Наземный джойстик: появляется только при контакте с землёй.
+    const joy=this.el('div','joy-base','',ui);this.el('div','joy-nub','',joy);
+    const nub=$('joy-nub');
+    const setJoy=(cx,cy)=>{
+      const r=joy.getBoundingClientRect();
+      let dx=(cx-(r.left+r.width/2))/(r.width/2),dy=(cy-(r.top+r.height/2))/(r.height/2);
+      const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
+      this.input.joy.x=dx;this.input.joy.y=dy;this.input.joy.active=true;
+      nub.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;
+    };
+    joy.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();this._joyPid=e.pointerId;
+      try{joy.setPointerCapture(e.pointerId);}catch(_){}
+      setJoy(e.clientX,e.clientY);
+    });
+    joy.addEventListener('pointermove',e=>{if(this._joyPid===e.pointerId)setJoy(e.clientX,e.clientY);});
+    const endJoy=e=>{
+      if(this._joyPid!==e.pointerId)return;
+      this._joyPid=null;this.input.joy.x=0;this.input.joy.y=0;this.input.joy.active=false;
+      nub.style.transform='translate(-50%,-50%)';
+    };
+    joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+
+    // Воздушный рычаг газа: выбранная тяга сохраняется после отпускания.
     const throttle=this.el('div','touch-throttle','',ui);
-    throttle.innerHTML=`<div class="throttle-head">THR</div><div class="throttle-scale"><i>100</i><i>75</i><i>50</i><i>25</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
+    throttle.innerHTML=`<div class="throttle-scale"><i>100</i><i>75</i><i>50</i><i>25</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
     const setThrottle=e=>{
       const r=$('throttle-track').getBoundingClientRect();
       const value=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
