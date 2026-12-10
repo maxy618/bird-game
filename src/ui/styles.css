@@ -483,10 +483,14 @@ body.touch .wkey{display:none}
 #aim-circle::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#8affbe;transform:translate(-50%,-50%)}
 #aim-circle.weapon-mode{border-color:#ffb35c;box-shadow:0 0 14px rgba(255,179,92,.75),inset 0 0 12px rgba(255,179,92,.3)}
 #aim-circle.weapon-mode::after{background:#ffb35c}
-#nose-cross{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%);opacity:.95}
-#nose-cross::before,#nose-cross::after{content:'';position:absolute;background:rgba(255,255,255,.92)}
-#nose-cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-1px)}
-#nose-cross::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-1px)}
+#nose-cross{
+  position:absolute;width:36px;height:36px;transform:translate(-50%,-50%);opacity:.96;
+  filter:drop-shadow(0 0 3px rgba(0,0,0,.95));
+  border:1.5px dashed rgba(255,255,255,.38);border-radius:50%;
+}
+#nose-cross::before,#nose-cross::after{content:'';position:absolute;background:rgba(255,255,255,.96)}
+#nose-cross::before{left:50%;top:3px;width:2px;height:30px;transform:translateX(-1px)}
+#nose-cross::after{top:50%;left:3px;height:2px;width:30px;transform:translateY(-1px)}
 #hitmarker{
   position:fixed;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%) scale(.72);
   color:#ffffff;opacity:0;pointer-events:none;transition:transform .09s ease,opacity .18s ease;

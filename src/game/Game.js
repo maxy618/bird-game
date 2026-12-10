@@ -2366,8 +2366,9 @@ export class Game{
       const onScreen=!sp.behind&&sp.ndcX>-1&&sp.ndcX<1&&sp.ndcY>-1&&sp.ndcY<1;
       target={x:sp.x,y:sp.y,dist:tp2.distanceTo(p.pos),onScreen,angle:bearing};
     }
+    const reticle=(this.weaponMode||p.grounded||!nose.block)?aim:nose;
     const landHint=!p.grounded&&(p._altAbove||99)<20;
-    return {aim,nose,lead,lock,target,landHint};
+    return {aim,nose,reticle,lead,lock,target,landHint};
   }
   drawTacMap(){
     const enemies=[],allies=[];

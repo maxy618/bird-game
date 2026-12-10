@@ -589,8 +589,8 @@ export class HUD{
   projectMarkers(m){
     const set=(id,p)=>{const e=$(id);if(!p){e.style.display='none';return;}e.style.display=p.block?'block':'none';if(p.block){e.style.left=p.x+'px';e.style.top=p.y+'px';}};
     set('aim-circle',m.aim);set('nose-cross',m.nose);
-    const hm=$('hitmarker');
-    if(hm&&m.aim&&m.aim.block){hm.style.left=m.aim.x+'px';hm.style.top=m.aim.y+'px';}
+    const hm=$('hitmarker'),hmPt=m.reticle||m.aim;
+    if(hm&&hmPt&&hmPt.block){hm.style.left=hmPt.x+'px';hm.style.top=hmPt.y+'px';}
     set('lead-dot',m.lead);set('lock-box',m.lock);
     const tm=$('target-marker'),ea=$('edge-arrow');
     if(m.target&&m.target.onScreen){
