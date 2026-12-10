@@ -211,7 +211,7 @@ export class HUD{
 
     // Воздушный рычаг газа: выбранная тяга сохраняется после отпускания.
     const throttle=this.el('div','touch-throttle','',ui);
-    throttle.innerHTML=`<div class="throttle-scale"><i>100</i><i>75</i><i>50</i><i>25</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
+    throttle.innerHTML=`<div class="throttle-scale"><i>100</i><i>50</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
     const setThrottle=e=>{
       const r=$('throttle-track').getBoundingClientRect();
       const value=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
