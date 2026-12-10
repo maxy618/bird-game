@@ -171,7 +171,7 @@ export class BirdAI{
       this.vel.copy(_v2).multiplyScalar(this.speed);
       if(this.pos.y<gy+3.5&&this.state!=='LAND_REST')this.vel.y=Math.max(this.vel.y,4);
       this.pos.addScaledVector(this.vel,dt);
-      {const rr=Math.hypot(this.pos.x,this.pos.z);if(rr>1120){const k=1120/rr;this.pos.x*=k;this.pos.z*=k;}}
+      {const cdx=this.pos.x-this.center.x,cdz=this.pos.z-this.center.z,crr=Math.hypot(cdx,cdz);if(crr>2600){const k=2600/crr;this.pos.x=this.center.x+cdx*k;this.pos.z=this.center.z+cdz*k;}const wrr=Math.hypot(this.pos.x,this.pos.z);if(wrr>7000){const k=7000/wrr;this.pos.x*=k;this.pos.z*=k;}}
       this.mesh.position.copy(this.pos);
       this.animator.setPose(this.state==='ATTACK_RUN'&&this.vel.y<-6?POSES.DIVE:POSES.FLIGHT);
     }else{

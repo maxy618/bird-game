@@ -1,860 +1,860 @@
 {
-  "aa_warn": {
-    "file": "assets/audio/radio/aa_warn.ogg",
-    "speaker": "hq",
-    "text": "Внимание, РЛС «Шилка» взяла борт на сопровождение! Снизь высоту или уйди резким креном!",
-    "dur": 5.8
-  },
-  "msl_warn": {
-    "file": "assets/audio/radio/msl_warn.ogg",
-    "speaker": "hq",
-    "text": "Пуск зенитной ракеты! Отстрел тепловых ловушек, резкий отворот!",
-    "dur": 4.08
-  },
-  "respawn_wagner": {
-    "file": "assets/audio/radio/respawn_wagner.ogg",
-    "speaker": "prigozhin",
-    "text": "Живой? Отлично. Подняли запасной борт, возвращайся в сектор и дожимай.",
-    "dur": 4.75
-  },
-  "respawn_ru": {
-    "file": "assets/audio/radio/respawn_ru.ogg",
-    "speaker": "vks",
-    "text": "Резервный борт в воздухе. Возвращайся в квадрат, прикрываем с земли.",
-    "dur": 4.41
-  },
-  "respawn_ukr": {
-    "file": "assets/audio/radio/respawn_ukr.ogg",
-    "speaker": "magyar",
-    "text": "Запасной борт в небе! Держи курс на квадрат и дорабатывай цели.",
-    "dur": 4.52
-  },
-  "respawn_africa": {
-    "file": "assets/audio/radio/respawn_africa.ogg",
-    "speaker": "africa",
-    "text": "Второй борт на курсе! Возвращайся в строй и веди колонну.",
-    "dur": 4.05
-  },
-  "respawn_usa": {
-    "file": "assets/audio/radio/respawn_usa.ogg",
-    "speaker": "usa",
-    "text": "Резервный борт в секторе! Продолжай атаку по координатам.",
-    "dur": 3.81
-  },
-  "respawn_nato": {
-    "file": "assets/audio/radio/respawn_nato.ogg",
-    "speaker": "nato",
-    "text": "Запасная машина в воздухе, эскадрилья прикрывает твой заход.",
-    "dur": 4.38
-  },
-  "stealth_ok": {
-    "file": "assets/audio/radio/stealth_ok.ogg",
-    "speaker": "hq",
-    "text": "Часовые в секторе тебя не видят. Держи низкий профиль и снимай со спины.",
-    "dur": 3.9
-  },
-  "stealth_alert": {
-    "file": "assets/audio/radio/stealth_alert.ogg",
-    "speaker": "wingman",
-    "text": "Нас обнаружили! Охрана подняла тревогу, переходим в открытый бой!",
-    "dur": 3.58
-  },
-  "convoy_go": {
-    "file": "assets/audio/radio/convoy_go.ogg",
-    "speaker": "wingman",
-    "text": "Танковая колонна пошла вперёд! Прикрой головную машину.",
-    "dur": 3.15
-  },
-  "win_1": {
-    "file": "assets/audio/radio/win_1.ogg",
-    "speaker": "hq",
-    "text": "Все цели в квадрате уничтожены. Возврат на базу разрешён.",
-    "dur": 3.23
-  },
-  "tr01_s1": {
-    "file": "assets/audio/radio/tr01_s1.ogg",
-    "speaker": "train",
-    "text": "Добро пожаловать на полигон! Сначала войди в режим оружия на клавишу Эйч, затем открой оптику на клавишу Ви.",
-    "dur": 6.24
-  },
-  "tr01_s2": {
-    "file": "assets/audio/radio/tr01_s2.ogg",
-    "speaker": "hq",
-    "text": "Запомни: прицел и зум работают только внутри режима оружия. Бери упреждение перед движущейся машиной.",
-    "dur": 6.14
-  },
-  "tr01_p2": {
-    "file": "assets/audio/radio/tr01_p2.ogg",
-    "speaker": "train",
-    "text": "Отлично, оптика настроена! Разбей неподвижную тачанку, потом поймай в перекрестие едущую машину.",
-    "dur": 5.52
-  },
-  "tr01_p4": {
-    "file": "assets/audio/radio/tr01_p4.ogg",
-    "speaker": "train",
-    "text": "Меткое упреждение! Теперь нажми правую кнопку мыши для захвата БМП и пусти ракету.",
-    "dur": 4.53
-  },
-  "tr02_s1": {
-    "file": "assets/audio/radio/tr02_s1.ogg",
-    "speaker": "train",
-    "text": "Задача два: уверенный взлёт, проход через воздушный коридор и посадка на крышу здания.",
-    "dur": 4.93
-  },
-  "tr02_s2": {
-    "file": "assets/audio/radio/tr02_s2.ogg",
-    "speaker": "hq",
-    "text": "Перед крышей придержи тягу клавишей Эс и зажми Эф внутри зелёного кольца посадки.",
-    "dur": 4.29
-  },
-  "tr02_p2": {
-    "file": "assets/audio/radio/tr02_p2.ogg",
-    "speaker": "train",
-    "text": "Коридор пройден. Заходи плавно на кровлю главного ангара и садись.",
-    "dur": 3.51
-  },
-  "tr02_p3": {
-    "file": "assets/audio/radio/tr02_p3.ogg",
-    "speaker": "train",
-    "text": "Красивое касание крыши! Просканируй сектор радаром и сожги танк с высоты.",
-    "dur": 4.13
-  },
-  "tr03_s1": {
-    "file": "assets/audio/radio/tr03_s1.ogg",
-    "speaker": "train",
-    "text": "Экзамен курсанта! Переключай ракеты в режим воздух-воздух клавишей Икс и сбивай вертолёт.",
-    "dur": 4.87
-  },
-  "tr03_s2": {
-    "file": "assets/audio/radio/tr03_s2.ogg",
-    "speaker": "wingman",
-    "text": "После воздушной цели проверь ловушки на клавишу Гэ и отработай по земле через бомбовый прицел.",
-    "dur": 4.98
-  },
-  "tr03_p3": {
-    "file": "assets/audio/radio/tr03_p3.ogg",
-    "speaker": "train",
-    "text": "Отлично! Включай бомбоприцел Бэ, выравнивай курс и накрывай зенитку с неба.",
-    "dur": 4.04
-  },
-  "op04_s1": {
-    "file": "assets/audio/radio/op04_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Приветствую на первом боевом! Взлетай, сноси тачанки дозора и выбей «Шилку» у высоты.",
-    "dur": 4.38
-  },
-  "m01_s2": {
-    "file": "assets/audio/radio/m01_s2.ogg",
-    "speaker": "wingman",
-    "text": "Ведомый на связи. Переключай ракеты на клавишу икс, захватывай правой кнопкой.",
-    "dur": 4.17
-  },
-  "op04_p1": {
-    "file": "assets/audio/radio/op04_p1.ogg",
-    "speaker": "hq",
-    "text": "Дозор сбит. Теперь подави расчёт ЗСУ у высоты — по нам работает радар.",
-    "dur": 4.1
-  },
-  "op04_p2": {
-    "file": "assets/audio/radio/op04_p2.ogg",
-    "speaker": "prigozhin",
-    "text": "Зенитка замолчала! Садись на передовой штаб и выходи на прямую связь.",
-    "dur": 3.96
-  },
-  "m02_s1": {
-    "file": "assets/audio/radio/m02_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Идём на Пальмиру. Сними дозорные пикапы ИГИЛ и «Шилку» у буровой, за тобой идёт броня.",
-    "dur": 5.04
-  },
-  "m02_s2": {
-    "file": "assets/audio/radio/m02_s2.ogg",
-    "speaker": "wingman",
-    "text": "Танки двинулись от бархана! Держу прикрытие справа.",
-    "dur": 3.03
-  },
-  "m02_p2": {
-    "file": "assets/audio/radio/m02_p2.ogg",
-    "speaker": "prigozhin",
-    "text": "Шилка замолчала! Бей тяжелые танки у факелов, жмём до конца.",
-    "dur": 3.85
-  },
-  "m03_s1": {
-    "file": "assets/audio/radio/m03_s1.ogg",
-    "speaker": "utkin",
-    "text": "Заходим в меловой каньон ниже кромки. Сначала сжигаем коробочки вдоль железки.",
-    "dur": 4.66
-  },
-  "m03_cq": {
-    "file": "assets/audio/radio/m03_cq.ogg",
-    "speaker": "utkin",
-    "text": "Докладывай обстановку! Впереди узкое горло у Попасной. Пойдём в лоб или обойдём по руслу?",
-    "dur": 5.0
-  },
-  "m03_ca": {
-    "file": "assets/audio/radio/m03_ca.ogg",
-    "speaker": "utkin",
-    "text": "Принято, давим в лоб! Выбивай зенитку у насыпи, я прикрою с фланга.",
-    "dur": 4.37
-  },
-  "m03_cb": {
-    "file": "assets/audio/radio/m03_cb.ogg",
-    "speaker": "utkin",
-    "text": "Умный ход. Заходи по руслу, бей тыловые БМП с кабрирования.",
-    "dur": 3.52
-  },
-  "m04_s1": {
-    "file": "assets/audio/radio/m04_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Промрайон АЗОМ, ночь, плотные корпуса. Над заводом кружит бомбардировщик ВСУ — сначала сбей его.",
-    "dur": 5.61
-  },
-  "m04_s2": {
-    "file": "assets/audio/radio/m04_s2.ogg",
-    "speaker": "hq",
-    "text": "Замечен пуск РСЗО БМ-21 со дворов. Ориентир — вспышки залпов.",
-    "dur": 4.32
-  },
-  "m05_s1": {
-    "file": "assets/audio/radio/m05_s1.ogg",
-    "speaker": "utkin",
-    "text": "Заходим в район Опытного по низинам карьера. Бей со спины по одному, держи тишину эфира.",
-    "dur": 5.02
-  },
-  "m05_s2": {
-    "file": "assets/audio/radio/m05_s2.ogg",
-    "speaker": "hq",
-    "text": "Твоё преимущество — внезапность. Выбери цель и бей чисто.",
-    "dur": 3.45
-  },
-  "m05_p1": {
-    "file": "assets/audio/radio/m05_p1.ogg",
-    "speaker": "utkin",
-    "text": "Часовые у Опытного сняты чисто! Сжигай скрытый «Град» и закрывай проход.",
-    "dur": 4.25
-  },
-  "m06_s1": {
-    "file": "assets/audio/radio/m06_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Наша броня поднимается на уступы Соледара. Убери «Шилку» с верхнего яруса, потом вскрой танки.",
-    "dur": 5.4
-  },
-  "m06_p2": {
-    "file": "assets/audio/radio/m06_p2.ogg",
-    "speaker": "wingman",
-    "text": "Танки горят! Склад чист, садись на крышу для закрепления сектора.",
-    "dur": 3.58
-  },
-  "m07_s1": {
-    "file": "assets/audio/radio/m07_s1.ogg",
-    "speaker": "utkin",
-    "text": "Красная Гора на подходе! Чисти русло и расчёты под мостом, иначе переправа встанет.",
-    "dur": 4.97
-  },
-  "m08_s1": {
-    "file": "assets/audio/radio/m08_s1.ogg",
-    "speaker": "hq",
-    "text": "Разведка у Парасковиевки докладывает: группы ПЗРК бьют по бортам на бреющем. Работай с упреждением!",
-    "dur": 6.1
-  },
-  "m09_s1": {
-    "file": "assets/audio/radio/m09_s1.ogg",
-    "speaker": "admiral",
-    "text": "У плотины Табки два вооружённых судна с зенитками! Заходи под бомбовый прицел или вдоль русла.",
-    "dur": 5.36
-  },
-  "m09_cq": {
-    "file": "assets/audio/radio/m09_cq.ogg",
-    "speaker": "prigozhin",
-    "text": "Хорошо отработал по Евфрату. На восточном берегу резерв — наводи арту или идём на штурм?",
-    "dur": 4.72
-  },
-  "m09_ca": {
-    "file": "assets/audio/radio/m09_ca.ogg",
-    "speaker": "prigozhin",
-    "text": "Мсты уже бьют по координатам! Сними вертушку над дамбой и финиш.",
-    "dur": 4.05
-  },
-  "m09_cb": {
-    "file": "assets/audio/radio/m09_cb.ogg",
-    "speaker": "prigozhin",
-    "text": "Боевой настрой. Добей броню на берегу и закрепи шлюз.",
-    "dur": 2.92
-  },
-  "m10_s1": {
-    "file": "assets/audio/radio/m10_s1.ogg",
-    "speaker": "utkin",
-    "text": "Решающий бросок к Хшаму! Две «Шилки» зажали дорогу у факелов — выноси ПВО, наша колонна идёт следом.",
-    "dur": 6.86
-  },
-  "op11_s1": {
-    "file": "assets/audio/radio/op11_s1.ogg",
-    "speaker": "utkin",
-    "text": "Логвиново должно быть закрыто! Режь прорывную колонну по трассе и прикрой танки на подъёме.",
-    "dur": 4.96
-  },
-  "op12_s1": {
-    "file": "assets/audio/radio/op12_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Высоты над Пальмирой решают всё. Выбей «Шилки» на гребне и подави огневые точки.",
-    "dur": 4.71
-  },
-  "op13_s1": {
-    "file": "assets/audio/radio/op13_s1.ogg",
-    "speaker": "utkin",
-    "text": "В Акербатском котле боевики рвутся колонной по барханам. Заходи сзади, бей головные тачанки.",
-    "dur": 6.12
-  },
-  "op14_s1": {
-    "file": "assets/audio/radio/op14_s1.ogg",
-    "speaker": "admiral",
-    "text": "Понтоны на воде! Выжигай берег у Евфрата и топи всё, что пытается подойти к переправе.",
-    "dur": 4.8
-  },
-  "op15_s1": {
-    "file": "assets/audio/radio/op15_s1.ogg",
-    "speaker": "lotus",
-    "text": "Лотос в эфире. В депо три бронемашины держат путь нашим группам — разбирай их немедленно.",
-    "dur": 4.93
-  },
-  "op15_cq": {
-    "file": "assets/audio/radio/op15_cq.ogg",
-    "speaker": "lotus",
-    "text": "Лотос на связи. Депо взяли, впереди бетонные доты. В лоб или по флангу?",
-    "dur": 4.64
-  },
-  "op15_ca": {
-    "file": "assets/audio/radio/op15_ca.ogg",
-    "speaker": "lotus",
-    "text": "Понял, бьём в лоб с крыш депо! Штурмовики пошли вперёд!",
-    "dur": 3.54
-  },
-  "op15_cb": {
-    "file": "assets/audio/radio/op15_cb.ogg",
-    "speaker": "lotus",
-    "text": "Принято, заходим через карьер и жжём их резервы на складах!",
-    "dur": 3.13
-  },
-  "op16_s1": {
-    "file": "assets/audio/radio/op16_s1.ogg",
-    "speaker": "lotus",
-    "text": "Впереди Углегорская станция. Подави ПВО на гребне плотины, иначе штурмовики не зайдут на дамбу.",
-    "dur": 5.45
-  },
-  "op17_s1": {
-    "file": "assets/audio/radio/op17_s1.ogg",
-    "speaker": "utkin",
-    "text": "Клещеевка держит весь юг. Сноси танки в низине, сбей вертушку и садись на господствующую высоту.",
-    "dur": 5.78
-  },
-  "op18_s1": {
-    "file": "assets/audio/radio/op18_s1.ogg",
-    "speaker": "lotus",
-    "text": "Идём на соляные шахты! Вся промзона под нами — жги БМП на террасах, путь на Бахмут открывается.",
-    "dur": 6.18
-  },
-  "op19_s1": {
-    "file": "assets/audio/radio/op19_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Снарядный голод позади — работаем на полную катушку! Выжигай зенитки и поддержи штурм кварталов.",
-    "dur": 5.33
-  },
-  "op20_s1": {
-    "file": "assets/audio/radio/op20_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Западная окраина в двух шагах! Добей танки у трассы, закрой небо и ставь точку в Бахмуте.",
-    "dur": 5.33
-  },
-  "m11_s1": {
-    "file": "assets/audio/radio/m11_s1.ogg",
-    "speaker": "vks",
-    "text": "Борт Хмеймим, полоса под атакой! Переключай ракеты на воздух-воздух клавишей икс и сбивай реактив!",
-    "dur": 5.71
-  },
-  "m11_s2": {
-    "file": "assets/audio/radio/m11_s2.ogg",
-    "speaker": "hq",
-    "text": "Обнаружена батарея РСЗО на восточном торце ВПП.",
-    "dur": 3.08
-  },
-  "m12_s1": {
-    "file": "assets/audio/radio/m12_s1.ogg",
-    "speaker": "surovikin",
-    "text": "ОГВ на связи. Шлюзы ГЭС не должны пасть. Держи круг над плотиной, затем топи катер.",
-    "dur": 6.58
-  },
-  "m13_s1": {
-    "file": "assets/audio/radio/m13_s1.ogg",
-    "speaker": "vks",
-    "text": "Внимание, на Земле Александры северный ветер одиннадцать метров в секунду. Учитывай снос, сними броню у ангаров.",
-    "dur": 6.34
-  },
-  "m14_s1": {
-    "file": "assets/audio/radio/m14_s1.ogg",
-    "speaker": "surovikin",
-    "text": "Колонна вышла на М-03. Чисти маршрут спереди, не давай «Шилке» поднять ствол.",
-    "dur": 5.24
-  },
-  "m14_cq": {
-    "file": "assets/audio/radio/m14_cq.ogg",
-    "speaker": "surovikin",
-    "text": "Колонна у моста. На правом бугре РЛС, в центре танки. Что давишь первым?",
-    "dur": 5.78
-  },
-  "m14_ca": {
-    "file": "assets/audio/radio/m14_ca.ogg",
-    "speaker": "surovikin",
-    "text": "Принято! Ослепи ПВО на бугре — тогда вся авиация зайдёт свободно.",
-    "dur": 4.93
-  },
-  "m14_cb": {
-    "file": "assets/audio/radio/m14_cb.ogg",
-    "speaker": "surovikin",
-    "text": "Смело. Ломай центр, пока танки не выстроились в линию огня.",
-    "dur": 4.74
-  },
-  "m15_s1": {
-    "file": "assets/audio/radio/m15_s1.ogg",
-    "speaker": "hq",
-    "text": "Не лезь в лоб на зенитки ИГИЛ! Иди между барханами на бреющем, заходи с кормы и выбивай.",
-    "dur": 5.12
-  },
-  "m16_s1": {
-    "file": "assets/audio/radio/m16_s1.ogg",
-    "speaker": "surovikin",
-    "text": "Боевики бьют реактивкой прямо с бетонной эстакады над Тигром. Снимай их первым заходом!",
-    "dur": 6.29
-  },
-  "m17_s1": {
-    "file": "assets/audio/radio/m17_s1.ogg",
-    "speaker": "vks",
-    "text": "Тревога в Крыму! Два носителя заходят с запада над морем. Переключи ракеты на В-В и перехвати цель.",
-    "dur": 6.21
-  },
-  "m18_s1": {
-    "file": "assets/audio/radio/m18_s1.ogg",
-    "speaker": "surovikin",
-    "text": "Противник давит к Токмаку с двух сторон! Сначала ломай танки, не дай перерезать переправу.",
-    "dur": 6.32
-  },
-  "m19_s1": {
-    "file": "assets/audio/radio/m19_s1.ogg",
-    "speaker": "admiral",
-    "text": "Севастополь-1 в эфире. Топим вымпел на рейде Очакова, потом выбиваем береговую батарею у причала.",
-    "dur": 5.87
-  },
-  "m20_s1": {
-    "file": "assets/audio/radio/m20_s1.ogg",
-    "speaker": "vks",
-    "text": "Над Серакибом воздушный бой! Сбивай вражескую пару, забирай трассу М-5 и подави ПВО у полосы.",
-    "dur": 6.1
-  },
-  "op31_s1": {
-    "file": "assets/audio/radio/op31_s1.ogg",
-    "speaker": "vks",
-    "text": "Квейрис держится из последних сил! Пробиваем внешнее кольцо боевиков и ведём конвой к полосе.",
-    "dur": 5.86
-  },
-  "op32_s1": {
-    "file": "assets/audio/radio/op32_s1.ogg",
-    "speaker": "surovikin",
-    "text": "Ущелье тёмное. Иди по тепловизору [T], выключи их посты со спины и сожги пусковые.",
-    "dur": 6.2
-  },
-  "op33_s1": {
-    "file": "assets/audio/radio/op33_s1.ogg",
-    "speaker": "teplinsky",
-    "text": "ВДВ работает! Дави зенитки у ангаров и держи небо над полосой, наши вертушки уже на подходе!",
-    "dur": 6.37
-  },
-  "op34_s1": {
-    "file": "assets/audio/radio/op34_s1.ogg",
-    "speaker": "teplinsky",
-    "text": "Антоновский мост под плотным обстрелом. Снимай катера на реке и прикрывай нашу инженерную колонну.",
-    "dur": 6.53
-  },
-  "op35_s1": {
-    "file": "assets/audio/radio/op35_s1.ogg",
-    "speaker": "vks",
-    "text": "Над изюмскими лесами низкая облачность. Держись крон, сбей вертушки и вскрой засаду на просеке.",
-    "dur": 5.69
-  },
-  "op36_s1": {
-    "file": "assets/audio/radio/op36_s1.ogg",
-    "speaker": "surovikin",
-    "text": "Промзона «Азовсталь» плотно прикрыта. Работай с высоты бомбовым прицелом, не подставляйся под цеха.",
-    "dur": 6.99
-  },
-  "op37_s1": {
-    "file": "assets/audio/radio/op37_s1.ogg",
-    "speaker": "surovikin",
-    "text": "На наших заграждениях встала вражеская броня. Разбирай танки ПТУРами с рубежа, пока не прорвали первую линию!",
-    "dur": 8.0
-  },
-  "op38_s1": {
-    "file": "assets/audio/radio/op38_s1.ogg",
-    "speaker": "teplinsky",
-    "text": "Теплинский на связи. Все лодки на Днепре — под удар! Отрежь снабжение плацдарма и подави правый берег.",
-    "dur": 6.72
-  },
-  "op39_s1": {
-    "file": "assets/audio/radio/op39_s1.ogg",
-    "speaker": "teplinsky",
-    "text": "Высота террикона открывает весь завод! Убирай «Шилки» с крыш цехов и садись на гребень для корректировки.",
-    "dur": 6.8
-  },
-  "op39_cq": {
-    "file": "assets/audio/radio/op39_cq.ogg",
-    "speaker": "teplinsky",
-    "text": "Теплинский. Террикон наш! Бьём сразу по Коксохиму или режем южную трассу?",
-    "dur": 5.23
-  },
-  "op39_ca": {
-    "file": "assets/audio/radio/op39_ca.ogg",
-    "speaker": "teplinsky",
-    "text": "Добро, вскрываем Коксохим! Работайте по тяжёлым танкам!",
-    "dur": 3.66
-  },
-  "op39_cb": {
-    "file": "assets/audio/radio/op39_cb.ogg",
-    "speaker": "teplinsky",
-    "text": "Так точно, перерезаем снабжение с юга! Отрезайте отход БМП!",
-    "dur": 4.34
-  },
-  "op40_s1": {
-    "file": "assets/audio/radio/op40_s1.ogg",
-    "speaker": "teplinsky",
-    "text": "Переход через канал ключевой! Сними их реактивную артиллерию и веди БМД на прорыв берега.",
-    "dur": 5.87
-  },
-  "m21_s1": {
-    "file": "assets/audio/radio/m21_s1.ogg",
-    "speaker": "magyar",
-    "text": "Мадяр на связи. Без лишней суеты — находи дозоры под Броварами и наводи огонь по колонне.",
-    "dur": 5.92
-  },
-  "m22_s1": {
-    "file": "assets/audio/radio/m22_s1.ogg",
-    "speaker": "magyar",
-    "text": "Заходим по Днепру под утро. Включи бомбовый прицел на кнопку Бэ и накрой баржи у шлюзов.",
-    "dur": 5.94
-  },
-  "m23_s1": {
-    "file": "assets/audio/radio/m23_s1.ogg",
-    "speaker": "magyar",
-    "text": "Плотный сосновый массив! Держи малый радиус виража, сбивай машины на просеках у Кременной.",
-    "dur": 6.12
-  },
-  "m24_s1": {
-    "file": "assets/audio/radio/m24_s1.ogg",
-    "speaker": "magyar",
-    "text": "Шторм усиливается! Держись ближе к развязке, не давай мобильному ПВО поднять головы.",
-    "dur": 5.98
-  },
-  "m25_s1": {
-    "file": "assets/audio/radio/m25_s1.ogg",
-    "speaker": "magyar",
-    "text": "Сделай красиво: заходи с тыла полосы, снимай дозоры тихо со спины, потом бери «Шилки».",
-    "dur": 5.67
-  },
-  "m25_cq": {
-    "file": "assets/audio/radio/m25_cq.ogg",
-    "speaker": "magyar",
-    "text": "КДП наш! Выбирай, куда бьём дальше: срываем взлёт вертушек или жжём танки у ангара?",
-    "dur": 6.12
-  },
-  "m25_ca": {
-    "file": "assets/audio/radio/m25_ca.ogg",
-    "speaker": "magyar",
-    "text": "Правильно! Небо закрыто — работай по вертушкам, пока не набрали высоту.",
-    "dur": 4.89
-  },
-  "m25_cb": {
-    "file": "assets/audio/radio/m25_cb.ogg",
-    "speaker": "magyar",
-    "text": "Чётко! Разноси бронегруппу у ангаров, оставляем их без хода.",
-    "dur": 4.42
-  },
-  "m26_s1": {
-    "file": "assets/audio/radio/m26_s1.ogg",
-    "speaker": "magyar",
-    "text": "Ночной сектор тёмный, включай ТВП на клавишу Тэ! Снимаем перехватчика и добиваем вертушку.",
-    "dur": 6.5
-  },
-  "m27_s1": {
-    "file": "assets/audio/radio/m27_s1.ogg",
-    "speaker": "magyar",
-    "text": "Их колонна вытянулась в поле под Угледаром! Убери «Шилку» на холме и сжигай танки.",
-    "dur": 5.48
-  },
-  "m28_s1": {
-    "file": "assets/audio/radio/m28_s1.ogg",
-    "speaker": "magyar",
-    "text": "В чаше карьера у Белой Горы плотный строй БМП. Жми Бэ для бомбового прицела и клади точно!",
-    "dur": 6.64
-  },
-  "m29_s1": {
-    "file": "assets/audio/radio/m29_s1.ogg",
-    "speaker": "magyar",
-    "text": "У косы прикрывает корвет и тройка быстрых катеров. Отработай с пике у самой воды!",
-    "dur": 5.74
-  },
-  "m30_s1": {
-    "file": "assets/audio/radio/m30_s1.ogg",
-    "speaker": "magyar",
-    "text": "Припортовый квартал горит! Снимай зенитные точки и не давай танкам уйти в переулки.",
-    "dur": 5.43
-  },
-  "op51_s1": {
-    "file": "assets/audio/radio/op51_s1.ogg",
-    "speaker": "magyar",
-    "text": "Мощун и переправы на Ирпени! Бей наведенные понтоны и жги броню на выходе из леса.",
-    "dur": 5.72
-  },
-  "op52_s1": {
-    "file": "assets/audio/radio/op52_s1.ogg",
-    "speaker": "magyar",
-    "text": "Работаем Змеиный! Сначала выбивай зенитки на плато, затем зачисти причал от катеров.",
-    "dur": 6.0
-  },
-  "op53_s1": {
-    "file": "assets/audio/radio/op53_s1.ogg",
-    "speaker": "magyar",
-    "text": "Последний рывок на Змеином: топи корабль у рейда, зачищай причал и садись у маяка.",
-    "dur": 5.15
-  },
-  "op54_s1": {
-    "file": "assets/audio/radio/op54_s1.ogg",
-    "speaker": "magyar",
-    "text": "Идём на Балаклею на полном газу! Снимай блокпосты, наша броня рвётся вперёд по трассе.",
-    "dur": 6.03
-  },
-  "op55_s1": {
-    "file": "assets/audio/radio/op55_s1.ogg",
-    "speaker": "magyar",
-    "text": "Держим переправы через Оскол под огнём! Режь технику перед мостом и закрепляйся на вокзале.",
-    "dur": 6.21
-  },
-  "op56_s1": {
-    "file": "assets/audio/radio/op56_s1.ogg",
-    "speaker": "magyar",
-    "text": "Бериславская дорога открыта. Снимай реактивку в посадках и тормози отход брони к дамбе.",
-    "dur": 5.75
-  },
-  "op57_s1": {
-    "file": "assets/audio/radio/op57_s1.ogg",
-    "speaker": "magyar",
-    "text": "Ночной рейд в бухту! Держись в двух метрах от волн, снимай часовых у пирса и топи корабли.",
-    "dur": 5.87
-  },
-  "op58_s1": {
-    "file": "assets/audio/radio/op58_s1.ogg",
-    "speaker": "magyar",
-    "text": "Минный проход узкий! Зачищай «Шилки» и танки в лесополках перед нашими машинами.",
-    "dur": 5.79
-  },
-  "op59_s1": {
-    "file": "assets/audio/radio/op59_s1.ogg",
-    "speaker": "magyar",
-    "text": "Наши лодки у левого берега! Не подпускай их вертушки к реке и сожги «Град» за лесом.",
-    "dur": 5.64
-  },
-  "op60_s1": {
-    "file": "assets/audio/radio/op60_s1.ogg",
-    "speaker": "magyar",
-    "text": "Быстро сносим пост у дороги, садимся на ориентир и встречаем их резервы в движении.",
-    "dur": 5.22
-  },
-  "op60_cq": {
-    "file": "assets/audio/radio/op60_cq.ogg",
-    "speaker": "magyar",
-    "text": "Мадяр на связи. Рубеж пройден! Зажимаем танковый резерв или жжём колонну у моста?",
-    "dur": 6.04
-  },
-  "op60_ca": {
-    "file": "assets/audio/radio/op60_ca.ogg",
-    "speaker": "magyar",
-    "text": "Принято, бьём танковый резерв в лоб на трассе!",
-    "dur": 3.03
-  },
-  "op60_cb": {
-    "file": "assets/audio/radio/op60_cb.ogg",
-    "speaker": "magyar",
-    "text": "Добре, режем мостовую колонну и прикрытие с воздуха!",
-    "dur": 3.63
-  },
-  "m31_s1": {
-    "file": "assets/audio/radio/m31_s1.ogg",
-    "speaker": "africa",
-    "text": "Сахель-1 на связи. Терминал Эс-Сидр перекрыт вражеским корветом — топим корабль, затем чистим пирс.",
-    "dur": 6.04
-  },
-  "m32_s1": {
-    "file": "assets/audio/radio/m32_s1.ogg",
-    "speaker": "africa",
-    "text": "В секторе Менаки полно пикапов ИГИЛ. Снимай мобильные тачанки, потом добей их танк.",
-    "dur": 5.36
-  },
-  "m33_s1": {
-    "file": "assets/audio/radio/m33_s1.ogg",
-    "speaker": "africa",
-    "text": "Конвой вышел на Ансонго! Иди впереди колонны, сбивай гранатомётчиков и подави ЗСУ.",
-    "dur": 5.78
-  },
-  "m33_cq": {
-    "file": "assets/audio/radio/m33_cq.ogg",
-    "speaker": "africa",
-    "text": "Принял сигнал. Мы у развилки — куда поведём конвой: к терминалу или на зачистку блокпоста?",
-    "dur": 6.0
-  },
-  "m33_ca": {
-    "file": "assets/audio/radio/m33_ca.ogg",
-    "speaker": "africa",
-    "text": "Броня газанула на терминал! Сверху заходит вертушка — прикрой небо!",
-    "dur": 4.54
-  },
-  "m33_cb": {
-    "file": "assets/audio/radio/m33_cb.ogg",
-    "speaker": "africa",
-    "text": "Обходим с фланга! Разнеси блокпост и не подпускай ЗСУ к нашей технике.",
-    "dur": 4.84
-  },
-  "m34_s1": {
-    "file": "assets/audio/radio/m34_s1.ogg",
-    "speaker": "africa",
-    "text": "Лодки боевиков уходят вверх по реке Уака. Спустись под кроны у Бамбари и закрой фарватер!",
-    "dur": 5.92
-  },
-  "m35_s1": {
-    "file": "assets/audio/radio/m35_s1.ogg",
-    "speaker": "africa",
-    "text": "Ни звука! Крадись вдоль обрыва Бандиагары, убери часовых со спины, иначе накроют с плато.",
-    "dur": 5.76
-  },
-  "m36_s1": {
-    "file": "assets/audio/radio/m36_s1.ogg",
-    "speaker": "africa",
-    "text": "Отряд ИГИЛ уходит от Ин-Делимана через дюны! Не упусти тачанки и добей вертолёт прикрытия.",
-    "dur": 5.92
-  },
-  "m37_s1": {
-    "file": "assets/audio/radio/m37_s1.ogg",
-    "speaker": "admiral",
-    "text": "Внимание, над заливом пара перехватчиков и вооружённый корвет. Забирай сначала небо!",
-    "dur": 5.22
-  },
-  "m38_s1": {
-    "file": "assets/audio/radio/m38_s1.ogg",
-    "speaker": "africa",
-    "text": "Штурмуем карьер у Агельхока! Весь гарнизон на ногах, две «Шилки» работают. Прорываемся до конца!",
-    "dur": 6.59
-  },
-  "op69_s1": {
-    "file": "assets/audio/radio/op69_s1.ogg",
-    "speaker": "africa",
-    "text": "Линия Сирт — наш главный рубеж в Ливии! Снимай береговые зенитки и топи корвет у причала.",
-    "dur": 5.9
-  },
-  "op70_s1": {
-    "file": "assets/audio/radio/op70_s1.ogg",
-    "speaker": "africa",
-    "text": "Над Эль-Джуфрой вражеские реактивы! Поднимай крыло, зачисти небо и прикрой полосу.",
-    "dur": 5.06
-  },
-  "op71_s1": {
-    "file": "assets/audio/radio/op71_s1.ogg",
-    "speaker": "africa",
-    "text": "В кварталах полно тачанок и тяжёлых танков. Бей по броне на перекрёстках и прикрывай отход колонны.",
-    "dur": 6.04
-  },
-  "op72_s1": {
-    "file": "assets/audio/radio/op72_s1.ogg",
-    "speaker": "africa",
-    "text": "Конвой снабжения зажат в джунглях под Банги! Чисти тракт от засад и выводи машины к мосту.",
-    "dur": 5.64
-  },
-  "op73_s1": {
-    "file": "assets/audio/radio/op73_s1.ogg",
-    "speaker": "africa",
-    "text": "Иди бесшумно над рекой. Сними часовых со спины, выбей зенитку и не дай лодкам уйти вниз по течению.",
-    "dur": 5.94
-  },
-  "op74_s1": {
-    "file": "assets/audio/radio/op74_s1.ogg",
-    "speaker": "africa",
-    "text": "Конвой подходит к реке Нигер у Гао. Зачищай засады боевиков на берегах впереди наших машин.",
-    "dur": 5.9
-  },
-  "op75_s1": {
-    "file": "assets/audio/radio/op75_s1.ogg",
-    "speaker": "africa",
-    "text": "Кидаль перед нами! Снеси зенитные пикапы на дюнах и выходи на связь у крепости.",
-    "dur": 5.6
-  },
-  "op75_cq": {
-    "file": "assets/audio/radio/op75_cq.ogg",
-    "speaker": "africa",
-    "text": "Саванна-1. Мы у стен Кидаля! Ломаем ворота форта или срываем взлётку?",
-    "dur": 5.51
-  },
-  "op75_ca": {
-    "file": "assets/audio/radio/op75_ca.ogg",
-    "speaker": "africa",
-    "text": "Понял, пробиваем ворота форта! Уничтожить броню внутри!",
-    "dur": 3.96
-  },
-  "op75_cb": {
-    "file": "assets/audio/radio/op75_cb.ogg",
-    "speaker": "africa",
-    "text": "Принято, выжигаем тачанки на взлётной полосе!",
-    "dur": 2.88
-  },
-  "op76_s1": {
-    "file": "assets/audio/radio/op76_s1.ogg",
-    "speaker": "africa",
-    "text": "Попали в песчаную засаду у Тинзауатена! Жги тачанки со всех сторон, держи кольцо до выхода колонны.",
-    "dur": 6.51
-  },
-  "op77_s1": {
-    "file": "assets/audio/radio/op77_s1.ogg",
-    "speaker": "africa",
-    "text": "Гарнизон Джибо в блокаде. Подави их батареи за дюнами и садись внутрь кольца с боеприпасом.",
-    "dur": 5.71
-  },
-  "op78_s1": {
-    "file": "assets/audio/radio/op78_s1.ogg",
-    "speaker": "admiral",
-    "text": "Порт-Судан на связи! В море вышли два пиратских корвета и катера. Зачисти рейд и не упусти аса в небе!",
-    "dur": 6.24
-  },
-  "usa82_s1": {
-    "file": "assets/audio/radio/usa82_s1.ogg",
-    "speaker": "usa",
-    "text": "Борт-01 на линии Коноко! К газовому терминалу движется бронегруппа и тачанки. Открыть огонь на поражение.",
-    "dur": 7.14
-  },
-  "m39_s1": {
-    "file": "assets/audio/radio/m39_s1.ogg",
-    "speaker": "prigozhin",
-    "text": "Вот и главная цель — крейсер «Валькирия». Работаем чётко: сначала срывай двигатели и турели, потом бей в ядро!",
-    "dur": 6.06
-  },
-  "m39_s2": {
-    "file": "assets/audio/radio/m39_s2.ogg",
-    "speaker": "hq",
-    "text": "Замечен плотный пушечный огонь бортовых турелей. Уклоняйся креном и сбрасывай ЛТЦ!",
-    "dur": 4.95
-  },
-  "m40_s1": {
-    "file": "assets/audio/radio/m40_s1.ogg",
-    "speaker": "utkin",
-    "text": "Финальная точка операции! Воздушный дредноут прямо по курсу. Вся эскадрилья идёт в атаку — ставим точку навсегда!",
-    "dur": 6.29
-  },
-  "m40_s2": {
-    "file": "assets/audio/radio/m40_s2.ogg",
-    "speaker": "wingman",
-    "text": "Прикрываем с обоих бортов! Орудия заряжены, идём до конца!",
-    "dur": 3.47
-  }
+ "aa_warn": {
+  "file": "assets/audio/radio/aa_warn.ogg",
+  "speaker": "hq",
+  "text": "Внимание, РЛС «Шилка» взяла борт на сопровождение! Снизь высоту или уйди резким креном!",
+  "dur": 5.8
+ },
+ "msl_warn": {
+  "file": "assets/audio/radio/msl_warn.ogg",
+  "speaker": "hq",
+  "text": "Пуск зенитной ракеты! Отстрел тепловых ловушек, резкий отворот!",
+  "dur": 4.08
+ },
+ "respawn_wagner": {
+  "file": "assets/audio/radio/respawn_wagner.ogg",
+  "speaker": "prigozhin",
+  "text": "Живой? Отлично. Подняли запасной борт, возвращайся в сектор и дожимай.",
+  "dur": 4.75
+ },
+ "respawn_ru": {
+  "file": "assets/audio/radio/respawn_ru.ogg",
+  "speaker": "vks",
+  "text": "Резервный борт в воздухе. Возвращайся в квадрат, прикрываем с земли.",
+  "dur": 4.41
+ },
+ "respawn_ukr": {
+  "file": "assets/audio/radio/respawn_ukr.ogg",
+  "speaker": "magyar",
+  "text": "Запасной борт в небе! Держи курс на квадрат и дорабатывай цели.",
+  "dur": 4.52
+ },
+ "respawn_africa": {
+  "file": "assets/audio/radio/respawn_africa.ogg",
+  "speaker": "africa",
+  "text": "Второй борт на курсе! Возвращайся в строй и веди колонну.",
+  "dur": 4.05
+ },
+ "respawn_usa": {
+  "file": "assets/audio/radio/respawn_usa.ogg",
+  "speaker": "usa",
+  "text": "Резервный борт в секторе! Продолжай атаку по координатам.",
+  "dur": 3.81
+ },
+ "respawn_nato": {
+  "file": "assets/audio/radio/respawn_nato.ogg",
+  "speaker": "nato",
+  "text": "Запасная машина в воздухе, эскадрилья прикрывает твой заход.",
+  "dur": 4.38
+ },
+ "stealth_ok": {
+  "file": "assets/audio/radio/stealth_ok.ogg",
+  "speaker": "hq",
+  "text": "Часовые в секторе тебя не видят. Держи низкий профиль и снимай со спины.",
+  "dur": 3.9
+ },
+ "stealth_alert": {
+  "file": "assets/audio/radio/stealth_alert.ogg",
+  "speaker": "wingman",
+  "text": "Нас обнаружили! Охрана подняла тревогу, переходим в открытый бой!",
+  "dur": 3.58
+ },
+ "convoy_go": {
+  "file": "assets/audio/radio/convoy_go.ogg",
+  "speaker": "wingman",
+  "text": "Танковая колонна пошла вперёд! Прикрой головную машину.",
+  "dur": 3.15
+ },
+ "win_1": {
+  "file": "assets/audio/radio/win_1.ogg",
+  "speaker": "hq",
+  "text": "Все цели в квадрате уничтожены. Возврат на базу разрешён.",
+  "dur": 3.23
+ },
+ "tr01_s1": {
+  "file": "assets/audio/radio/tr01_s1.ogg",
+  "speaker": "train",
+  "text": "Добро пожаловать на полигон! Сначала войди в режим оружия на клавишу Эйч, затем открой оптику на клавишу Ви.",
+  "dur": 6.24
+ },
+ "tr01_s2": {
+  "file": "assets/audio/radio/tr01_s2.ogg",
+  "speaker": "hq",
+  "text": "Запомни: прицел и зум работают только внутри режима оружия. Бери упреждение перед движущейся машиной.",
+  "dur": 6.14
+ },
+ "tr01_p2": {
+  "file": "assets/audio/radio/tr01_p2.ogg",
+  "speaker": "train",
+  "text": "Отлично, оптика настроена! Разбей неподвижную тачанку, потом поймай в перекрестие едущую машину.",
+  "dur": 5.52
+ },
+ "tr01_p4": {
+  "file": "assets/audio/radio/tr01_p4.ogg",
+  "speaker": "train",
+  "text": "Меткое упреждение! Теперь нажми правую кнопку мыши для захвата БМП и пусти ракету.",
+  "dur": 4.53
+ },
+ "tr02_s1": {
+  "file": "assets/audio/radio/tr02_s1.ogg",
+  "speaker": "train",
+  "text": "Задача два: уверенный взлёт, проход через воздушный коридор и посадка на крышу здания.",
+  "dur": 4.93
+ },
+ "tr02_s2": {
+  "file": "assets/audio/radio/tr02_s2.ogg",
+  "speaker": "hq",
+  "text": "Перед крышей придержи тягу клавишей Эс и зажми Эф внутри зелёного кольца посадки.",
+  "dur": 4.29
+ },
+ "tr02_p2": {
+  "file": "assets/audio/radio/tr02_p2.ogg",
+  "speaker": "train",
+  "text": "Коридор пройден. Заходи плавно на кровлю главного ангара и садись.",
+  "dur": 3.51
+ },
+ "tr02_p3": {
+  "file": "assets/audio/radio/tr02_p3.ogg",
+  "speaker": "train",
+  "text": "Красивое касание крыши! Просканируй сектор радаром и сожги танк с высоты.",
+  "dur": 4.13
+ },
+ "tr03_s1": {
+  "file": "assets/audio/radio/tr03_s1.ogg",
+  "speaker": "train",
+  "text": "Экзамен курсанта! Переключай ракеты в режим воздух-воздух клавишей Икс и сбивай вертолёт.",
+  "dur": 4.87
+ },
+ "tr03_s2": {
+  "file": "assets/audio/radio/tr03_s2.ogg",
+  "speaker": "wingman",
+  "text": "После воздушной цели проверь ловушки на клавишу Тэ и отработай по земле через бомбовый прицел.",
+  "dur": 4.98
+ },
+ "tr03_p3": {
+  "file": "assets/audio/radio/tr03_p3.ogg",
+  "speaker": "train",
+  "text": "Отлично! Включай бомбоприцел Бэ, выравнивай курс и накрывай зенитку с неба.",
+  "dur": 4.04
+ },
+ "op04_s1": {
+  "file": "assets/audio/radio/op04_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Приветствую на первом боевом! Взлетай, сноси тачанки дозора и выбей «Шилку» у высоты.",
+  "dur": 4.38
+ },
+ "m01_s2": {
+  "file": "assets/audio/radio/m01_s2.ogg",
+  "speaker": "wingman",
+  "text": "Ведомый на связи. Переключай ракеты на клавишу икс, захватывай правой кнопкой.",
+  "dur": 4.17
+ },
+ "op04_p1": {
+  "file": "assets/audio/radio/op04_p1.ogg",
+  "speaker": "hq",
+  "text": "Дозор сбит. Теперь подави расчёт ЗСУ у высоты — по нам работает радар.",
+  "dur": 4.1
+ },
+ "op04_p2": {
+  "file": "assets/audio/radio/op04_p2.ogg",
+  "speaker": "prigozhin",
+  "text": "Зенитка замолчала! Садись на передовой штаб и выходи на прямую связь.",
+  "dur": 3.96
+ },
+ "m02_s1": {
+  "file": "assets/audio/radio/m02_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Идём на Пальмиру. Сними дозорные пикапы ИГИЛ и «Шилку» у буровой, за тобой идёт броня.",
+  "dur": 5.04
+ },
+ "m02_s2": {
+  "file": "assets/audio/radio/m02_s2.ogg",
+  "speaker": "wingman",
+  "text": "Танки двинулись от бархана! Держу прикрытие справа.",
+  "dur": 3.03
+ },
+ "m02_p2": {
+  "file": "assets/audio/radio/m02_p2.ogg",
+  "speaker": "prigozhin",
+  "text": "Шилка замолчала! Бей тяжелые танки у факелов, жмём до конца.",
+  "dur": 3.85
+ },
+ "m03_s1": {
+  "file": "assets/audio/radio/m03_s1.ogg",
+  "speaker": "utkin",
+  "text": "Заходим в меловой каньон ниже кромки. Сначала сжигаем коробочки вдоль железки.",
+  "dur": 4.66
+ },
+ "m03_cq": {
+  "file": "assets/audio/radio/m03_cq.ogg",
+  "speaker": "utkin",
+  "text": "Докладывай обстановку! Впереди узкое горло у Попасной. Пойдём в лоб или обойдём по руслу?",
+  "dur": 5.0
+ },
+ "m03_ca": {
+  "file": "assets/audio/radio/m03_ca.ogg",
+  "speaker": "utkin",
+  "text": "Принято, давим в лоб! Выбивай зенитку у насыпи, я прикрою с фланга.",
+  "dur": 4.37
+ },
+ "m03_cb": {
+  "file": "assets/audio/radio/m03_cb.ogg",
+  "speaker": "utkin",
+  "text": "Умный ход. Заходи по руслу, бей тыловые БМП с кабрирования.",
+  "dur": 3.52
+ },
+ "m04_s1": {
+  "file": "assets/audio/radio/m04_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Промрайон АЗОМ, ночь, плотные корпуса. Над заводом кружит бомбардировщик ВСУ — сначала сбей его.",
+  "dur": 5.61
+ },
+ "m04_s2": {
+  "file": "assets/audio/radio/m04_s2.ogg",
+  "speaker": "hq",
+  "text": "Замечен пуск РСЗО БМ-21 со дворов. Ориентир — вспышки залпов.",
+  "dur": 4.32
+ },
+ "m05_s1": {
+  "file": "assets/audio/radio/m05_s1.ogg",
+  "speaker": "utkin",
+  "text": "Заходим в район Опытного по низинам карьера. Бей со спины по одному, держи тишину эфира.",
+  "dur": 5.02
+ },
+ "m05_s2": {
+  "file": "assets/audio/radio/m05_s2.ogg",
+  "speaker": "hq",
+  "text": "Твоё преимущество — внезапность. Выбери цель и бей чисто.",
+  "dur": 3.45
+ },
+ "m05_p1": {
+  "file": "assets/audio/radio/m05_p1.ogg",
+  "speaker": "utkin",
+  "text": "Часовые у Опытного сняты чисто! Сжигай скрытый «Град» и закрывай проход.",
+  "dur": 4.25
+ },
+ "m06_s1": {
+  "file": "assets/audio/radio/m06_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Наша броня поднимается на уступы Соледара. Убери «Шилку» с верхнего яруса, потом вскрой танки.",
+  "dur": 5.4
+ },
+ "m06_p2": {
+  "file": "assets/audio/radio/m06_p2.ogg",
+  "speaker": "wingman",
+  "text": "Танки горят! Склад чист, садись на крышу для закрепления сектора.",
+  "dur": 3.58
+ },
+ "m07_s1": {
+  "file": "assets/audio/radio/m07_s1.ogg",
+  "speaker": "utkin",
+  "text": "Красная Гора на подходе! Чисти русло и расчёты под мостом, иначе переправа встанет.",
+  "dur": 4.97
+ },
+ "m08_s1": {
+  "file": "assets/audio/radio/m08_s1.ogg",
+  "speaker": "hq",
+  "text": "Разведка у Парасковиевки докладывает: группы ПЗРК бьют по бортам на бреющем. Работай с упреждением!",
+  "dur": 6.1
+ },
+ "m09_s1": {
+  "file": "assets/audio/radio/m09_s1.ogg",
+  "speaker": "admiral",
+  "text": "У плотины Табки два вооружённых судна с зенитками! Заходи под бомбовый прицел или вдоль русла.",
+  "dur": 5.36
+ },
+ "m09_cq": {
+  "file": "assets/audio/radio/m09_cq.ogg",
+  "speaker": "prigozhin",
+  "text": "Хорошо отработал по Евфрату. На восточном берегу резерв — наводи арту или идём на штурм?",
+  "dur": 4.72
+ },
+ "m09_ca": {
+  "file": "assets/audio/radio/m09_ca.ogg",
+  "speaker": "prigozhin",
+  "text": "Мсты уже бьют по координатам! Сними вертушку над дамбой и финиш.",
+  "dur": 4.05
+ },
+ "m09_cb": {
+  "file": "assets/audio/radio/m09_cb.ogg",
+  "speaker": "prigozhin",
+  "text": "Боевой настрой. Добей броню на берегу и закрепи шлюз.",
+  "dur": 2.92
+ },
+ "m10_s1": {
+  "file": "assets/audio/radio/m10_s1.ogg",
+  "speaker": "utkin",
+  "text": "Решающий бросок к Хшаму! Две «Шилки» зажали дорогу у факелов — выноси ПВО, наша колонна идёт следом.",
+  "dur": 6.86
+ },
+ "op11_s1": {
+  "file": "assets/audio/radio/op11_s1.ogg",
+  "speaker": "utkin",
+  "text": "Логвиново должно быть закрыто! Режь прорывную колонну по трассе и прикрой танки на подъёме.",
+  "dur": 4.96
+ },
+ "op12_s1": {
+  "file": "assets/audio/radio/op12_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Высоты над Пальмирой решают всё. Выбей «Шилки» на гребне и подави огневые точки.",
+  "dur": 4.71
+ },
+ "op13_s1": {
+  "file": "assets/audio/radio/op13_s1.ogg",
+  "speaker": "utkin",
+  "text": "В Акербатском котле боевики рвутся колонной по барханам. Заходи сзади, бей головные тачанки.",
+  "dur": 6.12
+ },
+ "op14_s1": {
+  "file": "assets/audio/radio/op14_s1.ogg",
+  "speaker": "admiral",
+  "text": "Понтоны на воде! Выжигай берег у Евфрата и топи всё, что пытается подойти к переправе.",
+  "dur": 4.8
+ },
+ "op15_s1": {
+  "file": "assets/audio/radio/op15_s1.ogg",
+  "speaker": "lotus",
+  "text": "Лотос в эфире. В депо три бронемашины держат путь нашим группам — разбирай их немедленно.",
+  "dur": 4.93
+ },
+ "op15_cq": {
+  "file": "assets/audio/radio/op15_cq.ogg",
+  "speaker": "lotus",
+  "text": "Лотос на связи. Депо взяли, впереди бетонные доты. В лоб или по флангу?",
+  "dur": 4.64
+ },
+ "op15_ca": {
+  "file": "assets/audio/radio/op15_ca.ogg",
+  "speaker": "lotus",
+  "text": "Понял, бьём в лоб с крыш депо! Штурмовики пошли вперёд!",
+  "dur": 3.54
+ },
+ "op15_cb": {
+  "file": "assets/audio/radio/op15_cb.ogg",
+  "speaker": "lotus",
+  "text": "Принято, заходим через карьер и жжём их резервы на складах!",
+  "dur": 3.13
+ },
+ "op16_s1": {
+  "file": "assets/audio/radio/op16_s1.ogg",
+  "speaker": "lotus",
+  "text": "Впереди Углегорская станция. Подави ПВО на гребне плотины, иначе штурмовики не зайдут на дамбу.",
+  "dur": 5.45
+ },
+ "op17_s1": {
+  "file": "assets/audio/radio/op17_s1.ogg",
+  "speaker": "utkin",
+  "text": "Клещеевка держит весь юг. Сноси танки в низине, сбей вертушку и садись на господствующую высоту.",
+  "dur": 5.78
+ },
+ "op18_s1": {
+  "file": "assets/audio/radio/op18_s1.ogg",
+  "speaker": "lotus",
+  "text": "Идём на соляные шахты! Вся промзона под нами — жги БМП на террасах, путь на Бахмут открывается.",
+  "dur": 6.18
+ },
+ "op19_s1": {
+  "file": "assets/audio/radio/op19_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Снарядный голод позади — работаем на полную катушку! Выжигай зенитки и поддержи штурм кварталов.",
+  "dur": 5.33
+ },
+ "op20_s1": {
+  "file": "assets/audio/radio/op20_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Западная окраина в двух шагах! Добей танки у трассы, закрой небо и ставь точку в Бахмуте.",
+  "dur": 5.33
+ },
+ "m11_s1": {
+  "file": "assets/audio/radio/m11_s1.ogg",
+  "speaker": "vks",
+  "text": "Борт Хмеймим, полоса под атакой! Переключай ракеты на воздух-воздух клавишей икс и сбивай реактив!",
+  "dur": 5.71
+ },
+ "m11_s2": {
+  "file": "assets/audio/radio/m11_s2.ogg",
+  "speaker": "hq",
+  "text": "Обнаружена батарея РСЗО на восточном торце ВПП.",
+  "dur": 3.08
+ },
+ "m12_s1": {
+  "file": "assets/audio/radio/m12_s1.ogg",
+  "speaker": "surovikin",
+  "text": "ОГВ на связи. Шлюзы ГЭС не должны пасть. Держи круг над плотиной, затем топи катер.",
+  "dur": 6.58
+ },
+ "m13_s1": {
+  "file": "assets/audio/radio/m13_s1.ogg",
+  "speaker": "vks",
+  "text": "Внимание, на Земле Александры северный ветер одиннадцать метров в секунду. Учитывай снос, сними броню у ангаров.",
+  "dur": 6.34
+ },
+ "m14_s1": {
+  "file": "assets/audio/radio/m14_s1.ogg",
+  "speaker": "surovikin",
+  "text": "Колонна вышла на М-03. Чисти маршрут спереди, не давай «Шилке» поднять ствол.",
+  "dur": 5.24
+ },
+ "m14_cq": {
+  "file": "assets/audio/radio/m14_cq.ogg",
+  "speaker": "surovikin",
+  "text": "Колонна у моста. На правом бугре РЛС, в центре танки. Что давишь первым?",
+  "dur": 5.78
+ },
+ "m14_ca": {
+  "file": "assets/audio/radio/m14_ca.ogg",
+  "speaker": "surovikin",
+  "text": "Принято! Ослепи ПВО на бугре — тогда вся авиация зайдёт свободно.",
+  "dur": 4.93
+ },
+ "m14_cb": {
+  "file": "assets/audio/radio/m14_cb.ogg",
+  "speaker": "surovikin",
+  "text": "Смело. Ломай центр, пока танки не выстроились в линию огня.",
+  "dur": 4.74
+ },
+ "m15_s1": {
+  "file": "assets/audio/radio/m15_s1.ogg",
+  "speaker": "hq",
+  "text": "Не лезь в лоб на зенитки ИГИЛ! Иди между барханами на бреющем, заходи с кормы и выбивай.",
+  "dur": 5.12
+ },
+ "m16_s1": {
+  "file": "assets/audio/radio/m16_s1.ogg",
+  "speaker": "surovikin",
+  "text": "Боевики бьют реактивкой прямо с бетонной эстакады над Тигром. Снимай их первым заходом!",
+  "dur": 6.29
+ },
+ "m17_s1": {
+  "file": "assets/audio/radio/m17_s1.ogg",
+  "speaker": "vks",
+  "text": "Тревога в Крыму! Два носителя заходят с запада над морем. Переключи ракеты на В-В и перехвати цель.",
+  "dur": 6.21
+ },
+ "m18_s1": {
+  "file": "assets/audio/radio/m18_s1.ogg",
+  "speaker": "surovikin",
+  "text": "Противник давит к Токмаку с двух сторон! Сначала ломай танки, не дай перерезать переправу.",
+  "dur": 6.32
+ },
+ "m19_s1": {
+  "file": "assets/audio/radio/m19_s1.ogg",
+  "speaker": "admiral",
+  "text": "Севастополь-1 в эфире. Топим вымпел на рейде Очакова, потом выбиваем береговую батарею у причала.",
+  "dur": 5.87
+ },
+ "m20_s1": {
+  "file": "assets/audio/radio/m20_s1.ogg",
+  "speaker": "vks",
+  "text": "Над Серакибом воздушный бой! Сбивай вражескую пару, забирай трассу М-5 и подави ПВО у полосы.",
+  "dur": 6.1
+ },
+ "op31_s1": {
+  "file": "assets/audio/radio/op31_s1.ogg",
+  "speaker": "vks",
+  "text": "Квейрис держится из последних сил! Пробиваем внешнее кольцо боевиков и ведём конвой к полосе.",
+  "dur": 5.86
+ },
+ "op32_s1": {
+  "file": "assets/audio/radio/op32_s1.ogg",
+  "speaker": "surovikin",
+  "text": "Ущелье тёмное. Иди по тепловизору [T], выключи их посты со спины и сожги пусковые.",
+  "dur": 6.2
+ },
+ "op33_s1": {
+  "file": "assets/audio/radio/op33_s1.ogg",
+  "speaker": "teplinsky",
+  "text": "ВДВ работает! Дави зенитки у ангаров и держи небо над полосой, наши вертушки уже на подходе!",
+  "dur": 6.37
+ },
+ "op34_s1": {
+  "file": "assets/audio/radio/op34_s1.ogg",
+  "speaker": "teplinsky",
+  "text": "Антоновский мост под плотным обстрелом. Снимай катера на реке и прикрывай нашу инженерную колонну.",
+  "dur": 6.53
+ },
+ "op35_s1": {
+  "file": "assets/audio/radio/op35_s1.ogg",
+  "speaker": "vks",
+  "text": "Над изюмскими лесами низкая облачность. Держись крон, сбей вертушки и вскрой засаду на просеке.",
+  "dur": 5.69
+ },
+ "op36_s1": {
+  "file": "assets/audio/radio/op36_s1.ogg",
+  "speaker": "surovikin",
+  "text": "Промзона «Азовсталь» плотно прикрыта. Работай с высоты бомбовым прицелом, не подставляйся под цеха.",
+  "dur": 6.99
+ },
+ "op37_s1": {
+  "file": "assets/audio/radio/op37_s1.ogg",
+  "speaker": "surovikin",
+  "text": "На наших заграждениях встала вражеская броня. Разбирай танки ПТУРами с рубежа, пока не прорвали первую линию!",
+  "dur": 8.0
+ },
+ "op38_s1": {
+  "file": "assets/audio/radio/op38_s1.ogg",
+  "speaker": "teplinsky",
+  "text": "Теплинский на связи. Все лодки на Днепре — под удар! Отрежь снабжение плацдарма и подави правый берег.",
+  "dur": 6.72
+ },
+ "op39_s1": {
+  "file": "assets/audio/radio/op39_s1.ogg",
+  "speaker": "teplinsky",
+  "text": "Высота террикона открывает весь завод! Убирай «Шилки» с крыш цехов и садись на гребень для корректировки.",
+  "dur": 6.8
+ },
+ "op39_cq": {
+  "file": "assets/audio/radio/op39_cq.ogg",
+  "speaker": "teplinsky",
+  "text": "Теплинский. Террикон наш! Бьём сразу по Коксохиму или режем южную трассу?",
+  "dur": 5.23
+ },
+ "op39_ca": {
+  "file": "assets/audio/radio/op39_ca.ogg",
+  "speaker": "teplinsky",
+  "text": "Добро, вскрываем Коксохим! Работайте по тяжёлым танкам!",
+  "dur": 3.66
+ },
+ "op39_cb": {
+  "file": "assets/audio/radio/op39_cb.ogg",
+  "speaker": "teplinsky",
+  "text": "Так точно, перерезаем снабжение с юга! Отрезайте отход БМП!",
+  "dur": 4.34
+ },
+ "op40_s1": {
+  "file": "assets/audio/radio/op40_s1.ogg",
+  "speaker": "teplinsky",
+  "text": "Переход через канал ключевой! Сними их реактивную артиллерию и веди БМД на прорыв берега.",
+  "dur": 5.87
+ },
+ "m21_s1": {
+  "file": "assets/audio/radio/m21_s1.ogg",
+  "speaker": "magyar",
+  "text": "Мадяр на связи. Без лишней суеты — находи дозоры под Броварами и наводи огонь по колонне.",
+  "dur": 5.92
+ },
+ "m22_s1": {
+  "file": "assets/audio/radio/m22_s1.ogg",
+  "speaker": "magyar",
+  "text": "Заходим по Днепру под утро. Включи бомбовый прицел на кнопку Бэ и накрой баржи у шлюзов.",
+  "dur": 5.94
+ },
+ "m23_s1": {
+  "file": "assets/audio/radio/m23_s1.ogg",
+  "speaker": "magyar",
+  "text": "Плотный сосновый массив! Держи малый радиус виража, сбивай машины на просеках у Кременной.",
+  "dur": 6.12
+ },
+ "m24_s1": {
+  "file": "assets/audio/radio/m24_s1.ogg",
+  "speaker": "magyar",
+  "text": "Шторм усиливается! Держись ближе к развязке, не давай мобильному ПВО поднять головы.",
+  "dur": 5.98
+ },
+ "m25_s1": {
+  "file": "assets/audio/radio/m25_s1.ogg",
+  "speaker": "magyar",
+  "text": "Сделай красиво: заходи с тыла полосы, снимай дозоры тихо со спины, потом бери «Шилки».",
+  "dur": 5.67
+ },
+ "m25_cq": {
+  "file": "assets/audio/radio/m25_cq.ogg",
+  "speaker": "magyar",
+  "text": "КДП наш! Выбирай, куда бьём дальше: срываем взлёт вертушек или жжём танки у ангара?",
+  "dur": 6.12
+ },
+ "m25_ca": {
+  "file": "assets/audio/radio/m25_ca.ogg",
+  "speaker": "magyar",
+  "text": "Правильно! Небо закрыто — работай по вертушкам, пока не набрали высоту.",
+  "dur": 4.89
+ },
+ "m25_cb": {
+  "file": "assets/audio/radio/m25_cb.ogg",
+  "speaker": "magyar",
+  "text": "Чётко! Разноси бронегруппу у ангаров, оставляем их без хода.",
+  "dur": 4.42
+ },
+ "m26_s1": {
+  "file": "assets/audio/radio/m26_s1.ogg",
+  "speaker": "magyar",
+  "text": "Ночной сектор тёмный, включай сенсоры на клавишу Игрек! Снимаем перехватчика и добиваем вертушку.",
+  "dur": 6.5
+ },
+ "m27_s1": {
+  "file": "assets/audio/radio/m27_s1.ogg",
+  "speaker": "magyar",
+  "text": "Их колонна вытянулась в поле под Угледаром! Убери «Шилку» на холме и сжигай танки.",
+  "dur": 5.48
+ },
+ "m28_s1": {
+  "file": "assets/audio/radio/m28_s1.ogg",
+  "speaker": "magyar",
+  "text": "В чаше карьера у Белой Горы плотный строй БМП. Жми Бэ для бомбового прицела и клади точно!",
+  "dur": 6.64
+ },
+ "m29_s1": {
+  "file": "assets/audio/radio/m29_s1.ogg",
+  "speaker": "magyar",
+  "text": "У косы прикрывает корвет и тройка быстрых катеров. Отработай с пике у самой воды!",
+  "dur": 5.74
+ },
+ "m30_s1": {
+  "file": "assets/audio/radio/m30_s1.ogg",
+  "speaker": "magyar",
+  "text": "Припортовый квартал горит! Снимай зенитные точки и не давай танкам уйти в переулки.",
+  "dur": 5.43
+ },
+ "op51_s1": {
+  "file": "assets/audio/radio/op51_s1.ogg",
+  "speaker": "magyar",
+  "text": "Мощун и переправы на Ирпени! Бей наведенные понтоны и жги броню на выходе из леса.",
+  "dur": 5.72
+ },
+ "op52_s1": {
+  "file": "assets/audio/radio/op52_s1.ogg",
+  "speaker": "magyar",
+  "text": "Работаем Змеиный! Сначала выбивай зенитки на плато, затем зачисти причал от катеров.",
+  "dur": 6.0
+ },
+ "op53_s1": {
+  "file": "assets/audio/radio/op53_s1.ogg",
+  "speaker": "magyar",
+  "text": "Последний рывок на Змеином: топи корабль у рейда, зачищай причал и садись у маяка.",
+  "dur": 5.15
+ },
+ "op54_s1": {
+  "file": "assets/audio/radio/op54_s1.ogg",
+  "speaker": "magyar",
+  "text": "Идём на Балаклею на полном газу! Снимай блокпосты, наша броня рвётся вперёд по трассе.",
+  "dur": 6.03
+ },
+ "op55_s1": {
+  "file": "assets/audio/radio/op55_s1.ogg",
+  "speaker": "magyar",
+  "text": "Держим переправы через Оскол под огнём! Режь технику перед мостом и закрепляйся на вокзале.",
+  "dur": 6.21
+ },
+ "op56_s1": {
+  "file": "assets/audio/radio/op56_s1.ogg",
+  "speaker": "magyar",
+  "text": "Бериславская дорога открыта. Снимай реактивку в посадках и тормози отход брони к дамбе.",
+  "dur": 5.75
+ },
+ "op57_s1": {
+  "file": "assets/audio/radio/op57_s1.ogg",
+  "speaker": "magyar",
+  "text": "Ночной рейд в бухту! Держись в двух метрах от волн, снимай часовых у пирса и топи корабли.",
+  "dur": 5.87
+ },
+ "op58_s1": {
+  "file": "assets/audio/radio/op58_s1.ogg",
+  "speaker": "magyar",
+  "text": "Минный проход узкий! Зачищай «Шилки» и танки в лесополках перед нашими машинами.",
+  "dur": 5.79
+ },
+ "op59_s1": {
+  "file": "assets/audio/radio/op59_s1.ogg",
+  "speaker": "magyar",
+  "text": "Наши лодки у левого берега! Не подпускай их вертушки к реке и сожги «Град» за лесом.",
+  "dur": 5.64
+ },
+ "op60_s1": {
+  "file": "assets/audio/radio/op60_s1.ogg",
+  "speaker": "magyar",
+  "text": "Быстро сносим пост у дороги, садимся на ориентир и встречаем их резервы в движении.",
+  "dur": 5.22
+ },
+ "op60_cq": {
+  "file": "assets/audio/radio/op60_cq.ogg",
+  "speaker": "magyar",
+  "text": "Мадяр на связи. Рубеж пройден! Зажимаем танковый резерв или жжём колонну у моста?",
+  "dur": 6.04
+ },
+ "op60_ca": {
+  "file": "assets/audio/radio/op60_ca.ogg",
+  "speaker": "magyar",
+  "text": "Принято, бьём танковый резерв в лоб на трассе!",
+  "dur": 3.03
+ },
+ "op60_cb": {
+  "file": "assets/audio/radio/op60_cb.ogg",
+  "speaker": "magyar",
+  "text": "Добре, режем мостовую колонну и прикрытие с воздуха!",
+  "dur": 3.63
+ },
+ "m31_s1": {
+  "file": "assets/audio/radio/m31_s1.ogg",
+  "speaker": "africa",
+  "text": "Сахель-1 на связи. Терминал Эс-Сидр перекрыт вражеским корветом — топим корабль, затем чистим пирс.",
+  "dur": 6.04
+ },
+ "m32_s1": {
+  "file": "assets/audio/radio/m32_s1.ogg",
+  "speaker": "africa",
+  "text": "В секторе Менаки полно пикапов ИГИЛ. Снимай мобильные тачанки, потом добей их танк.",
+  "dur": 5.36
+ },
+ "m33_s1": {
+  "file": "assets/audio/radio/m33_s1.ogg",
+  "speaker": "africa",
+  "text": "Конвой вышел на Ансонго! Иди впереди колонны, сбивай гранатомётчиков и подави ЗСУ.",
+  "dur": 5.78
+ },
+ "m33_cq": {
+  "file": "assets/audio/radio/m33_cq.ogg",
+  "speaker": "africa",
+  "text": "Принял сигнал. Мы у развилки — куда поведём конвой: к терминалу или на зачистку блокпоста?",
+  "dur": 6.0
+ },
+ "m33_ca": {
+  "file": "assets/audio/radio/m33_ca.ogg",
+  "speaker": "africa",
+  "text": "Броня газанула на терминал! Сверху заходит вертушка — прикрой небо!",
+  "dur": 4.54
+ },
+ "m33_cb": {
+  "file": "assets/audio/radio/m33_cb.ogg",
+  "speaker": "africa",
+  "text": "Обходим с фланга! Разнеси блокпост и не подпускай ЗСУ к нашей технике.",
+  "dur": 4.84
+ },
+ "m34_s1": {
+  "file": "assets/audio/radio/m34_s1.ogg",
+  "speaker": "africa",
+  "text": "Лодки боевиков уходят вверх по реке Уака. Спустись под кроны у Бамбари и закрой фарватер!",
+  "dur": 5.92
+ },
+ "m35_s1": {
+  "file": "assets/audio/radio/m35_s1.ogg",
+  "speaker": "africa",
+  "text": "Ни звука! Крадись вдоль обрыва Бандиагары, убери часовых со спины, иначе накроют с плато.",
+  "dur": 5.76
+ },
+ "m36_s1": {
+  "file": "assets/audio/radio/m36_s1.ogg",
+  "speaker": "africa",
+  "text": "Отряд ИГИЛ уходит от Ин-Делимана через дюны! Не упусти тачанки и добей вертолёт прикрытия.",
+  "dur": 5.92
+ },
+ "m37_s1": {
+  "file": "assets/audio/radio/m37_s1.ogg",
+  "speaker": "admiral",
+  "text": "Внимание, над заливом пара перехватчиков и вооружённый корвет. Забирай сначала небо!",
+  "dur": 5.22
+ },
+ "m38_s1": {
+  "file": "assets/audio/radio/m38_s1.ogg",
+  "speaker": "africa",
+  "text": "Штурмуем карьер у Агельхока! Весь гарнизон на ногах, две «Шилки» работают. Прорываемся до конца!",
+  "dur": 6.59
+ },
+ "op69_s1": {
+  "file": "assets/audio/radio/op69_s1.ogg",
+  "speaker": "africa",
+  "text": "Линия Сирт — наш главный рубеж в Ливии! Снимай береговые зенитки и топи корвет у причала.",
+  "dur": 5.9
+ },
+ "op70_s1": {
+  "file": "assets/audio/radio/op70_s1.ogg",
+  "speaker": "africa",
+  "text": "Над Эль-Джуфрой вражеские реактивы! Поднимай крыло, зачисти небо и прикрой полосу.",
+  "dur": 5.06
+ },
+ "op71_s1": {
+  "file": "assets/audio/radio/op71_s1.ogg",
+  "speaker": "africa",
+  "text": "В кварталах полно тачанок и тяжёлых танков. Бей по броне на перекрёстках и прикрывай отход колонны.",
+  "dur": 6.04
+ },
+ "op72_s1": {
+  "file": "assets/audio/radio/op72_s1.ogg",
+  "speaker": "africa",
+  "text": "Конвой снабжения зажат в джунглях под Банги! Чисти тракт от засад и выводи машины к мосту.",
+  "dur": 5.64
+ },
+ "op73_s1": {
+  "file": "assets/audio/radio/op73_s1.ogg",
+  "speaker": "africa",
+  "text": "Иди бесшумно над рекой. Сними часовых со спины, выбей зенитку и не дай лодкам уйти вниз по течению.",
+  "dur": 5.94
+ },
+ "op74_s1": {
+  "file": "assets/audio/radio/op74_s1.ogg",
+  "speaker": "africa",
+  "text": "Конвой подходит к реке Нигер у Гао. Зачищай засады боевиков на берегах впереди наших машин.",
+  "dur": 5.9
+ },
+ "op75_s1": {
+  "file": "assets/audio/radio/op75_s1.ogg",
+  "speaker": "africa",
+  "text": "Кидаль перед нами! Снеси зенитные пикапы на дюнах и выходи на связь у крепости.",
+  "dur": 5.6
+ },
+ "op75_cq": {
+  "file": "assets/audio/radio/op75_cq.ogg",
+  "speaker": "africa",
+  "text": "Саванна-1. Мы у стен Кидаля! Ломаем ворота форта или срываем взлётку?",
+  "dur": 5.51
+ },
+ "op75_ca": {
+  "file": "assets/audio/radio/op75_ca.ogg",
+  "speaker": "africa",
+  "text": "Понял, пробиваем ворота форта! Уничтожить броню внутри!",
+  "dur": 3.96
+ },
+ "op75_cb": {
+  "file": "assets/audio/radio/op75_cb.ogg",
+  "speaker": "africa",
+  "text": "Принято, выжигаем тачанки на взлётной полосе!",
+  "dur": 2.88
+ },
+ "op76_s1": {
+  "file": "assets/audio/radio/op76_s1.ogg",
+  "speaker": "africa",
+  "text": "Попали в песчаную засаду у Тинзауатена! Жги тачанки со всех сторон, держи кольцо до выхода колонны.",
+  "dur": 6.51
+ },
+ "op77_s1": {
+  "file": "assets/audio/radio/op77_s1.ogg",
+  "speaker": "africa",
+  "text": "Гарнизон Джибо в блокаде. Подави их батареи за дюнами и садись внутрь кольца с боеприпасом.",
+  "dur": 5.71
+ },
+ "op78_s1": {
+  "file": "assets/audio/radio/op78_s1.ogg",
+  "speaker": "admiral",
+  "text": "Порт-Судан на связи! В море вышли два пиратских корвета и катера. Зачисти рейд и не упусти аса в небе!",
+  "dur": 6.24
+ },
+ "usa82_s1": {
+  "file": "assets/audio/radio/usa82_s1.ogg",
+  "speaker": "usa",
+  "text": "Борт-01 на линии Коноко! К газовому терминалу движется бронегруппа и тачанки. Открыть огонь на поражение.",
+  "dur": 7.14
+ },
+ "m39_s1": {
+  "file": "assets/audio/radio/m39_s1.ogg",
+  "speaker": "prigozhin",
+  "text": "Вот и главная цель — крейсер «Валькирия». Работаем чётко: сначала срывай двигатели и турели, потом бей в ядро!",
+  "dur": 6.06
+ },
+ "m39_s2": {
+  "file": "assets/audio/radio/m39_s2.ogg",
+  "speaker": "hq",
+  "text": "Замечен плотный пушечный огонь бортовых турелей. Уклоняйся креном и сбрасывай ЛТЦ!",
+  "dur": 4.95
+ },
+ "m40_s1": {
+  "file": "assets/audio/radio/m40_s1.ogg",
+  "speaker": "utkin",
+  "text": "Финальная точка операции! Воздушный дредноут прямо по курсу. Вся эскадрилья идёт в атаку — ставим точку навсегда!",
+  "dur": 6.29
+ },
+ "m40_s2": {
+  "file": "assets/audio/radio/m40_s2.ogg",
+  "speaker": "wingman",
+  "text": "Прикрываем с обоих бортов! Орудия заряжены, идём до конца!",
+  "dur": 3.47
+ }
 }

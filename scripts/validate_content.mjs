@@ -7,7 +7,7 @@ const ERRORS = [];
 const WARNS = [];
 const WATER_BIOMES = new Set(['dam', 'coast', 'canyon', 'jungle', 'steppe']);
 const VALID_BIOMES = new Set(['desert', 'steppe', 'city', 'airbase', 'dam', 'canyon', 'arctic', 'jungle', 'coast', 'quarry']);
-const VALID_MOODS = new Set(['day', 'dawn', 'golden', 'sunset', 'night', 'arctic', 'jungle', 'storm']);
+const VALID_MOODS = new Set(['day', 'dawn', 'golden', 'sunset', 'night', 'arctic', 'jungle', 'storm','rain','fog','snow']);
 const VALID_STEPS = new Set(['action', 'kill_tag', 'kill_target', 'stealth_kill', 'perch', 'perch_call', 'reach', 'defend', 'boss_nodes', 'boss']);
 const VALID_TAGS = new Set(['technical', 'aa', 'tank', 'bmp', 'grad', 'boat', 'groundBird', 'heli', 'corvette', 'jet']);
 

@@ -77,6 +77,7 @@ export class HUD{
 
     // Верх справа: fps + карта + пауза + босс + killfeed + радар
     const tr=this.el('div','hud-top-right');
+    const _mmWrap=this.el('div','minimap-wrap','glass lg-panel');_mmWrap.innerHTML='<canvas id="minimap" width="240" height="240"></canvas><div class="mm-lbl">ТАКТИКА · РАДАР</div>';
     const fps=this.el('div','fps-chip','glass lg-pill',tr);
     fps.innerHTML=`<b id="fps-val">60</b> FPS <button id="hud-map-btn" class="hud-ico-btn" title="Карта [M]" aria-label="Карта">${LG_ICONS.map(15)}</button><button id="hud-pause-btn" class="hud-ico-btn" title="Пауза [Esc]" aria-label="Пауза">${LG_ICONS.pause(15)}</button>`;
     $('hud-map-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onMapToggle)this.onMapToggle();});
@@ -135,7 +136,7 @@ export class HUD{
       <div class="vital-row hp-row" title="Прочность"><span class="v-ico">${HI.hp}</span><div class="hp-track"><div id="hp-fill" style="width:100%"></div></div><span class="tele-val sm" id="t-hp">100%</span></div>
       <div class="vital-row" title="Крылья"><span class="v-ico">${HI.wing}</span><div class="vital-track"><div class="vital-fill" id="v-wings" style="width:100%"></div></div></div>
       <div class="vital-row" title="Лапы"><span class="v-ico">${HI.leg}</span><div class="vital-track"><div class="vital-fill" id="v-legs" style="width:100%"></div></div></div>
-      <div class="vital-row" title="Адреналин (E)"><span class="v-ico">${HI.adren}</span><div class="vital-track"><div class="vital-fill" id="v-adren" style="width:30%"></div></div></div>`;
+      <div class="vital-row" title="Адреналин (G)"><span class="v-ico">${HI.adren}</span><div class="vital-track"><div class="vital-fill" id="v-adren" style="width:30%"></div></div></div>`;
 
     // Низ справа: пушка + ракета + тактические кнопки (БЕЗ ДРОНОВ) + радио
     const br=this.el('div','hud-bottom-right');
@@ -152,8 +153,8 @@ export class HUD{
     dock.innerHTML=`
       <button class="btn cdock-btn" id="cd-rocket" title="Сменить тип ракет (X · В-В / В-З)"><kbd>X</kbd><span id="cd-rkt-lbl">РАКЕТА</span></button>
       <button class="btn cdock-btn" id="cd-bomb" title="Бомбовый прицел (B · с упреждением и зумом)"><kbd>B</kbd><span>БОМБ</span></button>
-      <button class="btn cdock-btn" id="cd-spec" title="Прицел спец-способности (Q)"><kbd>Q</kbd><span id="cd-spec-lbl">СПЕЦ</span></button>
-      <button class="btn cdock-btn" id="cd-ult" title="Прицел ульты (E)"><kbd>E</kbd><span id="cd-ult-lbl">УЛЬТ</span></button>`;
+      <button class="btn cdock-btn" id="cd-spec" title="Прицел спец-способности (F)"><kbd>F</kbd><span id="cd-spec-lbl">СПЕЦ</span></button>
+      <button class="btn cdock-btn" id="cd-ult" title="Прицел ульты (G)"><kbd>G</kbd><span id="cd-ult-lbl">УЛЬТ</span></button>`;
     $('cd-rocket').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.onCycleRocket)this.onCycleRocket();});
     $('cd-bomb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.press('bombSight',true);setTimeout(()=>this.press('bombSight',false),60);});
     $('cd-spec').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.press('spec',true);setTimeout(()=>this.press('spec',false),60);});
@@ -291,7 +292,7 @@ export class HUD{
       b.style.left=x+'px';b.style.top=y+'px';
     }
   }
-  setTouchContext({grounded,inWater,altAbove,hasRocket,weaponCount,flares,weaponMode,bombSight,scopeOn,abilityAim,canSprint,speed,flirOn,lookToggle,zoomLabel,rocketRole,allowedBtns}){
+  setTouchContext({grounded,inWater,altAbove,hasRocket,weaponCount,flares,weaponMode,bombSight,scopeOn,abilityAim,canSprint,speed,flirOn,sensorMode,lookToggle,zoomLabel,rocketRole,allowedBtns}){
     const allow=k=>!allowedBtns||allowedBtns.has(k);
     const show=(id,cond)=>{const e=$('tbtn-'+id);if(e)e.style.display=(cond&&allow(id))?'flex':'none';};
     show('jump',grounded||inWater);
@@ -321,7 +322,8 @@ export class HUD{
     $('tbtn-scope')?.classList.toggle('active',!!weaponMode);
     $('tbtn-optZoom')?.classList.toggle('active',!!scopeOn);
     $('tbtn-bombSight')?.classList.toggle('active',!!bombSight);
-    $('tbtn-flir')?.classList.toggle('active',!!flirOn);
+    $('tbtn-flir')?.classList.toggle('active',!!flirOn||(sensorMode&&sensorMode!=='off'));
+    if(sensorMode)setLbl('flir',{off:'FLIR',flir:'ТВП',nvg:'ПНВ',awx:'ВСЕП'}[sensorMode]||'FLIR');
     $('tbtn-look')?.classList.toggle('active',!!lookToggle);
     setLbl('look',lookToggle?'ВОЗВР':'ОСМ');
     if(rocketRole)setLbl('xmiss',rocketRole);
@@ -349,7 +351,7 @@ export class HUD{
     e.textContent=alerted?'! ТРЕВОГА СЕКТОРА':'СКРЫТНЫЙ ЗАХОД';
     e.classList.toggle('alert',!!alerted);
   }
-  setCombatDock({rocketLabel,rocketRole,bombActive,specReady,ultReady,aimSlot,flirOn}){
+  setCombatDock({rocketLabel,rocketRole,bombActive,specReady,ultReady,aimSlot,flirOn,sensorMode}){
     const rl=$('cd-rkt-lbl');if(rl)rl.textContent=(rocketLabel||'РАКЕТА').slice(0,9)+'·'+rocketRole;
     $('cd-bomb')?.classList.toggle('active',!!bombActive);
     $('cd-spec')?.classList.toggle('ready',!!specReady);
@@ -357,7 +359,8 @@ export class HUD{
     $('cd-ult')?.classList.toggle('ready',!!ultReady);
     $('cd-ult')?.classList.toggle('aim',aimSlot==='ult');
     $('tbtn-bombSight')?.classList.toggle('active',!!bombActive);
-    $('tbtn-flir')?.classList.toggle('active',!!flirOn);
+    $('tbtn-flir')?.classList.toggle('active',!!flirOn||(sensorMode&&sensorMode!=='off'));
+    if(sensorMode){const fl=$('tbtn-flir')?.querySelector('.tb-lbl');if(fl)fl.textContent={off:'FLIR',flir:'ТВП',nvg:'ПНВ',awx:'ВСЕП'}[sensorMode]||'FLIR';}
     const xm=$('tbtn-xmiss')?.querySelector('.tb-lbl');if(xm&&rocketRole)xm.textContent=rocketRole;
   }
   showRadioComm({speaker,text,dur=3.5}){
@@ -392,7 +395,7 @@ export class HUD{
   // Прицел оружия + бомбоприцел: строго свой стиль на каждый класс/вид!
   setScopeHud(on,kind,zoomLabel='×1.0',flirOn=false,opts={}){
     const el=$('optics-hud');if(!el)return;
-    const grounded=!!opts.grounded,bombMode=!!opts.bombMode,rocketMode=!!opts.rocketMode,rocketRole=opts.rocketRole||'',rocketName=opts.rocketName||'';
+    const grounded=!!opts.grounded,bombMode=!!opts.bombMode,rocketMode=!!opts.rocketMode,rocketRole=opts.rocketRole||'',rocketName=opts.rocketName||'',sensorMode=opts.sensorMode||(flirOn?'flir':'off');
     el.classList.toggle('on',!!on);
     el.classList.toggle('flir',!!flirOn);
     document.body.classList.toggle('flir-active',!!flirOn&&!!on);
@@ -507,7 +510,10 @@ export class HUD{
     svg.innerHTML=inner;
     $('opt-mode').textContent=modeTitle;
     $('opt-zoom').textContent=zoomLabel;
-    $('opt-flir').textContent=flirOn?'ТВП WHITE-HOT [T]':'НОРМ · [T] ТВП · [КОЛЕСО/V] ЗУМ';
+    const _sensLbl={off:'НОРМ · [Y] СЕНСОРЫ · [КОЛЕСО/V] ЗУМ',flir:'ТВП WHITE-HOT [Y]',nvg:'ПНВ · НОЧНОЕ ЗРЕНИЕ [Y]',awx:'ВСЕПОГОДНЫЙ · ТУМАН/ДОЖДЬ/СНЕГ [Y]'}[sensorMode]||'НОРМ · [Y] СЕНСОРЫ';
+    $('opt-flir').textContent=_sensLbl;
+    el.classList.toggle('nvg',sensorMode==='nvg');
+    el.classList.toggle('awx',sensorMode==='awx');
   }
 
   // Прицел КАЖДОЙ способности [Q] и [E] (разные фигуры, цвета и 3D-маркер)
@@ -616,12 +622,17 @@ export class HUD{
         th.style.display='inline-flex';
         th.textContent=s.threat.aa
           ?`! RWR: ЗСУ «ШИЛКА» · ${Math.round(s.threat.dist)} М · КРЕН [A/D] / НИЖЕ`
-          :`! ${s.threat.ir?'ПУСК ИК-РАКЕТЫ':'ПУСК ЗУР'} · ${Math.round(s.threat.dist)} М${s.threat.ir&&s.flares>0?' · ЛТЦ [G]':' · ОТВОРОТ!'}`;
+          :`! ${s.threat.ir?'ПУСК ИК-РАКЕТЫ':'ПУСК ЗУР'} · ${Math.round(s.threat.dist)} М${s.threat.ir&&s.flares>0?' · ЛТЦ [T]':' · ОТВОРОТ!'}`;
       }else th.style.display='none';
     }
     const bwEl=$('border-warn');
     if(bwEl&&s.borderWarn!==undefined){
-      bwEl.style.display=s.borderWarn>0.02?'block':'none';
+      const _bwOn=s.borderWarn>0.15||(s.borderT||0)>0.3;
+      bwEl.style.display=_bwOn?'block':'none';
+      if(_bwOn){
+        const _left=Math.max(0,8-(s.borderT||0));
+        bwEl.textContent='ГРАНИЦА РАЙОНА · РАЗВЕРНИТЕСЬ · '+_left.toFixed(1)+' с';
+      }
     }
     const bv=$('blackout-veil'),bw=$('blackout-warn');
     if(bv&&s.blackout!==undefined){
@@ -682,6 +693,56 @@ export class HUD{
     }else{tm.style.display='none';ea.style.display='none';}
     $('land-ring-hint').style.display=m.landHint?'block':'none';
   }
+  drawMinimap(data){
+    const cv=$('minimap');if(!cv||!data||!data.player)return;
+    const x=cv.getContext('2d');const W=cv.width,H=cv.height,cx=W/2,cy=H/2;
+    const range=data.range||3200;
+    x.clearRect(0,0,W,H);
+    x.fillStyle='rgba(8,14,22,0.88)';x.beginPath();x.arc(cx,cy,cx-2,0,7);x.fill();
+    x.strokeStyle='rgba(122,208,255,0.35)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,cx-3,0,7);x.stroke();
+    const toXY=(pos)=>{
+      const dx=pos.x-data.player.x,dz=pos.z-data.player.z;
+      const d=Math.hypot(dx,dz);
+      const sc=Math.min(1,range/Math.max(d,1));
+      const rx=dx*sc,rz=dz*sc;
+      const s=(cx-10)/range;
+      return [cx+rx*s,cy+rz*s,d];
+    };
+    // граница мира
+    if(data.borderRadius){
+      const br=((data.borderRadius-Math.hypot(data.player.x,data.player.z))/range)*(cx-10);
+      if(br>4&&br<cx){x.strokeStyle='rgba(255,90,90,0.75)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,br,0,7);x.stroke();}
+      else if(br<=4){x.strokeStyle='rgba(255,60,60,0.95)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,cx-4,0,7);x.stroke();}
+    }
+    // радар-пинг
+    if(data.ping>=0){
+      const pr=data.ping*(cx-8);
+      x.strokeStyle=`rgba(122,255,170,${0.9*(1-data.ping)})`;x.lineWidth=3;
+      x.beginPath();x.arc(cx,cy,pr,0,7);x.stroke();
+    }
+    // клин камеры
+    const camYaw=data.camYaw||0;
+    x.fillStyle='rgba(122,208,255,0.18)';
+    x.beginPath();x.moveTo(cx,cy);
+    x.arc(cx,cy,cx-8,camYaw-Math.PI/2-0.42,camYaw-Math.PI/2+0.42);
+    x.closePath();x.fill();
+    const dot=(pos,col,r)=>{
+      const [px,py,d]=toXY(pos);
+      x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();
+      if(d>range){x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.arc(px,py,r+3,0,7);x.stroke();}
+    };
+    for(const a of data.allies||[])dot(a,'#5effa0',4);
+    for(const e of data.enemies||[])dot(e,'#ff5a5a',4.5);
+    if(data.objective)dot(data.objective,'#ffb35c',6);
+    // игрок + курс
+    const hy=data.headingYaw||0;
+    x.fillStyle='#ffffff';
+    x.save();x.translate(cx,cy);x.rotate(hy);
+    x.beginPath();x.moveTo(0,-9);x.lineTo(6,7);x.lineTo(-6,7);x.closePath();x.fill();
+    x.restore();
+    x.fillStyle='rgba(200,220,240,0.9)';x.font='11px monospace';x.textAlign='center';
+    x.fillText('R '+Math.round(range)+'м',cx,H-8);
+  }
   drawTacMap(data){
     const cv=$('tacCanvas');if(!cv||!$('tacmap').classList.contains('on'))return;
     const x=cv.getContext('2d');const W=cv.width,H=cv.height,half=WORLD_RADIUS,scale=W/(half*2);
@@ -693,11 +754,20 @@ export class HUD{
     for(const b of data.buildings||[]){
       x.fillRect((b.x+half)*scale-(b.hw||8)*scale,(b.z+half)*scale-(b.hd||8)*scale,Math.max(2,(b.hw||8)*2*scale),Math.max(2,(b.hd||8)*2*scale));
     }
+    if(data.borderRadius){
+      x.strokeStyle='rgba(255,90,90,0.8)';x.lineWidth=2;
+      x.beginPath();x.arc(half*scale,half*scale,data.borderRadius*scale,0,7);x.stroke();
+    }
     const dot=(p,col,r)=>{x.fillStyle=col;x.beginPath();x.arc((p.x+half)*scale,(p.z+half)*scale,r,0,7);x.fill();};
     for(const e of data.enemies||[])dot(e,'#ff5a5a',4.5);
     for(const a of data.allies||[])dot(a,'#5effa0',4.5);
     if(data.objective)dot(data.objective,'#ffb35c',6.5);
     dot(data.player,'#ffffff',5.5);
+    if(data.headingYaw!==undefined){
+      const px=(data.player.x+half)*scale,py=(data.player.z+half)*scale;
+      x.strokeStyle='#ffffff';x.lineWidth=2;
+      x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.sin(data.headingYaw)*18,py-Math.cos(data.headingYaw)*18);x.stroke();
+    }
     x.fillStyle='#a8bfd6';x.font='13px monospace';
     x.fillText(`X ${Math.round(data.player.x)} · Z ${Math.round(data.player.z)} · H ${Math.round(data.player.y)}`,10,H-10);
   }

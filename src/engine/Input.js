@@ -290,4 +290,4 @@ export class Input{
     this.syncEuler();
   }
 }
-export const KEYMAP={throttle:'KeyW',brake:'KeyS',rollL:'KeyA',rollR:'KeyD',boost:'ShiftLeft',jump:'Space',land:'KeyF',look:'KeyC',spec:'KeyQ',ult:'KeyE',lock:'KeyR',radar:'KeyR',dive:'KeyX',bombSight:'KeyB',talon:'KeyK',flare:'KeyG',map:'KeyM',help:'KeyH',weaponMode:'KeyH',pause:'Escape',weapon:'KeyV'};
+export const KEYMAP={throttle:'KeyW',brake:'KeyS',rollL:'KeyA',rollR:'KeyD',boost:'ShiftLeft',jump:'Space',land:'Space',look:'KeyC',spec:'KeyF',ult:'KeyG',lock:'KeyR',radar:'KeyR',dive:'KeyX',bombSight:'KeyB',talon:'KeyK',flare:'KeyT',map:'KeyM',help:'KeyH',weaponMode:'KeyH',pause:'Escape',weapon:'KeyV',sensor:'KeyY'};

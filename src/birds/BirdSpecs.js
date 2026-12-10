@@ -79,9 +79,9 @@ const W=(id,name,kind,dmg,rof,simSpeed,spread,recoil,homing=0,aoe=0,range=1850,o
     dmg,rof,speed:Math.round(simSpeed*1.25),spread,recoil,homing,aoe,range:realRange,
     caliber,rpm,realVel,maxG,warheadKg,guidance,
     cooldown:rof>0?+(1/rof).toFixed(1):1,
-    role:opts.role||(kind==='atgm'||kind==='rocket'?'ground':kind==='missile'||kind==='arh'||kind==='swarm'?'air':'multi'),
+    role:opts.role||(kind==='atgm'||kind==='rocket'||kind==='swarm'?'ground':kind==='missile'||kind==='arh'?'air':'multi'),
     ir:opts.ir??(kind==='missile'||kind==='swarm'||kind==='seed'),
-    maxTurn:opts.maxTurn??(kind==='missile'?2.15:kind==='arh'?1.42:kind==='atgm'?1.55:kind==='swarm'?1.85:1.6),
+    maxTurn:opts.maxTurn??(kind==='missile'?2.15:kind==='arh'?1.42:kind==='atgm'?0.85:kind==='swarm'?0.95:kind==='rocket'?0.7:1.6),
     count:opts.count||1,
     dps:+(dmg*rof*(opts.count||1)).toFixed(1)
   };
@@ -116,10 +116,11 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('kpm3',`${tag} — блок противорадарн. БЭ`,'mine',40,1.1,210,0.005,0,0.48,8,1000,{model:'mine_rack',warheadKg:45,realVel:240,guidance:'Радио-ловушка'})
       ],
       scout:[
-        W('kord',`${tag} — ПКТ / Корд 7.62×54R`,'rapid',3.4,13.5,380,0.013,1.3,0,0,920,{model:'dshkm',caliber:'7.62×54R мм',rpm:810,realVel:860,realRange:2100}),
+        W('kord',`${tag} — ПКТ / Корд 7.62×54R`,'rapid',3.4,13.5,380,0.013,1.3,0,0,920,{model:'ak12',caliber:'7.62×54R мм',rpm:810,realVel:860,realRange:2100}),
         W('lcu_ru',`${tag} — ЛЦУ-маркеры «Грань»`,'seed',8.5,4.2,320,0.005,0,0.84,3,1100,{model:'seed_pod',caliber:'Лазер. целеуказ.',rpm:250,realVel:480,maxG:16,guidance:'ЛЦУ целеуказание'})
       ],
       dive:[
+        W('saiga12',`${tag} — Сайга-12К / Вепрь-12 (12 кл.)`,'shotgun',9,1.6,300,0.085,3.4,0,0,650,{model:'shotgun',count:8,caliber:'12 калибр · картечь',rpm:95,realVel:410,realRange:650}),
         W('bopss_ru',`${tag} — БР-болт «Манго» 30 мм`,'rail',64,0.86,480,0.002,6.2,0,3,1350,{model:'osv96',caliber:'30 мм ОБПС-игла',rpm:52,realVel:1480,realRange:3400}),
         W('gsh30_dive',`${tag} — ГШ-30-2 в пике`,'burst',13.5,4.6,320,0.008,4.0,0,0,1050,{model:'gsh23',caliber:'30×165 мм ОФ',rpm:2760,realVel:870,realRange:2600})
       ],
@@ -128,7 +129,7 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('fab500_gl',`${tag} — ФАБ-500 УМПК`,'bomb',94,0.52,155,0.003,0,0.2,17,1400,{model:'umpk',warheadKg:500,realVel:295,guidance:'Крылатый сброс'})
       ],
       night:[
-        W('val_p',`${tag} — 9×39 мм СР-3М / бесшум.`,'rapid',6.8,7.4,375,0.006,2.2,0,0,1050,{model:'dshkm',caliber:'9×39 мм СП-6',rpm:900,realVel:680,realRange:2200}),
+        W('val_p',`${tag} — 9×39 мм СР-3М / бесшум.`,'rapid',6.8,7.4,375,0.006,2.2,0,0,1050,{model:'vintorez',caliber:'9×39 мм СП-6',rpm:900,realVel:680,realRange:2200}),
         W('osv_n',`${tag} — ТПВ-снайпа ВКС 12.7`,'rail',68,0.72,510,0.001,6.5,0,3,1500,{model:'osv96',caliber:'12.7×108 мм БР',rpm:43,realVel:1390,realRange:4000})
       ],
       ground:[
@@ -158,10 +159,11 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('ptm_u',`${tag} — ПТМ-3 кассет. мина`,'mine',39,1.08,205,0.005,0,0.46,8,980,{model:'mine_rack',warheadKg:40,guidance:'Магнитная БЧ'})
       ],
       scout:[
-        W('magyar_cam',`${tag} — Ретранслятор + 5.56`,'rapid',3.3,13.5,380,0.013,1.2,0,0,900,{model:'dshkm',caliber:'5.56×45 мм SS109',rpm:850,realVel:940}),
+        W('magyar_cam',`${tag} — Ретранслятор + 5.56`,'rapid',3.3,13.5,380,0.013,1.2,0,0,900,{model:'ar15',caliber:'5.56×45 мм SS109',rpm:850,realVel:940}),
         W('excal_mark',`${tag} — ЛЦУ «Мадяр-Метка»`,'seed',8.5,4.4,325,0.005,0,0.85,3,1150,{model:'seed_pod',caliber:'Лазер 1064 нм',rpm:260,maxG:18,guidance:'ЦУ для HIMARS/JDAM'})
       ],
       dive:[
+        W('m4super90',`${tag} — Benelli M4 Super 90 (12 кл.)`,'shotgun',9,1.6,300,0.085,3.4,0,0,650,{model:'shotgun',count:8,caliber:'12 калибр · картечь',rpm:95,realVel:410,realRange:650}),
         W('sn_dive',`${tag} — БР-пробойник 25 мм`,'rail',62,0.86,475,0.002,6.0,0,3,1320,{model:'osv96',caliber:'25×137 мм APFSDS',rpm:52,realVel:1410}),
         W('m242_d',`${tag} — M242 Bushmaster 25 мм`,'burst',13.5,4.5,315,0.008,4.0,0,0,1040,{model:'gsh23',caliber:'25×137 мм HEI',rpm:500,realVel:1100})
       ],
@@ -170,7 +172,7 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('jdam_g',`${tag} — JDAM-ER 500`,'bomb',90,0.55,160,0.003,0,0.24,16,1380,{model:'umpk',warheadKg:454,realVel:295,guidance:'GPS планирование'})
       ],
       night:[
-        W('bren2',`${tag} — CZ Bren + ТПВ глуш.`,'rapid',6.5,7.4,375,0.006,2.2,0,0,1050,{model:'dshkm',caliber:'7.62×39 мм Sub',rpm:850,realVel:730}),
+        W('bren2',`${tag} — CZ Bren + ТПВ глуш.`,'rapid',6.5,7.4,375,0.006,2.2,0,0,1050,{model:'ar15',caliber:'7.62×39 мм Sub',rpm:850,realVel:730}),
         W('alig_n',`${tag} — ТПВ-снайпа ГУР 14.5`,'rail',67,0.72,510,0.001,6.4,0,3,1480,{model:'osv96',caliber:'14.5×114 мм',rpm:43,realVel:1360})
       ],
       ground:[
@@ -203,10 +205,11 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('mald',`${tag} — ADM-160B MALD-ловушка`,'mine',41,1.1,215,0.005,0,0.52,8,1050,{model:'mine_rack',warheadKg:48,guidance:'Ложная цель'})
       ],
       scout:[
-        W('sniper_atp',`${tag} — Sniper ATP + M240H`,'rapid',3.5,14,385,0.012,1.1,0,0,980,{model:'dshkm',caliber:'7.62×51 мм',rpm:950,realVel:855}),
+        W('sniper_atp',`${tag} — Sniper ATP + M240H`,'rapid',3.5,14,385,0.012,1.1,0,0,980,{model:'ak12',caliber:'7.62×51 мм',rpm:950,realVel:855}),
         W('jdam_mark',`${tag} — ЛЦУ Sniper XR`,'seed',9.0,4.5,335,0.005,0,0.88,3,1250,{model:'seed_pod',caliber:'Лазер 1064 нм',rpm:270,maxG:20,guidance:'Спутниковое ЦУ'})
       ],
       dive:[
+        W('m870',`${tag} — Remington 870 MCS (12 кл.)`,'shotgun',9,1.6,300,0.085,3.4,0,0,650,{model:'shotgun',count:8,caliber:'12 калибр · картечь',rpm:95,realVel:410,realRange:650}),
         W('av_dive',`${tag} — БР-лом AGM-154 / Rail`,'rail',66,0.86,490,0.002,6.0,0,3,1400,{model:'osv96',caliber:'30 мм DU/APFSDS',rpm:54,realVel:1520}),
         W('vulc_d',`${tag} — M197 20 мм Cobra`,'burst',14,4.6,330,0.008,3.8,0,0,1100,{model:'gsh630',caliber:'20×102 мм 3-ств.',rpm:1500,realVel:1030})
       ],
@@ -215,7 +218,7 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('sdb_gl',`${tag} — GBU-39/B SDB`,'bomb',96,0.54,175,0.003,0,0.28,17,1550,{model:'umpk',warheadKg:250,realVel:330,guidance:'Крылатое наведение'})
       ],
       night:[
-        W('socom_sup',`${tag} — SOCOM 300BLK ТПВ`,'rapid',7.0,7.5,380,0.005,2.0,0,0,1100,{model:'dshkm',caliber:'7.62×35 мм Subsonic',rpm:900,realVel:720}),
+        W('socom_sup',`${tag} — SOCOM 300BLK ТПВ`,'rapid',7.0,7.5,380,0.005,2.0,0,0,1100,{model:'vintorez',caliber:'7.62×35 мм Subsonic',rpm:900,realVel:720}),
         W('socom_rail',`${tag} — Stealth Railgun 12.7`,'rail',70,0.72,525,0.001,6.2,0,3,1550,{model:'osv96',caliber:'12.7 мм SABOT',rpm:44,realVel:1460})
       ],
       ground:[
@@ -245,10 +248,11 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('mbda_m',`${tag} — MBDA ловушка РЛС`,'mine',40,1.08,210,0.005,0,0.48,8,1000,{model:'mine_rack',warheadKg:42})
       ],
       scout:[
-        W('damocles',`${tag} — Pod Damoclès + 7.62`,'rapid',3.4,13.5,380,0.013,1.2,0,0,950,{model:'dshkm',caliber:'7.62×51 мм',rpm:900,realVel:850}),
+        W('damocles',`${tag} — Pod Damoclès + 7.62`,'rapid',3.4,13.5,380,0.013,1.2,0,0,950,{model:'ar15',caliber:'7.62×51 мм',rpm:900,realVel:850}),
         W('talios',`${tag} — Talios ЛЦУ-маркер`,'seed',8.8,4.4,330,0.005,0,0.86,3,1200,{model:'seed_pod',caliber:'Лазер Talios',rpm:265,maxG:19})
       ],
       dive:[
+        W('moss500',`${tag} — Mossberg 500 (12 кл.)`,'shotgun',9,1.6,300,0.085,3.4,0,0,650,{model:'shotgun',count:8,caliber:'12 калибр · картечь',rpm:95,realVel:410,realRange:650}),
         W('storm_r',`${tag} — БР-болт Meteor`,'rail',65,0.86,485,0.002,6.0,0,3,1360,{model:'osv96',caliber:'27 мм APFSDS',rpm:52,realVel:1470}),
         W('giat_d',`${tag} — GIAT 30 в пике`,'burst',13.5,4.6,320,0.008,4.0,0,0,1060,{model:'gsh23',caliber:'30×150 мм',rpm:2500,realVel:1025})
       ],
@@ -257,7 +261,7 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('aasm_gl',`${tag} — AASM-250 Hammer`,'bomb',92,0.55,165,0.003,0,0.26,16,1450,{model:'umpk',warheadKg:250,realVel:305,guidance:'Ракето-планир.'})
       ],
       night:[
-        W('hk416_s',`${tag} — HK416 SAS + ПБС`,'rapid',6.8,7.4,375,0.006,2.1,0,0,1080,{model:'dshkm',caliber:'5.56×45 мм',rpm:850,realVel:880}),
+        W('hk416_s',`${tag} — HK416 SAS + ПБС`,'rapid',6.8,7.4,375,0.006,2.1,0,0,1080,{model:'ar15',caliber:'5.56×45 мм',rpm:850,realVel:880}),
         W('hecate_n',`${tag} — L115A3 / Hécate ТПВ`,'rail',68,0.72,515,0.001,6.3,0,3,1520,{model:'osv96',caliber:'12.7×99 мм',rpm:43,realVel:1400})
       ],
       ground:[
@@ -287,10 +291,11 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('ied_me',`${tag} — Воздушный фугас-мина`,'mine',39,1.0,195,0.006,0,0.45,8,880,{model:'mine_rack',warheadKg:48})
       ],
       scout:[
-        W('aks_me',`${tag} — АКС-74У / РПК`,'rapid',3.1,13.0,365,0.015,1.4,0,0,860,{model:'dshkm',caliber:'5.45×39 мм',rpm:650,realVel:900}),
+        W('aks_me',`${tag} — АКС-74У / РПК`,'rapid',3.1,13.0,365,0.015,1.4,0,0,860,{model:'ak12',caliber:'5.45×39 мм',rpm:650,realVel:900}),
         W('tag_me',`${tag} — Споттер-метка налёта`,'seed',8.0,4.1,305,0.006,0,0.8,3,1000,{model:'seed_pod',caliber:'ИК-маяк налёта',rpm:240,maxG:15})
       ],
       dive:[
+        W('tozm',`${tag} — ТОЗ-106 / Сайга-12 (12 кл.)`,'shotgun',9,1.6,300,0.085,3.4,0,0,650,{model:'shotgun',count:8,caliber:'12 калибр · картечь',rpm:95,realVel:410,realRange:650}),
         W('spg9_d',`${tag} — СПГ-9М «Копьё» 73 мм`,'rail',62,0.82,455,0.003,6.8,0,4,1250,{model:'spg9',caliber:'73 мм ПГ-9С кум.',rpm:48,realVel:1280}),
         W('zu_dive',`${tag} — ЗУ-23 в пике`,'burst',12.5,4.4,300,0.010,4.3,0,0,960,{model:'zu23',caliber:'23×152 мм',rpm:2000,realVel:970})
       ],
@@ -299,7 +304,7 @@ export function classWeapons(cls,tag,factionId='ru'){
         W('fab_me',`${tag} — Бомба 250 кг`,'bomb',86,0.58,132,0.005,0,0,16,950,{model:'fab500',warheadKg:250,realVel:230})
       ],
       night:[
-        W('as_me',`${tag} — Бесшумн. 7.62 ПБС`,'rapid',6.2,7.2,360,0.007,2.4,0,0,980,{model:'dshkm',caliber:'7.62×39 мм УС',rpm:600,realVel:650}),
+        W('as_me',`${tag} — Бесшумн. 7.62 ПБС`,'rapid',6.2,7.2,360,0.007,2.4,0,0,980,{model:'vintorez',caliber:'7.62×39 мм УС',rpm:600,realVel:650}),
         W('spg_n',`${tag} — Ночная БР-труба 14.5`,'rail',64,0.68,490,0.002,7.2,0,3,1380,{model:'spg9',caliber:'14.5 мм БС',rpm:40,realVel:1320})
       ],
       ground:[
@@ -315,37 +320,37 @@ export function classWeapons(cls,tag,factionId='ru'){
     russia:[
       W('r73m',`${tag} — УРВВ Р-73М (ИК-ГСН)`,'missile',54,0.82,320,0.002,0,1.0,6,1150,{model:'r73m',ir:true,maxTurn:2.35,warheadKg:7.4,realVel:850,maxG:40,guidance:'ИК-ГСН (В-В)'}),
       W('r77',`${tag} — УРВВ Р-77-1 (АРЛ-ГСН)`,'arh',70,0.58,415,0.0015,0,0.78,7,1400,{model:'r77',ir:false,maxTurn:1.48,warheadKg:22.5,realVel:1360,maxG:30,guidance:'АРЛ-ГСН (В-В)'}),
-      W('kornet',`${tag} — ПТУР 9М133 «Корнет»`,'atgm',114,0.44,210,0.002,0,0.94,11,1300,{model:'kornet',ir:false,maxTurn:1.58,warheadKg:10.0,realVel:300,maxG:16,guidance:'ЛЦУ ПТРК (В-З)'}),
+      W('kornet',`${tag} — ПТУР 9М133 «Корнет»`,'atgm',114,0.44,210,0.002,0,0.94,11,1300,{model:'kornet',ir:false,maxTurn:0.85,warheadKg:10.0,realVel:300,maxG:16,guidance:'ЛЦУ ПТРК (В-З)'}),
       W('s8_pod',`${tag} — Блок Б-8В20 НАР С-8 ×6`,'rocket',19,1.4,280,0.02,0,0,4.5,950,{model:'s8_pod',count:6,ir:false,maxTurn:1.2,warheadKg:3.6,realVel:650,maxG:0,guidance:'НАР НУРС (В-З)'}),
-      W('vihr',`${tag} — Кассета НУРС 9М127 ×3`,'swarm',22,0.95,255,0.024,0,0.52,5.5,1050,{model:'s8_pod',count:3,ir:true,maxTurn:1.72,warheadKg:8.0,realVel:610,maxG:14,guidance:'Лазер/ИК залп'})
+      W('vihr',`${tag} — Кассета НУРС 9М127 ×3`,'swarm',22,0.95,255,0.024,0,0.52,5.5,1050,{model:'s8_pod',count:3,ir:true,maxTurn:0.95,warheadKg:8.0,realVel:610,maxG:14,guidance:'Лазер/ИК залп'})
     ],
     ukraine:[
       W('aim9xu',`${tag} — AIM-9X Sidewinder`,'missile',56,0.84,330,0.002,0,1.0,6,1200,{model:'aim9x',ir:true,maxTurn:2.45,warheadKg:9.4,realVel:860,maxG:45,guidance:'IIR ИК-ГСН (В-В)'}),
       W('amraam_u',`${tag} — AIM-120C AMRAAM`,'arh',72,0.58,420,0.0015,0,0.80,7,1450,{model:'aim120d',ir:false,maxTurn:1.50,warheadKg:20.0,realVel:1370,maxG:32,guidance:'АРЛ-ГСН (В-В)'}),
-      W('stugna',`${tag} — «Стугна-П» / Javelin`,'atgm',112,0.45,215,0.002,0,0.94,10,1300,{model:'javelin',ir:false,maxTurn:1.60,warheadKg:8.4,realVel:290,maxG:18,guidance:'ЛЦУ/Тандем (В-З)'}),
+      W('stugna',`${tag} — «Стугна-П» / Javelin`,'atgm',112,0.45,215,0.002,0,0.94,10,1300,{model:'javelin',ir:false,maxTurn:0.88,warheadKg:8.4,realVel:290,maxG:18,guidance:'ЛЦУ/Тандем (В-З)'}),
       W('hydra_u',`${tag} — Hydra-70 / APKWS ×6`,'rocket',18.5,1.42,275,0.02,0,0,4.5,950,{model:'hydra_pod',count:6,ir:false,maxTurn:1.2,warheadKg:4.2,realVel:739,maxG:0,guidance:'НАР НУРС (В-З)'}),
-      W('apkws_s',`${tag} — Блок APKWS II ×3`,'swarm',22,0.95,260,0.022,0,0.56,5.5,1050,{model:'hydra_pod',count:3,ir:true,maxTurn:1.75,warheadKg:4.2,realVel:700,maxG:15,guidance:'ЛЦУ залп'})
+      W('apkws_s',`${tag} — Блок APKWS II ×3`,'swarm',22,0.95,260,0.022,0,0.56,5.5,1050,{model:'hydra_pod',count:3,ir:true,maxTurn:0.95,warheadKg:4.2,realVel:700,maxG:15,guidance:'ЛЦУ залп'})
     ],
     usa:[
       W('aim9x',`${tag} — AIM-9X Block II Sidewinder`,'missile',58,0.85,340,0.002,0,1.0,6,1250,{model:'aim9x',ir:true,maxTurn:2.55,warheadKg:9.4,realVel:890,maxG:50,guidance:'IIR / УВТ (В-В)'}),
       W('aim120d',`${tag} — AIM-120D AMRAAM`,'arh',74,0.60,435,0.0012,0,0.82,7.5,1550,{model:'aim120d',ir:false,maxTurn:1.54,warheadKg:20.4,realVel:1420,maxG:35,guidance:'ДРЛО/АРЛ-ГСН (В-В)'}),
-      W('hellfire',`${tag} — AGM-114L Longbow Hellfire`,'atgm',118,0.46,230,0.002,0,0.95,11,1400,{model:'hellfire',ir:false,maxTurn:1.65,warheadKg:9.0,realVel:450,maxG:20,guidance:'ММВ РЛС (В-З)'}),
+      W('hellfire',`${tag} — AGM-114L Longbow Hellfire`,'atgm',118,0.46,230,0.002,0,0.95,11,1400,{model:'hellfire',ir:false,maxTurn:0.9,warheadKg:9.0,realVel:450,maxG:20,guidance:'ММВ РЛС (В-З)'}),
       W('hydra70',`${tag} — LAU-61 Hydra-70 ×6`,'rocket',20,1.45,290,0.018,0,0,5,1000,{model:'hydra_pod',count:6,ir:false,maxTurn:1.2,warheadKg:4.2,realVel:739,maxG:0,guidance:'НАР LAU-61 (В-З)'}),
-      W('agr20',`${tag} — Рой APKWS / Brimstone ×3`,'swarm',23,0.96,265,0.02,0,0.60,5.5,1100,{model:'hydra_pod',count:3,ir:true,maxTurn:1.8,warheadKg:6.3,realVel:740,maxG:16,guidance:'Микро-ГСН залп'})
+      W('agr20',`${tag} — Рой APKWS / Brimstone ×3`,'swarm',23,0.96,265,0.02,0,0.60,5.5,1100,{model:'hydra_pod',count:3,ir:true,maxTurn:0.95,warheadKg:6.3,realVel:740,maxG:16,guidance:'Микро-ГСН залп'})
     ],
     nato:[
       W('mica_ir',`${tag} — MBDA MICA IR`,'missile',56,0.84,335,0.002,0,1.0,6,1250,{model:'aim9x',ir:true,maxTurn:2.48,warheadKg:12.0,realVel:1360,maxG:45,guidance:'ИК + УВТ (В-В)'}),
       W('meteor',`${tag} — MBDA Meteor (ПВРД)`,'arh',75,0.56,440,0.0012,0,0.82,7.5,1600,{model:'aim120d',ir:false,maxTurn:1.52,warheadKg:22.0,realVel:1500,maxG:34,guidance:'ПВРД АРЛ-ГСН (В-В)'}),
-      W('brimstone',`${tag} — MBDA Brimstone 2`,'atgm',115,0.46,225,0.002,0,0.95,10.5,1400,{model:'hellfire',ir:false,maxTurn:1.64,warheadKg:6.3,realVel:450,maxG:22,guidance:'ММВ + ЛЦУ (В-З)'}),
+      W('brimstone',`${tag} — MBDA Brimstone 2`,'atgm',115,0.46,225,0.002,0,0.95,10.5,1400,{model:'hellfire',ir:false,maxTurn:0.9,warheadKg:6.3,realVel:450,maxG:22,guidance:'ММВ + ЛЦУ (В-З)'}),
       W('sneba68',`${tag} — TDA SNEB 68 мм ×6`,'rocket',19,1.42,285,0.02,0,0,4.5,960,{model:'hydra_pod',count:6,ir:false,maxTurn:1.2,warheadKg:4.0,realVel:710,maxG:0,guidance:'НАР 68 мм (В-З)'}),
-      W('milan_s',`${tag} — Милан / MMP рой ×3`,'swarm',22,0.95,255,0.022,0,0.56,5.5,1080,{model:'hydra_pod',count:3,ir:true,maxTurn:1.75,warheadKg:7.0,realVel:620,maxG:15,guidance:'ИК залп'})
+      W('milan_s',`${tag} — Милан / MMP рой ×3`,'swarm',22,0.95,255,0.022,0,0.56,5.5,1080,{model:'hydra_pod',count:3,ir:true,maxTurn:0.95,warheadKg:7.0,realVel:620,maxG:15,guidance:'ИК залп'})
     ],
     mideast:[
       W('iglas',`${tag} — ПЗРК 9К338 «Игла-С»`,'missile',48,0.84,295,0.003,0,0.96,5.5,1050,{model:'igla_pod',ir:true,maxTurn:2.1,warheadKg:2.5,realVel:600,maxG:30,guidance:'Двухцветн. ИК (В-В)'}),
       W('sa17',`${tag} — ЗУР 9М38 / Перехват`,'arh',64,0.56,380,0.002,0,0.74,6.5,1250,{model:'r77',ir:false,maxTurn:1.35,warheadKg:18.0,realVel:1100,maxG:24,guidance:'ПАРЛ-ГСН (В-В)'}),
-      W('konkurs',`${tag} — ПТРК 9М113М «Конкурс»`,'atgm',106,0.42,195,0.003,0,0.90,10,1180,{model:'kornet',ir:false,maxTurn:1.45,warheadKg:2.7,realVel:208,maxG:12,guidance:'По проводам (В-З)'}),
+      W('konkurs',`${tag} — ПТРК 9М113М «Конкурс»`,'atgm',106,0.42,195,0.003,0,0.90,10,1180,{model:'kornet',ir:false,maxTurn:0.8,warheadKg:2.7,realVel:208,maxG:12,guidance:'По проводам (В-З)'}),
       W('s5pod',`${tag} — УБ-16-57 НУРС С-5 ×6`,'rocket',17,1.45,255,0.024,0,0,4.5,850,{model:'s8_pod',count:6,ir:false,maxTurn:1.2,warheadKg:1.1,realVel:590,maxG:0,guidance:'НАР С-5 (В-З)'}),
-      W('gradm',`${tag} — Мини-Град 122 мм ×3`,'swarm',21,0.90,235,0.026,0,0.45,5.5,950,{model:'s8_pod',count:3,ir:true,maxTurn:1.6,warheadKg:6.4,realVel:540,maxG:10,guidance:'Залп 122 мм'})
+      W('gradm',`${tag} — Мини-Град 122 мм ×3`,'swarm',21,0.90,235,0.026,0,0.45,5.5,950,{model:'s8_pod',count:3,ir:true,maxTurn:0.9,warheadKg:6.4,realVel:540,maxG:10,guidance:'Залп 122 мм'})
     ]
   };
 
@@ -364,7 +369,16 @@ export function classWeapons(cls,tag,factionId='ru'){
     night:[rkAll[0],rkAll[1],rkAll[2]],         // стелс-ИК, АРЛ ДБВ, ПТУР (для тёмного сапсана!)
     ground:[rkAll[2],rkAll[4]]                  // ПТУР, НУРС залп
   };
-  return {guns,rockets:roleRockets[cls]||[rkAll[0],rkAll[2],rkAll[3]]};
+  const rockets=roleRockets[cls]||[rkAll[0],rkAll[2],rkAll[3]];
+  // Степень развития группировки: сколько пушек/ракет реально стоит на борту (1/1 .. 3/3).
+  const DEV={ru:[1,2],wagner:[2,2],africa:[1,1],ukr:[2,2],magyar:[1,2],sso:[1,1],usa:[2,3],usmc:[2,2],nato:[2,2],de:[1,2],uk:[1,2],isis:[1,1],tuareg:[1,2]};
+  const [maxG,maxR]=DEV[factionId]||[2,2];
+  const gLim=guns.slice(0,Math.max(1,Math.min(maxG,guns.length)));
+  const rLim=rockets.slice(0,Math.max(1,Math.min(maxR,rockets.length)));
+  const nComb=Math.max(gLim.length,rLim.length);
+  const combos=[];
+  for(let i=0;i<nComb;i++)combos.push({gun:gLim[i%gLim.length],rocket:rLim[i%rLim.length]});
+  return {guns:gLim,rockets:rLim,combos,factionId};
 }
 
 const USE_DEFAULT={
@@ -384,44 +398,44 @@ const DEFAULT_FLARES={assault:8,interceptor:10,bomber:10,sniper:8,ew:14,scout:8,
 
 export const ABILITY_AIMS={
   assault:{
-    spec:{mode:'ram',label:'ПРИЦЕЛ ТАРАНА И ПРОРЫВА',range:380,radius:22,color:'#ff7a3a',needsPoint:false,hint:'Наведите вектор на цель · Q/ЛКМ — рывок · ПКМ — отмена'},
-    ult:{mode:'artillery',label:'АРТУДАР 152 ММ (НАЗЕМН./ВОЗДУХ)',range:1050,radius:52,color:'#ff3b30',needsPoint:true,hint:'Выведите кольцо на колонну · E/ЛКМ — залп · ПКМ — отмена'}
+    spec:{mode:'ram',label:'ПРИЦЕЛ ТАРАНА И ПРОРЫВА',range:380,radius:22,color:'#ff7a3a',needsPoint:false,hint:'Наведите вектор на цель · F/ЛКМ — рывок · ПКМ — отмена'},
+    ult:{mode:'artillery',label:'АРТУДАР 152 ММ (НАЗЕМН./ВОЗДУХ)',range:1050,radius:52,color:'#ff3b30',needsPoint:true,hint:'Выведите кольцо на колонну · G/ЛКМ — залп · ПКМ — отмена'}
   },
   interceptor:{
-    spec:{mode:'dive_dash',label:'КОРИДОР ГИПЕР-ПЕРЕХВАТА',range:580,radius:16,color:'#5aa8ff',needsPoint:false,hint:'Укажите курс перехвата · Q/ЛКМ — форсаж · ПКМ — отмена'},
-    ult:{mode:'air_salvo',label:'ЦЕЛЕУКАЗАНИЕ ЗАЛПА УРВВ',range:1150,radius:42,color:'#5aa8ff',needsPoint:false,hint:'Наведите рамку на авиацию · E/ЛКМ — пуск · ПКМ — отмена'}
+    spec:{mode:'dive_dash',label:'КОРИДОР ГИПЕР-ПЕРЕХВАТА',range:580,radius:16,color:'#5aa8ff',needsPoint:false,hint:'Укажите курс перехвата · F/ЛКМ — форсаж · ПКМ — отмена'},
+    ult:{mode:'air_salvo',label:'ЦЕЛЕУКАЗАНИЕ ЗАЛПА УРВВ',range:1150,radius:42,color:'#5aa8ff',needsPoint:false,hint:'Наведите рамку на авиацию · G/ЛКМ — пуск · ПКМ — отмена'}
   },
   bomber:{
-    spec:{mode:'bomb_cluster',label:'ПРИЦЕЛ ТОЧЕЧНОГО СБРОСА',range:780,radius:28,color:'#ffd24d',needsPoint:true,hint:'Наведите круг на технику · Q/ЛКМ — сброс · ПКМ — отмена'},
-    ult:{mode:'carpet',label:'КОВРОВАЯ ДОРОЖКА СБРОСА',range:920,radius:58,color:'#ff5a3c',needsPoint:true,hint:'Укажите центр дорожки · E/ЛКМ — ковровый сброс · ПКМ — отмена'}
+    spec:{mode:'bomb_cluster',label:'ПРИЦЕЛ ТОЧЕЧНОГО СБРОСА',range:780,radius:28,color:'#ffd24d',needsPoint:true,hint:'Наведите круг на технику · F/ЛКМ — сброс · ПКМ — отмена'},
+    ult:{mode:'carpet',label:'КОВРОВАЯ ДОРОЖКА СБРОСА',range:920,radius:58,color:'#ff5a3c',needsPoint:true,hint:'Укажите центр дорожки · G/ЛКМ — ковровый сброс · ПКМ — отмена'}
   },
   sniper:{
-    spec:{mode:'flir_lock',label:'ТВП-ПЕРЕХВАТ И ПОДСВЕТКА',range:1200,radius:22,color:'#3aff9c',needsPoint:false,hint:'Наведите прицел на уязвимую точку · Q/ЛКМ — захват · ПКМ — отмена'},
-    ult:{mode:'rail_salvo',label:'СНАЙПЕРСКИЙ БР-ЗАЛП',range:1400,radius:14,color:'#3aff9c',needsPoint:false,hint:'Максимальная точность с земли · E/ЛКМ — залп · ПКМ — отмена'}
+    spec:{mode:'flir_lock',label:'ТВП-ПЕРЕХВАТ И ПОДСВЕТКА',range:1200,radius:22,color:'#3aff9c',needsPoint:false,hint:'Наведите прицел на уязвимую точку · F/ЛКМ — захват · ПКМ — отмена'},
+    ult:{mode:'rail_salvo',label:'СНАЙПЕРСКИЙ БР-ЗАЛП',range:1400,radius:14,color:'#3aff9c',needsPoint:false,hint:'Максимальная точность с земли · G/ЛКМ — залп · ПКМ — отмена'}
   },
   ew:{
-    spec:{mode:'emp_sector',label:'РОЙ ПОДАВЛЕНИЯ / ЭМИ-СЕКТОР',range:720,radius:56,color:'#b366ff',needsPoint:false,hint:'Выберите сектор или ЗСУ/ПВО · Q/ЛКМ — пуск · ПКМ — отмена'},
-    ult:{mode:'emp_dome',label:'КУПОЛ ЭМИ + ВЕЕР ЛТЦ',range:480,radius:72,color:'#b366ff',needsPoint:false,hint:'Подавление ГСН вокруг позиции · E/ЛКМ — импульс · ПКМ — отмена'}
+    spec:{mode:'emp_sector',label:'РОЙ ПОДАВЛЕНИЯ / ЭМИ-СЕКТОР',range:720,radius:56,color:'#b366ff',needsPoint:false,hint:'Выберите сектор или ЗСУ/ПВО · F/ЛКМ — пуск · ПКМ — отмена'},
+    ult:{mode:'emp_dome',label:'КУПОЛ ЭМИ + ВЕЕР ЛТЦ',range:480,radius:72,color:'#b366ff',needsPoint:false,hint:'Подавление ГСН вокруг позиции · G/ЛКМ — импульс · ПКМ — отмена'}
   },
   scout:{
-    spec:{mode:'recon_mark',label:'ЛАЗЕРНАЯ ПОДСВЕТКА ЦЕЛИ',range:1100,radius:36,color:'#4ce0ff',needsPoint:true,hint:'Подсветите цель для союзников · Q/ЛКМ — метка · ПКМ — отмена'},
-    ult:{mode:'spot_strike',label:'АВИАУДАР ПО ЦЕЛЕУКАЗАНИЮ',range:1050,radius:46,color:'#4ce0ff',needsPoint:true,hint:'Укажите квадрат удара · E/ЛКМ — налёт · ПКМ — отмена'}
+    spec:{mode:'recon_mark',label:'ЛАЗЕРНАЯ ПОДСВЕТКА ЦЕЛИ',range:1100,radius:36,color:'#4ce0ff',needsPoint:true,hint:'Подсветите цель для союзников · F/ЛКМ — метка · ПКМ — отмена'},
+    ult:{mode:'spot_strike',label:'АВИАУДАР ПО ЦЕЛЕУКАЗАНИЮ',range:1050,radius:46,color:'#4ce0ff',needsPoint:true,hint:'Укажите квадрат удара · G/ЛКМ — налёт · ПКМ — отмена'}
   },
   dive:{
-    spec:{mode:'dive_strike',label:'ВЕКТОР ПИКИРОВАНИЯ',range:680,radius:20,color:'#4ce0ff',needsPoint:false,hint:'Наведите вектор броска · Q/ЛКМ — пике · ПКМ — отмена'},
-    ult:{mode:'harpoon_salvo',label:'ГАРПУН-ЗАЛП ПО ТЕХНИКЕ',range:950,radius:32,color:'#ffd24d',needsPoint:true,hint:'Наведите на катер/БМП · E/ЛКМ — залп · ПКМ — отмена'}
+    spec:{mode:'dive_strike',label:'ВЕКТОР ПИКИРОВАНИЯ',range:680,radius:20,color:'#4ce0ff',needsPoint:false,hint:'Наведите вектор броска · F/ЛКМ — пике · ПКМ — отмена'},
+    ult:{mode:'harpoon_salvo',label:'ГАРПУН-ЗАЛП ПО ТЕХНИКЕ',range:950,radius:32,color:'#ffd24d',needsPoint:true,hint:'Наведите на катер/БМП · G/ЛКМ — залп · ПКМ — отмена'}
   },
   glider:{
-    spec:{mode:'thermal_lift',label:'КУРС ТЕРМИЧЕСКОГО ПОДХВАТА',range:540,radius:34,color:'#5ae38a',needsPoint:false,hint:'Выберите вектор набора высоты · Q/ЛКМ — поток · ПКМ — отмена'},
-    ult:{mode:'heavy_barrage',label:'ЗОНА ПОЛЕВОГО АРТУДАРА',range:1020,radius:54,color:'#ff9e3d',needsPoint:true,hint:'Наведите сетку на укрепление · E/ЛКМ — удар · ПКМ — отмена'}
+    spec:{mode:'thermal_lift',label:'КУРС ТЕРМИЧЕСКОГО ПОДХВАТА',range:540,radius:34,color:'#5ae38a',needsPoint:false,hint:'Выберите вектор набора высоты · F/ЛКМ — поток · ПКМ — отмена'},
+    ult:{mode:'heavy_barrage',label:'ЗОНА ПОЛЕВОГО АРТУДАРА',range:1020,radius:54,color:'#ff9e3d',needsPoint:true,hint:'Наведите сетку на укрепление · G/ЛКМ — удар · ПКМ — отмена'}
   },
   night:{
-    spec:{mode:'stealth_stalk',label:'СТЕЛС-ВЕКТОР ЗАХОДА',range:760,radius:24,color:'#3aff9c',needsPoint:false,hint:'Укажите вектор скрытной атаки · Q/ЛКМ — рывок · ПКМ — отмена'},
-    ult:{mode:'night_salvo',label:'НОЧНОЙ ТЕРМО-ЗАЛП',range:920,radius:34,color:'#3aff9c',needsPoint:false,hint:'Наведите тепловой захват · E/ЛКМ — залп · ПКМ — отмена'}
+    spec:{mode:'stealth_stalk',label:'СТЕЛС-ВЕКТОР ЗАХОДА',range:760,radius:24,color:'#3aff9c',needsPoint:false,hint:'Укажите вектор скрытной атаки · F/ЛКМ — рывок · ПКМ — отмена'},
+    ult:{mode:'night_salvo',label:'НОЧНОЙ ТЕРМО-ЗАЛП',range:920,radius:34,color:'#3aff9c',needsPoint:false,hint:'Наведите тепловой захват · G/ЛКМ — залп · ПКМ — отмена'}
   },
   ground:{
-    spec:{mode:'ground_rush',label:'НАЗЕМНЫЙ ПРОРЫВ / МИНА',range:440,radius:20,color:'#ffd24d',needsPoint:true,hint:'Укажите направление прорыва · Q/ЛКМ — рывок · ПКМ — отмена'},
-    ult:{mode:'perimeter_flak',label:'ФЛАК-ШКВАЛ ПО ПЕРИМЕТРУ',range:620,radius:46,color:'#ff5a3c',needsPoint:true,hint:'Укажите точку зачистки · E/ЛКМ — шквал · ПКМ — отмена'}
+    spec:{mode:'ground_rush',label:'НАЗЕМНЫЙ ПРОРЫВ / МИНА',range:440,radius:20,color:'#ffd24d',needsPoint:true,hint:'Укажите направление прорыва · F/ЛКМ — рывок · ПКМ — отмена'},
+    ult:{mode:'perimeter_flak',label:'ФЛАК-ШКВАЛ ПО ПЕРИМЕТРУ',range:620,radius:46,color:'#ff5a3c',needsPoint:true,hint:'Укажите точку зачистки · G/ЛКМ — шквал · ПКМ — отмена'}
   }
 };
 
@@ -438,10 +452,10 @@ function S(id,name,latin,cls,role,faction,perk,use,p,colors,anat,tag){
   const glideRatio=p.glide??+Math.min(24,Math.max(6,5.5+(p.span/Math.max(p.len,0.1))*3.4-(wl*0.18)+(cls==='glider'?5:0))).toFixed(1);
   const groundSpd=p.ground??6;
   const specObj={
-    id,name,latin,cls,role,faction,desc:perk,perk,use,flares,tag:tag||name,
+    id,name,latin,cls,role,faction,desc:`«${name}» (${latin}) — ${role}.`,perk,use,flares,tag:tag||name,
     len:p.len,span:p.span,mass:p.mass,ceiling:p.ceiling,cruise:p.cruise,max:p.max,stall:p.stall,turn:p.turn,armor:p.armor,
     ground:groundSpd,climb:p.climb||14,accel,dive:diveMax,roll:rollRate,glide:glideRatio,
-    colors,anat,loadout:classWeapons(cls,tag||name,faction),weapons:classWeapons(cls,tag||name,faction).guns,
+    colors,anat,loadout:classWeapons(cls,tag||name,faction),weapons:classWeapons(cls,tag||name,faction).guns,combos:classWeapons(cls,tag||name,faction).combos,
     // Калибровка шкал 0..100 от реального потолка игры: Сапсан тёмный (375 км/ч) = 100 скорости!
     stats:{
       spd:Math.round(Math.min(100,Math.max(12,100*(p.max-150)/225))),
@@ -461,6 +475,7 @@ export function applyFactionLoadout(spec,factionId){
   const lo=classWeapons(spec.cls,spec.tag||spec.name,factionId);
   spec.loadout=lo;
   spec.weapons=lo.guns;
+  spec.combos=lo.combos;
 }
 
 export const CLASSES={

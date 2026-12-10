@@ -121,7 +121,7 @@ export function stepFlight(state,spec,input,env,scratch){
   }else{
     if(input.thrW) state.throttle=clamp(state.throttle+dt*(state.grounded?1.5:1.1),0,1);
     if(input.thrS) state.throttle=clamp(state.throttle-dt*1.8,0,1);
-    if(input.levelFlight) state.throttle=Math.max(state.throttle,0.55);
+    if(input.levelFlight&&state.speed<stallSpeed(spec)/3.6*1.05) state.throttle=Math.max(state.throttle,0.62);
   }
 
   const cruise=spec.cruise/3.6, maxV=spec.max/3.6, diveMaxV=(spec.dive||Math.round(spec.max*1.18))/3.6;
@@ -141,9 +141,9 @@ export function stepFlight(state,spec,input,env,scratch){
   }
 
   // Биологический реалистичный разгон вида (2.6..8.8 м/с²) + гравитация на вертикальном наборе высоты
-  const specAccel=(spec.accel||5.2)*(state.grounded?2.1:1.0)*(1+boostPower*0.34);
+  const specAccel=(spec.accel||5.2)*(state.grounded?1.15:1.0)*(1+boostPower*0.34);
   const spdDiff=targetSpeed-state.speed;
-  const decelRate=gloc?specAccel*3.2:(input.thrS?specAccel*2.1:specAccel*1.15);
+  const decelRate=gloc?specAccel*3.2:(input.thrS?specAccel*1.6:specAccel*0.9);
   state.speed+=clamp(spdDiff,-decelRate*dt,specAccel*dt);
 
   _v1.set(0,0,-1).applyQuaternion(state.quat);
@@ -161,7 +161,9 @@ export function stepFlight(state,spec,input,env,scratch){
       state.speed=damp(state.speed,stall*0.55,1.6,dt);
     }
   }
-  state.speed=clamp(state.speed,0,diveMaxV);
+  // Мягкий потолок пике: выше diveMaxV — аэродинамическое сопротивление, жёсткий предел ×1.25!
+  if(state.speed>diveMaxV)state.speed-=Math.min((state.speed-diveMaxV)*2.2*dt,(state.speed-diveMaxV)*0.9);
+  state.speed=clamp(state.speed,0,diveMaxV*1.25);
 
   const wv=env.windVec;
   let windClimb=0,wx=0,wz=0;
@@ -176,7 +178,7 @@ export function stepFlight(state,spec,input,env,scratch){
   if(ceilFrac>0.92) ceilLiftMul=clamp(1-(ceilFrac-0.92)/0.38,0.06,1);
   const liftOK=clamp((state.speed-stall*0.80)/Math.max(stall*0.5,1),0,1)*clamp(density*1.55,0.28,1)*ceilLiftMul*(gloc?0.25:(1-blackout*0.55));
   const glideMinSink=clamp(13.5/Math.max(spec.glide||12,6),0.45,2.2);
-  const sink=input.levelFlight?0:(1-liftOK)*10.5+glideMinSink*(1-state.throttle)*0.35;
+  const sink=(input.levelFlight&&state.speed>=stall*1.05)?0:(1-liftOK)*10.5+glideMinSink*(1-state.throttle)*0.35;
 
   state.vel.copy(_v1).multiplyScalar(state.speed);
   if(!state.grounded){
@@ -185,7 +187,10 @@ export function stepFlight(state,spec,input,env,scratch){
     state.vel.y+=windClimb-sink+(env.thermal||0);
     if(input.levelFlight&&!gloc){
       const altAbove=state.pos.y-env.groundY;
-      if(altAbove<18)state.vel.y=Math.max(state.vel.y,(18-altAbove)*1.8);
+      if(state.speed<stall*1.05){
+        // Ниже скорости сваливания в режиме стрельбы птица честно проседает — висеть на месте нельзя!
+        state.vel.y=Math.min(state.vel.y,-(stall*1.05-state.speed)*0.55);
+      }else if(altAbove<18)state.vel.y=Math.max(state.vel.y,(18-altAbove)*1.8);
       else state.vel.y=damp(state.vel.y,0,3,dt);
     }
     if(input.flapBoost>0&&!gloc){

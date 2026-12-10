@@ -490,13 +490,14 @@ function buildHeadGear(factionId,headR,spec){
     }else{
       const helmColor=factionId==='usa'||factionId==='usmc'?0x464e5a:(factionId==='nato'||factionId==='uk'?0x686050:0x23262c);
       const hMat=solidMaterial(helmColor,{rough:.72,metal:.28});
-      const helm=mesh(new THREE.SphereGeometry(R*1.06,16,10,0,Math.PI*2,0,Math.PI*0.48),hMat,0,R*0.22,R*0.04,false);
-      helm.scale.set(0.98,0.82,1.16);g.add(helm);
-      const rim=mesh(new THREE.TorusGeometry(R*1.02,R*0.07,6,18),hMat,0,R*0.24,R*0.04,false);
+      const helm=mesh(new THREE.SphereGeometry(R*1.06,16,10,0,Math.PI*2,0,Math.PI*0.42),hMat,0,R*0.38,R*0.10,false);
+      helm.scale.set(0.98,0.82,1.05);g.add(helm);
+      const rim=mesh(new THREE.TorusGeometry(R*1.02,R*0.07,6,18),hMat,0,R*0.42,R*0.10,false);
       rim.rotation.x=Math.PI/2;rim.scale.set(0.98,1.16,1);g.add(rim);
-      g.add(mesh(new THREE.BoxGeometry(R*0.48,R*0.28,R*0.22),dark,0,R*0.28,R*1.08,false));
+      g.add(mesh(new THREE.BoxGeometry(R*0.48,R*0.28,R*0.22),dark,0,R*0.46,R*1.02,false));
       g.add(mesh(new THREE.BoxGeometry(R*0.18,R*0.08,R*0.08),solidMaterial(0x111111,{emissive:0x33ff88,emissiveI:1.8}),0,R*0.72,R*0.42,false));
       g.add(mesh(new THREE.BoxGeometry(R*0.5,R*0.26,R*0.32),dark,0,R*0.56,-R*0.86,false));
+      {const chM=solidMaterial(fac.accent||0xffffff,{emissive:fac.accent||0xffffff,emissiveI:0.7,rough:.4});for(const s of[-1,1]){const ch=mesh(new THREE.BoxGeometry(R*0.34,R*0.09,R*0.05),chM,s*R*0.16,R*0.62,-R*1.02,false);ch.rotation.z=s*-0.62;g.add(ch);}}
       for(const s of[-1,1]){
         const tube=mesh(new THREE.CylinderGeometry(R*0.11,R*0.11,R*0.32,8),dark,s*R*0.22,R*0.56,-R*1.04,false);
         tube.rotation.x=Math.PI/2-0.25;g.add(tube);
@@ -506,7 +507,7 @@ function buildHeadGear(factionId,headR,spec){
       }
       if(factionId==='usa'||factionId==='usmc'){
         // Откинутый полупрозрачный визор JHMCS нашлемного целеуказания
-        const visor=mesh(new THREE.BoxGeometry(R*1.12,R*0.30,R*0.22),solidMaterial(0x162c3a,{rough:.18,metal:.6,emissive:0x44d8ff,emissiveI:0.45}),0,R*0.26,-R*0.92,false);
+        const visor=mesh(new THREE.BoxGeometry(R*1.12,R*0.30,R*0.22),solidMaterial(0x162c3a,{rough:.18,metal:.6,emissive:0x44d8ff,emissiveI:0.45}),0,R*0.52,-R*0.88,false);
         g.add(visor);
       }
     }
@@ -515,12 +516,12 @@ function buildHeadGear(factionId,headR,spec){
     strap.rotation.x=Math.PI/2-0.15;strap.scale.set(0.96,1.12,1);g.add(strap);
     if(!isOwl){
       const vGlow=factionId==='magyar'?0xa8e05a:0xffaa22;
-      g.add(mesh(new THREE.BoxGeometry(R*1.12,R*0.28,R*0.24),solidMaterial(0x121c28,{rough:.2,metal:.6,emissive:vGlow,emissiveI:0.5}),0,R*0.26,-R*0.92,false));
+      g.add(mesh(new THREE.BoxGeometry(R*1.12,R*0.22,R*0.24),solidMaterial(0x121c28,{rough:.2,metal:.6,emissive:vGlow,emissiveI:0.5}),0,R*0.44,-R*1.0,false));
     }
     const ant=mesh(new THREE.CylinderGeometry(0.004,0.006,R*1.4,5),dark,R*0.66,R*0.62,R*0.22,false);ant.rotation.z=-0.45;g.add(ant);
   }else if(fac.gear==='black'&&!isOwl){
-    const hood=mesh(new THREE.SphereGeometry(R*1.05,14,10,0,Math.PI*2,0,Math.PI*0.62),solidMaterial(0x0d0e12,{rough:.95}),0,R*0.06,R*0.12,false);
-    hood.scale.set(0.98,0.95,1.18);g.add(hood);
+    const hood=mesh(new THREE.SphereGeometry(R*1.05,14,10,0,Math.PI*2,0,Math.PI*0.52),solidMaterial(0x0d0e12,{rough:.95}),0,R*0.30,R*0.16,false);
+    hood.scale.set(0.98,0.95,1.08);g.add(hood);
   }else if(factionId==='tuareg'&&!isOwl){
     // Тюрбан Тагельмуст племени туарегов
     const indM=new THREE.MeshStandardMaterial({map:shemagTexture(true),roughness:.92});
@@ -553,6 +554,7 @@ export function turretPolicy(cls,gunArg=null,rocketArg=null){
   return {gun:true,rocket:false};
 }
 
+function opticalDot(){return solidMaterial(0xffffff,{emissive:0xff3b30,emissiveI:1.6});}
 function parseWArg(arg){
   if(!arg)return {kind:null,model:null};
   if(typeof arg==='string')return {kind:arg,model:arg};
@@ -565,7 +567,7 @@ export function buildWeaponMount(gunArg,spec,mats,rocketArg=null){
   const pol=turretPolicy(spec.cls,gw,rw);
   const L=spec.len;
   const hullR=L*0.21*(spec.anat.bulk||1)*(spec.anat.plump?1.12:1);
-  const w=Math.max(L*0.17,Math.min(L*0.285,hullR));
+  const w=Math.max(L*0.24,Math.min(L*0.40,hullR*1.18));
   const gunOnTurret=pol.gun, rocketOnTurret=pol.rocket;
   const gunKind=gw.kind, gunModel=gw.model;
   const rocketKind=rw.kind, rocketModel=rw.model;
@@ -721,6 +723,42 @@ export function buildWeaponMount(gunArg,spec,mats,rocketArg=null){
       const scope=mesh(new THREE.CylinderGeometry(w*0.095,w*0.08,L*0.44,10),dark,0,w*0.30,-L*0.12,false);scope.rotation.x=Math.PI/2;sg.add(scope);
       const lens=mesh(new THREE.CircleGeometry(w*0.085,9),opticGreen,0,w*0.30,-L*0.35,false);lens.rotation.y=Math.PI;sg.add(lens);
       sg.add(mesh(new THREE.BoxGeometry(w*0.28,w*0.20,L*0.20),brass,0,-w*0.26,L*0.06,false));
+    }else if(gm==='vintorez'){
+      // ВИНТОРЕЗ / СР-3М: длинный интегрированный глушитель, ПСО-прицел, изогнутый магазин 9×39
+      const sup=mesh(new THREE.CylinderGeometry(w*0.115,w*0.115,L*0.62,10),dark,0,w*0.04,-L*0.42,false);sup.rotation.x=Math.PI/2;sg.add(sup);
+      for(let rI=0;rI<4;rI++){const ring=mesh(new THREE.TorusGeometry(w*0.12,w*0.016,5,10),brass,0,w*0.04,-L*(0.24+rI*0.13),false);sg.add(ring);}
+      sg.add(mesh(new THREE.BoxGeometry(w*0.30,w*0.26,L*0.34),dark,0,0,L*0.08,false));
+      const mag=mesh(new THREE.BoxGeometry(w*0.16,w*0.34,L*0.18),steel,0,-w*0.22,-L*0.10,false);mag.rotation.x=0.35;sg.add(mag);
+      const pso=mesh(new THREE.CylinderGeometry(w*0.085,w*0.075,L*0.34,9),dark,0,w*0.26,-L*0.06,false);pso.rotation.x=Math.PI/2;sg.add(pso);
+      const lens=mesh(new THREE.CircleGeometry(w*0.07,8),opticGreen,0,w*0.26,-L*0.24,false);lens.rotation.y=Math.PI;sg.add(lens);
+      sg.add(mesh(new THREE.BoxGeometry(w*0.22,w*0.12,L*0.20),olive,0,-w*0.14,L*0.26,false));
+    }else if(gm==='ak12'){
+      // АК-12 / ПКМ: газовая трубка над стволом, изогнутый магазин, планка Пикатинни, цевье
+      sg.add(mesh(new THREE.BoxGeometry(w*0.32,w*0.26,L*0.40),dark,0,0,0));
+      const gas=mesh(new THREE.CylinderGeometry(w*0.055,w*0.055,L*0.52,8),steel,0,w*0.20,-L*0.34,false);gas.rotation.x=Math.PI/2;sg.add(gas);
+      const bar=mesh(new THREE.CylinderGeometry(w*0.052,w*0.06,L*0.66,8),dark,0,w*0.04,-L*0.48,false);bar.rotation.x=Math.PI/2;sg.add(bar);
+      sg.add(mesh(new THREE.BoxGeometry(w*0.30,w*0.20,L*0.30),olive,0,w*0.02,-L*0.28,false));
+      const mag=mesh(new THREE.BoxGeometry(w*0.15,w*0.36,L*0.16),steel,0,-w*0.24,-L*0.06,false);mag.rotation.x=0.42;sg.add(mag);
+      sg.add(mesh(new THREE.BoxGeometry(w*0.34,w*0.06,L*0.42),alloy,0,w*0.24,-L*0.10,false));
+      const dot=mesh(new THREE.CylinderGeometry(w*0.055,w*0.055,L*0.14,8),opticGreen,0,w*0.32,-L*0.10,false);dot.rotation.x=Math.PI/2;sg.add(dot);
+    }else if(gm==='ar15'){
+      // AR-15 / HK416 / Bren: ручка-переноска, квад-рейл цевья, прямой магазин, приклад
+      sg.add(mesh(new THREE.BoxGeometry(w*0.30,w*0.24,L*0.38),dark,0,0,0));
+      sg.add(mesh(new THREE.BoxGeometry(w*0.16,w*0.10,L*0.34),steel,0,w*0.20,-L*0.08,false));
+      const bar=mesh(new THREE.CylinderGeometry(w*0.05,w*0.058,L*0.62,8),dark,0,w*0.04,-L*0.46,false);bar.rotation.x=Math.PI/2;sg.add(bar);
+      sg.add(mesh(new THREE.BoxGeometry(w*0.28,w*0.22,L*0.28),olive,0,w*0.02,-L*0.26,false));
+      for(const rx of[-0.16,0.16])sg.add(mesh(new THREE.BoxGeometry(w*0.05,w*0.16,L*0.26),alloy,rx*w,w*0.02,-L*0.26,false));
+      const mag=mesh(new THREE.BoxGeometry(w*0.14,w*0.32,L*0.14),steel,0,-w*0.22,-L*0.04,false);mag.rotation.x=0.18;sg.add(mag);
+      const dot=mesh(new THREE.CylinderGeometry(w*0.055,w*0.055,L*0.14,8),opticGreen,0,w*0.30,-L*0.08,false);dot.rotation.x=Math.PI/2;sg.add(dot);
+      sg.add(mesh(new THREE.BoxGeometry(w*0.20,w*0.16,L*0.22),dark,0,-w*0.02,L*0.28,false));
+    }else if(gm==='shotgun'||gk==='shotgun'){
+      // Дробовик 12 кл.: широкий ствол, помпа, теплозащитный экран, магазин-труба
+      const bar=mesh(new THREE.CylinderGeometry(w*0.085,w*0.085,L*0.72,10),dark,0,w*0.06,-L*0.40,false);bar.rotation.x=Math.PI/2;sg.add(bar);
+      for(let rI=0;rI<3;rI++){const ring=mesh(new THREE.TorusGeometry(w*0.115,w*0.02,5,10),brass,0,w*0.06,-L*(0.30+rI*0.16),false);sg.add(ring);}
+      const pump=mesh(new THREE.CylinderGeometry(w*0.11,w*0.11,L*0.20,9),olive,0,-w*0.08,-L*0.30,false);pump.rotation.x=Math.PI/2;sg.add(pump);
+      for(let rI=0;rI<5;rI++)sg.add(mesh(new THREE.BoxGeometry(w*0.20,w*0.03,L*0.03),steel,0,w*0.16,-L*(0.34+rI*0.09),false));
+      sg.add(mesh(new THREE.BoxGeometry(w*0.26,w*0.24,L*0.30),dark,0,0,L*0.10,false));
+      const bead=mesh(new THREE.SphereGeometry(w*0.045,7,6),opticalDot(),0,w*0.17,-L*0.74,false);sg.add(bead);
     }else if(gm==='emp_pod'||gk==='emp'){
       sg.add(mesh(new THREE.BoxGeometry(w*0.42,w*0.26,L*0.40),dark,0,w*0.02,0,false));
       const cyl=mesh(new THREE.CylinderGeometry(w*0.14,w*0.18,L*0.34,10),brass,0,w*0.08,-L*0.20,false);cyl.rotation.x=Math.PI/2;sg.add(cyl);

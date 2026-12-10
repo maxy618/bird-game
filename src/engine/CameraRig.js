@@ -116,7 +116,9 @@ export class CameraRig{
     this.camera.position.y=damp(this.camera.position.y,targetPos.y,k,dt);
     this.camera.position.z=damp(this.camera.position.z,targetPos.z,k,dt);
     if(groundFloor!==null&&Number.isFinite(groundFloor)){
-      this.camera.position.y=Math.max(this.camera.position.y,groundFloor+1.15);
+      // Плавный пол камеры: сглаживаем саму высоту пола, чтобы смена рельефа не дёргала кадр!
+      this._floorY=this._floorY===undefined?groundFloor:damp(this._floorY,groundFloor,5,dt);
+      if(this.camera.position.y<this._floorY+2.0)this.camera.position.y=this._floorY+2.0;
     }
 
     _v2.copy(targetLook);

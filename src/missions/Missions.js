@@ -7,7 +7,10 @@ export const MOODS={
   day:{skyTop:0x2a66a8,skyMid:0x8ec2e6,skyBot:0xdfeef7,sunColor:0xfff1d6,sunDir:[0.5,0.65,0.4],sunI:1.1,sunI2:2.8,fogColor:0xb2d2e4,fogDensity:0.00038,hemi:0.95,ground:0x768558,water:0x38789e,wind:[-6.0,-5.0]},
   storm:{skyTop:0x121a26,skyMid:0x2d3a4b,skyBot:0x4b5a6c,sunColor:0xbac8d8,sunDir:[0.3,0.4,0.8],sunI:0.8,sunI2:1.7,fogColor:0x3a4654,fogDensity:0.0011,hemi:0.75,ground:0x363f48,water:0x283642,wind:[13.5,-6.0]},
   arctic:{skyTop:0x5a7fae,skyMid:0xcfe0ee,skyBot:0xf2f6fa,sunColor:0xeaf2ff,sunDir:[-0.5,0.3,0.4],sunI:1.0,sunI2:2.2,fogColor:0xdce8f2,fogDensity:0.00048,hemi:0.9,ground:0xc9d4dc,water:0x5a8ab0,wind:[-10.5,4.2]},
-  jungle:{skyTop:0x2e6e5e,skyMid:0x7ab87a,skyBot:0xd8e8a8,sunColor:0xffe89a,sunDir:[0.4,0.6,0.3],sunI:1.1,sunI2:2.4,fogColor:0x9ac49a,fogDensity:0.00092,hemi:0.85,ground:0x3e5e32,water:0x2e6e5e,wind:[4.2,6.5]}
+  jungle:{skyTop:0x2e6e5e,skyMid:0x7ab87a,skyBot:0xd8e8a8,sunColor:0xffe89a,sunDir:[0.4,0.6,0.3],sunI:1.1,sunI2:2.4,fogColor:0x9ac49a,fogDensity:0.00092,hemi:0.85,ground:0x3e5e32,water:0x2e6e5e,wind:[4.2,6.5]},
+  rain:{skyTop:0x1a2736,skyMid:0x3d5268,skyBot:0x5d7488,sunColor:0xaec6da,sunDir:[0.3,0.4,0.8],sunI:0.85,sunI2:1.9,fogColor:0x4a5e70,fogDensity:0.00125,hemi:0.8,ground:0x3c4650,water:0x2c3e4c,wind:[11.5,-5.0],precip:'rain'},
+  fog:{skyTop:0x3a4654,skyMid:0x6e7f8c,skyBot:0x9aa8b2,sunColor:0xe8dcc8,sunDir:[0.6,0.3,0.5],sunI:0.95,sunI2:2.0,fogColor:0x8b9aa4,fogDensity:0.0016,hemi:0.85,ground:0x4c5548,water:0x36444a,wind:[-3.5,3.0],precip:null},
+  snow:{skyTop:0x4a6a8c,skyMid:0xb8cede,skyBot:0xe8f0f6,sunColor:0xeaf2ff,sunDir:[-0.5,0.3,0.4],sunI:1.0,sunI2:2.2,fogColor:0xc8d8e4,fogDensity:0.00105,hemi:0.9,ground:0xc9d4dc,water:0x5a8ab0,wind:[-12.5,5.0],precip:'snow'}
 };
 
 const M=o=>o;
@@ -22,16 +25,16 @@ export const MAPS=[
  M({id:'jungle',name:'Убанги · Лесной сектор ЦАР',biome:'jungle',mood:'jungle',timeName:'Влажный полдень',spawn:{x:-936,z:-864,yaw:0.5},buildings:20,trees:460,props:1.2,desc:'Тропическая пойма реки Убанги в ЦАР, высокие деревья, мосты и заставы.'}),
  M({id:'coast',name:'Сирт · Порт Рас-Лануф',biome:'coast',mood:'golden',timeName:'Закат над морем',spawn:{x:936,z:-936,yaw:2.6},buildings:38,trees:95,props:1.4,desc:'Нефтяной порт залива Сирт: корабли ПВО, танкеры, пирсы, краны и маяк.'}),
  M({id:'steppe',name:'Саур-Могила · Донецкая степь',biome:'steppe',mood:'dawn',timeName:'Рассвет · ветер',spawn:{x:-1152,z:792,yaw:0.85},buildings:44,trees:175,props:1.1,desc:'Господствующий кряж Донбасса, степные овраги, река Миус, мост и блиндажи.'}),
- M({id:'stormcity',name:'Мосул · Западный берег Тигра',biome:'city',mood:'storm',timeName:'Штормовой фронт',spawn:{x:1008,z:1080,yaw:3.0},buildings:210,trees:80,props:1.2,desc:'Плотные каменные кварталы у мостов Мосула под сильным ветром и дождём.'}),
+ M({id:'stormcity',name:'Мосул · Западный берег Тигра',biome:'city',mood:'rain',moodPrecip:'rain',timeName:'Ливень над Тигром',spawn:{x:1008,z:1080,yaw:3.0},buildings:210,trees:80,props:1.2,desc:'Плотные каменные кварталы у мостов Мосула под сильным ветром и дождём.'}),
  M({id:'quarry',name:'Авдеевка · Карьер Коксохима',biome:'quarry',mood:'sunset',timeName:'Вечер',spawn:{x:-936,z:-864,yaw:0.4},buildings:28,trees:65,props:1.5,desc:'Уступы промышленного карьера под Авдеевкой, экскаватор, депо и склады.'}),
- M({id:'debalcevo',name:'Дебальцево · Узел высот Логвиново',biome:'steppe',mood:'dawn',timeName:'Морозное утро',spawn:{x:-1116,z:-756,yaw:0.75},buildings:48,trees:160,props:1.3,desc:'Гряды высот, ж/д узел Дебальцево, трасса М-03 у Логвиново и переправа.'}),
+ M({id:'debalcevo',name:'Дебальцево · Узел высот Логвиново',biome:'steppe',mood:'snow',moodPrecip:'snow',timeName:'Снегопад · морозное утро',spawn:{x:-1116,z:-756,yaw:0.75},buildings:48,trees:160,props:1.3,desc:'Гряды высот, ж/д узел Дебальцево, трасса М-03 у Логвиново и переправа.'}),
  M({id:'euphrates',name:'Дейр-эз-Зор · Переправа Евфрата',biome:'dam',mood:'golden',timeName:'Золотой закат',spawn:{x:-936,z:684,yaw:0.55},buildings:30,trees:95,props:1.4,desc:'Речная переправа через Евфрат южнее Дейр-эз-Зора, понтон и укрепы берега.'}),
  M({id:'soledar',name:'Соледар · Рудник «Артёмсоль»',biome:'quarry',mood:'day',timeName:'Ясный зимний день',spawn:{x:-900,z:-828,yaw:0.42},buildings:34,trees:45,props:1.6,desc:'Уступы соляного карьера у Соледара, шахтные копры и склады рудника.'}),
  M({id:'azovstal',name:'Мариуполь · Комбинат «Азовсталь»',biome:'quarry',mood:'storm',timeName:'Дымный шторм',spawn:{x:864,z:-792,yaw:2.5},buildings:46,trees:55,props:1.7,desc:'Цеха «Азовстали» на берегу Азовского моря, краны, бетонные перекрытия.'}),
  M({id:'hostomel',name:'Гостомель · ВПП «Антонов»',biome:'airbase',mood:'dawn',timeName:'Раннее утро',spawn:{x:-1476,z:720,yaw:1.15},buildings:38,trees:140,props:1.4,desc:'Аэродром в Гостомеле под Киевом: ангар Ан-225, рулёжки, КДП и лесополоса.'}),
  M({id:'zmiinyi',name:'Остров Змеиный · Чёрное море',biome:'coast',mood:'day',timeName:'Ясный штиль',spawn:{x:1008,z:-792,yaw:2.65},buildings:22,trees:24,props:1.3,desc:'Скалистый остров на юге дельты Дуная: маяк, причал и позиции ПВО.'}),
  M({id:'kidal',name:'Кидаль · Цитадель в Сахаре',biome:'desert',mood:'sunset',timeName:'Пыльный закат',spawn:{x:-1008,z:756,yaw:0.65},buildings:24,trees:35,props:1.5,desc:'Северный Мали: красные барханы, каменный форт и аэродром Кидаля.'}),
- M({id:'bangui',name:'Банги · Тракт реки Убанги (ЦАР)',biome:'jungle',mood:'dawn',timeName:'Утренний туман',spawn:{x:-864,z:-792,yaw:0.5},buildings:26,trees:420,props:1.3,desc:'Подступы к столице ЦАР Банги, грунтовки вдоль Убанги и посты в джунглях.'}),
+ M({id:'bangui',name:'Банги · Тракт реки Убанги (ЦАР)',biome:'jungle',mood:'fog',moodPrecip:null,timeName:'Утренний туман',spawn:{x:-864,z:-792,yaw:0.5},buildings:26,trees:420,props:1.3,desc:'Подступы к столице ЦАР Банги, грунтовки вдоль Убанги и посты в джунглях.'}),
 ];
 export const mapById=id=>MAPS.find(m=>m.id===id)||MAPS[0];
 
@@ -178,10 +181,10 @@ export const MISSIONS=[
       4:[{id:'tr01_p4',speaker:'train',text:'Меткое упреждение! Теперь нажми правую кнопку мыши для захвата БМП и пусти ракету.'}]
     }}}),
 
- mi(2,'ГЛАВА 0 · ОБУЧЕНИЕ','Полигон 02: Взлёт [Space], полет и посадка на крышу дома [F]','hostomel','train',null,
+ mi(2,'ГЛАВА 0 · ОБУЧЕНИЕ','Полигон 02: Взлёт [Space], полет и посадка на крышу дома [Space]','hostomel','train',null,
    [{type:'action',act:'takeoff',text:'включите взлётную тягу и поднимитесь в воздух [Space + W / ВЗЛЁТ]'},
     {type:'reach',radius:95,text:'пройдите контрольный коридор на высоте по маркеру на горизонте'},
-    {type:'perch',radius:34,text:'уменьшите газ [S] и выполните посадку точно на крышу главного здания [F]'},
+    {type:'perch',radius:34,text:'уменьшите газ [S] и выполните посадку точно на крышу главного здания [Space]'},
     {type:'action',act:'radar_scan',text:'с крыши включите тактический радар [R / РЛС], чтобы вскрыть бронетехнику'},
     {type:'kill_tag',tag:'tank',count:1,text:'прямо с крыши откройте режим оружия [H], наведите ПТУР/пушку и уничтожьте танк'}],
    'isis','Обучение взлёту, манёвру A/D, точному сбросу тяги и посадке на твёрдую кровлю здания с последующей зачисткой сектора с господствующей высоты.',
@@ -210,7 +213,7 @@ export const MISSIONS=[
    {squad:{allyAir:1,enemyAir:0,enemyGroundBirds:1},
     radio:{start:[
       {id:'tr03_s1',speaker:'train',text:'Экзамен курсанта! Переключай ракеты в режим воздух-воздух клавишей Икс и сбивай вертолёт.'},
-      {id:'tr03_s2',speaker:'wingman',text:'После воздушной цели проверь ловушки на клавишу Гэ и отработай по земле через бомбовый прицел.'}
+      {id:'tr03_s2',speaker:'wingman',text:'После воздушной цели проверь ловушки на клавишу Тэ и отработай по земле через бомбовый прицел.'}
     ],onStep:{
       3:[{id:'tr03_p3',speaker:'train',text:'Отлично! Включай бомбоприцел Бэ, выравнивай курс и накрывай зенитку с неба.'}]
     }}}),
@@ -221,7 +224,7 @@ export const MISSIONS=[
  mi(4,'ГЛАВА I · ЧВК «ВАГНЕР»','Молькино → Латакия: Первый боевой рейд (2015)','steppe','prigozhin','wagner',
    [{type:'kill_tag',tag:'technical',count:3,text:'сбить разведдозор тачанок боевиков на подходах к опорнику'},
     {type:'kill_tag',tag:'aa',count:1,text:'подавить зенитную ЗСУ-23-4 «Шилка» у высоты'},
-    {type:'perch_call',text:'сесть на кровлю штаба передовой позиции [F] и принять вводную Первого',radius:45,spawn:{tank:2,heli:1,enemyAir:2}},
+    {type:'perch_call',text:'сесть на кровлю штаба передовой позиции [Space] и принять вводную Первого',radius:45,spawn:{tank:2,heli:1,enemyAir:2}},
     {type:'kill_tag',tag:'tank',count:2,text:'сжечь подошедший бронерезерв (Т-55) ПТУРами и пушкой'},
     {type:'kill_tag',tag:'heli',count:1,text:'перехватить штурмовую вертушку прикрытия и зачистить небо'}],
    'isis','Осень 2015: выход первой штурмовой группы на боевое дежурство. Прорвите передовой заслон пикапов, погасите «Шилку», примите вводную по рации и отразите контратаку брони и авиации.',
@@ -641,7 +644,7 @@ export const MISSIONS=[
    {birds:['sapsan','sihuha'],why:'Высокая скорость Сапсана или ночной снайпер-прицел Сипухи на крыше.'},
    {squad:{allyAir:1,enemyGroundBirds:3},
     radio:{start:[
-      {id:'m26_s1',speaker:'magyar',text:'Ночной сектор тёмный, включай ТВП на клавишу Тэ! Снимаем перехватчика и добиваем вертушку.'}
+      {id:'m26_s1',speaker:'magyar',text:'Ночной сектор тёмный, включай сенсоры на клавишу Игрек! Снимаем перехватчика и добиваем вертушку.'}
     ]}}),
  mi(50,'ГЛАВА III · ВСУ «ПТАХИ МАДЯРА»','Угледар · Оборона степного плацдарма (2023)','steppe','magyar','ukr',
    [{type:'kill_tag',tag:'aa',count:1,text:'выбить передовую ЗСУ под Угледаром'},{type:'kill_tag',tag:'tank',count:3,text:'остановить танковую колонну на открытом поле'},{type:'reach',text:'довести бронегруппу 72-й ОМБр к перекрёстку',radius:75}],
@@ -942,7 +945,7 @@ export const MISSIONS=[
    {squad:{allyAir:2,allyConvoy:[{type:'bmp',name:'USMC LAV-25'}],enemyAir:1,enemyGroundBirds:4}}),
  mi(84,'ГЛАВА V · США · USMC','Табка: Воздушный штурм плотины (2017)','euphrates','usa','usmc',
    [{type:'kill_tag',tag:'aa',count:2,text:'подавить ЗСУ на берегах водохранилища'},
-    {type:'perch_call',text:'сесть на дамбу Табки [F] и принять целеуказание CENTCOM',radius:45},
+    {type:'perch_call',text:'сесть на дамбу Табки [Space] и принять целеуказание CENTCOM',radius:45},
     {type:'kill_tag',tag:'tank',count:2,text:'добить танковый резерв обороны'}],
    'isis','Весна 2017: высадка у плотины Табка на Евфрате и расчистка береговых укреплений для наступления.',
    {birds:['fregat','orlan'],why:'Фрегат быстро прикрывает небо над водохранилищем; Орлан вскрывает броню.'},
@@ -1037,7 +1040,7 @@ export const MISSIONS=[
  mi(98,'ГЛАВА VI · ЕС / НАТО · RAF','Норвежское море: Арктический перехват НАТО','arctic','nato','uk',
    [{type:'kill_tag',tag:'heli',count:2,text:'сбить вражеские вертолёты у полярной станции'},
     {type:'kill_tag',tag:'tank',count:2,text:'выбить десантную броню на побережье'},
-    {type:'perch',text:'сесть на арктическую ВПП после зачистки [F]',radius:44}],
+    {type:'perch',text:'сесть на арктическую ВПП после зачистки [Space]',radius:44}],
    'tuareg','Полярная операция эскадрильи RAF на крайнем севере: перехват в полярный день и защита арктического узла.',
    {birds:['krechet','sapsan'],why:'Устойчивость к арктическому ветру и уверенный перехват на малой высоте.'},
    {squad:{allyAir:2,enemyAir:2,enemyGroundBirds:3}}),

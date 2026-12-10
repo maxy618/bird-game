@@ -225,6 +225,8 @@ body.paused,body.paused *,body.in-combat .modal.on,body.in-combat .modal.on *,bo
   font-size:11.5px;line-height:1.32;color:var(--md-on-surface);padding:6px 9px;border-radius:12px;
   background:rgba(255,255,255,.06);border:1px solid var(--md-outline-variant);
 }
+.bc-desc-always{font-size:12px;line-height:1.35;color:var(--md-on-surface);margin:2px 0}
+.bc-use{font-size:11px;line-height:1.3;color:var(--md-tertiary);margin:0 0 4px}
 .reveal-text{max-height:0;opacity:0;overflow:hidden;transition:max-height .25s ease,opacity .2s}
 .revealed .reveal-text{max-height:140px;opacity:1}
 #bird-card .desc{font-size:12px;color:var(--md-on-surface);line-height:1.35;margin-bottom:4px}
@@ -423,7 +425,8 @@ body.paused,body.paused *,body.in-combat .modal.on,body.in-combat .modal.on *,bo
 }
 #radio-comm.on{display:flex}
 @keyframes rc-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.rc-port{flex:0 0 44px;width:44px;height:44px}
+.rc-port{flex:0 0 44px;width:44px;height:44px;overflow:hidden;border-radius:10px}
+.rc-port svg{width:100%;height:100%;display:block}
 .rc-body{min-width:0;display:flex;flex-direction:column;gap:2px}
 .rc-head{display:flex;align-items:center;gap:8px;font-family:'Chakra Petch';font-weight:700;font-size:11px;color:#7ad0ff}
 .rc-led{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono';font-size:9.5px;color:#7dffb0}
@@ -810,7 +813,9 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   .status-chip{padding:4px 7px;font-size:10px}
   .status-chip .sc-lbl{display:none}
   #bird-card,#weapon-box{max-height:100%;padding:6px 8px;border-radius:16px;gap:4px;overflow-y:auto}
-  #bird-card .latin,.phys-grid,#bc-abilities{display:none}
+  #bird-card .latin{display:none}
+  .phys-grid{display:grid}
+  #bc-abilities{display:grid}
   #bird-card h2{font-size:13px}
   #bird-card .tag-row{gap:4px}
   #bird-card .tag{padding:1px 6px;font-size:9.5px}
@@ -820,7 +825,8 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   .stat-val{font-size:10px}
   .stat-lbl{display:none}
   .weapon-opt{padding:5px 7px;border-radius:12px}
-  .weapon-opt .w-bars,.weapon-opt .w-ico{display:none}
+  .weapon-opt .w-bars{display:flex}
+  .weapon-opt .w-ico{display:flex}
   .weapon-opt .w-stats{font-size:9px}
   #hangar-bottom{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:nowrap;width:100%;gap:6px}
   #bird-switcher{padding:3px 5px}
@@ -850,7 +856,8 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   #compass{width:100%;height:17px}
   #objective-line{width:100%;max-width:100%;box-sizing:border-box;padding:2px 8px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #radio-comm{padding:3px 6px;gap:5px;max-width:154px}
-  .rc-port{flex:0 0 24px;width:24px;height:28px}
+  .rc-port{flex:0 0 24px;width:24px;height:28px;overflow:hidden;border-radius:6px}
+  .rc-port svg{width:100%;height:100%}
   #rc-text{font-size:9px;line-height:1.12}
   body.touch #hud-bottom-left{position:fixed;left:calc(96px + var(--safe-l));bottom:calc(6px + var(--safe-b));width:108px}
   body.touch #hud-bottom-right{position:fixed;left:calc(210px + var(--safe-l));right:auto;bottom:calc(6px + var(--safe-b));max-width:162px}
@@ -889,4 +896,16 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   #touch-optics-bar .tbtn.opt-mini.lbl{padding:0 5px}
   .opt-zread{min-width:26px;font-size:9px}
 }
+.minimap-wrap{padding:6px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+#minimap{width:118px;height:118px;display:block}
+.mm-lbl{font-family:'JetBrains Mono';font-size:8.5px;letter-spacing:.12em;color:var(--md-on-surface-variant)}
+body.nvg-active #optics-hud::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(40,255,110,.16) 100%);box-shadow:inset 0 0 120px rgba(40,255,110,.35)}
+body.awx-active #optics-hud::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(160,220,255,.12) 100%)}
+#optics-hud.nvg .opt-vignette{background:radial-gradient(ellipse at center,transparent 52%,rgba(20,80,30,.55) 100%)}
+#optics-hud.awx .opt-vignette{background:radial-gradient(ellipse at center,transparent 58%,rgba(30,60,90,.4) 100%)}
+.combo-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 2px 6px}
+.combo-title{font-family:'Chakra Petch';font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--md-primary)}
+.combo-nav{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.w-guide-btn{flex:0 0 auto;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:13px;margin-left:4px}
+.weapon-opt .w-row{display:flex;align-items:flex-start;gap:6px;width:100%}
 .hidden{display:none!important}

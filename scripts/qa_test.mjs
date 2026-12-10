@@ -78,22 +78,35 @@ function overlapsOf(rects) {
     ? pass('hangarZeroJitter', { jitter }) : fail('hangarZeroJitter', JSON.stringify(jitter));
   await shot(page, 'hangar_desktop');
 
-  // Weapon TTX + slot isolation
+  // Weapon combos: right panel describes current gun+rocket pair; slot isolation on swap
   const slots = await page.evaluate(() => {
     const g = window.__game;
     g.hangar.selectBird('berkut'); g.hangar.selectFaction('wagner');
-    g.hangar.setLoadoutTab('rockets');
-    const rkt = document.getElementById('weapon-list').innerText;
-    g.hangar.setLoadoutTab('guns');
-    const gun = document.getElementById('weapon-list').innerText;
+    const comboText = document.getElementById('weapon-list').innerText;
+    const comboTitle = document.getElementById('combo-title')?.textContent || '';
+    const guideBtns = document.querySelectorAll('.w-guide-btn').length;
+    document.querySelector('.w-guide-btn')?.click();
+    const guideOn = document.getElementById('weapon-guide-modal')?.classList.contains('on');
+    const guideText = document.getElementById('wg-body')?.textContent || '';
+    document.getElementById('wg-close')?.click();
     g.setWeapon(1, true);
     const ch = g.player.bird.parts.mount.children[0];
     g.updateHangar(0.25);
     const gunMoved = ch.userData.animParts.top.concat(ch.userData.animParts.left).filter(o => o.userData._slot === 'gun').some(o => o.position.distanceTo(o.userData._restPos) > 0.005);
     const rktMoved = Object.values(ch.userData.animParts).flat().filter(o => o.userData._slot === 'rocket').some(o => o.position.distanceTo(o.userData._restPos) > 0.001);
-    return { recoilOnMissile: rkt.includes('ОТД'), warheadOnMissile: rkt.includes('БЧ'), rpmOnGun: gun.includes('в/м'), animMask: ch.userData.animMask, gunMoved, rktMoved };
+    const counts = {};
+    for (const f of ['ru','wagner','africa','ukr','magyar','sso','usa','usmc','nato','de','uk','isis','tuareg']) {
+      g.setFaction(f);
+      const spec = g.player.spec;
+      const lo = spec.loadout;
+      counts[f] = { guns: lo.guns?.length, rockets: lo.rockets?.length, combos: lo.combos?.length };
+    }
+    g.setFaction('wagner');
+    return { comboHasWarhead: comboText.includes('БЧ'), comboHasRpm: comboText.includes('в/м'), comboTitle, guideBtns, guideOn, guideHasLaunch: /КАК/.test(guideText), animMask: ch.userData.animMask, gunMoved, rktMoved, counts };
   });
-  (!slots.recoilOnMissile && slots.warheadOnMissile && slots.rpmOnGun && slots.animMask === 'gun' && slots.gunMoved && !slots.rktMoved)
+  const wantCounts = { ru:[1,2], wagner:[2,2], africa:[1,1], ukr:[2,2], magyar:[1,2], sso:[1,1], usa:[2,3], usmc:[2,2], nato:[2,2], de:[1,2], uk:[1,2], isis:[1,1], tuareg:[1,2] };
+  const countsOk = Object.entries(wantCounts).every(([f,[gg,rr]]) => slots.counts[f] && slots.counts[f].guns === gg && slots.counts[f].rockets === rr && slots.counts[f].combos === Math.max(gg,rr));
+  (slots.comboHasWarhead && slots.comboHasRpm && slots.guideBtns >= 1 && slots.guideOn && slots.guideHasLaunch && slots.animMask === 'gun' && slots.gunMoved && !slots.rktMoved && countsOk)
     ? pass('weaponSlotsAndTTX', slots) : fail('weaponSlotsAndTTX', JSON.stringify(slots));
 
   // Missions gate: country tabs locked until training done; no ALL/BOSSES tabs
@@ -221,7 +234,7 @@ for (const [label, w, h] of [['iphone5_land', 568, 320], ['android_land', 844, 3
   await page.waitForTimeout(300);
   const vis = id => page.evaluate(i => getComputedStyle(document.getElementById('tbtn-' + i)).display !== 'none', id);
   const step0 = { scope: await vis('scope'), jump: await vis('jump'), bombSight: await vis('bombSight'), flare: await vis('flare'), lock: await vis('lock') };
-  (step0.scope && !step0.jump && !step0.bombSight && !step0.flare && !step0.lock)
+  (step0.scope && step0.jump && !step0.bombSight && !step0.flare && !step0.lock)
     ? pass(`${label}_progressiveStep0`, step0) : fail(`${label}_progressiveStep0`, JSON.stringify(step0));
   await shot(page, `${label}_train0`);
 

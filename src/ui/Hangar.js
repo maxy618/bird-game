@@ -62,7 +62,7 @@ export class Hangar{
   constructor(callbacks){
     this.cb=callbacks;
     this.selectedBird='berkut';this.faction='wagner';this.country='russia';
-    this.weaponIdx=0;this.rocketIdx=0;this.loadoutTab='guns';this.selectedMission=1;
+    this.weaponIdx=0;this.rocketIdx=0;this.comboIdx=0;this.loadoutTab='guns';this.selectedMission=1;
     this.stripPage=0;this.missionPage=0;this.missionFilter='train';this.briefTab='dossier';
     this.build();
   }
@@ -100,7 +100,7 @@ export class Hangar{
     $('st-diff').addEventListener('click',()=>this.cb.onCycleDifficulty&&this.cb.onCycleDifficulty());
     $('st-settings').addEventListener('click',()=>this.openSettings());
 
-    // --- Левая стеклянная карточка: характеристики вида + расширенная физика + Q/E
+    // --- Левая стеклянная карточка: характеристики вида + расширенная физика + F/G
     const card=this.el('div','bird-card','glass lg-panel',root);
     card.innerHTML=`
       <div class="bc-head">
@@ -112,18 +112,19 @@ export class Hangar{
       </div>
       <div class="bc-tags">
         <span id="bc-class-chip"></span>
-        <span id="bc-flare-chip" title="Ложные тепловые цели (клавиша G)"></span>
+        <span id="bc-flare-chip" title="Ложные тепловые цели (клавиша T)"></span>
       </div>
       <div class="bc-perk" id="bc-perk"></div>
-      <div class="reveal-text"><div class="desc" id="bc-desc"></div><div class="use" id="bc-use"></div></div>
+      <div class="bc-desc-always" id="bc-desc"></div>
+      <div class="bc-use" id="bc-use"></div>
       <div id="bc-stats"></div>
       <div class="phys-grid" id="bc-phys"></div>
       <div id="bc-abilities"></div>`;
     $('bc-info').addEventListener('click',()=>card.classList.toggle('revealed'));
 
-    // --- Правая стеклянная панель: вооружение (ОРУЖИЕ / РАКЕТЫ)
+    // --- Правая стеклянная панель: вооружение (ПУШКА / РАКЕТЫ)
     const side=this.el('div','hangar-side','',root);
-    side.innerHTML=`<div id="weapon-box" class="glass lg-panel"><div class="wb-tabs"><button class="wb-tab" id="wb-tab-guns">ОРУЖИЕ</button><button class="wb-tab" id="wb-tab-rockets">РАКЕТЫ</button></div><div id="weapon-list"></div></div>`;
+    side.innerHTML=`<div id="weapon-box" class="glass lg-panel"><div class="combo-head"><button class="nav-arrow combo-nav" id="combo-prev" title="Предыдущая комбинация [Z]" aria-label="Предыдущая комбинация">◀</button><div class="combo-title" id="combo-title">КОМБИНАЦИЯ 1/1</div><button class="nav-arrow combo-nav" id="combo-next" title="Следующая комбинация [X]" aria-label="Следующая комбинация">▶</button></div><div id="weapon-list"></div></div>`;
 
     // --- Низ: монолитный Liquid Glass док со стрелками ◀ ▶ (0px сдвига при листании!)
     const bottom=this.el('div','hangar-bottom','',root);
@@ -264,10 +265,10 @@ export class Hangar{
             <div class="controls-grid">
               <div class="cg-row"><span>Курс / свайп · Крен A/D</span><span><kbd>Мышь / Свайп</kbd></span></div>
               <div class="cg-row"><span>Режим оружия · Оптика/Зум</span><span><kbd>H</kbd> → <kbd>V / Колесо</kbd></span></div>
-              <div class="cg-row"><span>Огонь · LOCK ПКМ · ЛТЦ · Когти</span><span><kbd>ЛКМ/ПКМ</kbd> <kbd>G·K</kbd></span></div>
-              <div class="cg-row"><span>Пушка · Ракета (A/A / A/G) · ТВП</span><span><kbd>Z·X·T</kbd></span></div>
-              <div class="cg-row"><span>Бомбоприцел · Способн. Q/E</span><span><kbd>B</kbd> <kbd>Q/E → ЛКМ</kbd></span></div>
-              <div class="cg-row"><span>Взлёт / Посадка · Обзор · Радар</span><span><kbd>Space/F·C·R</kbd></span></div>
+              <div class="cg-row"><span>Огонь · LOCK ПКМ · ЛТЦ · Когти</span><span><kbd>ЛКМ/ПКМ</kbd> <kbd>T·K</kbd></span></div>
+              <div class="cg-row"><span>Комбинация пушка+ракета · Сенсоры Y</span><span><kbd>Z/X</kbd> <kbd>Y</kbd></span></div>
+              <div class="cg-row"><span>Бомбоприцел · Способн. F/G</span><span><kbd>B</kbd> <kbd>F/G → ЛКМ</kbd></span></div>
+              <div class="cg-row"><span>Взлёт / Посадка · Обзор · Радар</span><span><kbd>Space·C·R</kbd></span></div>
             </div>
           </div>
         </div>
@@ -293,13 +294,19 @@ export class Hangar{
         <div class="cg-row"><span>Режим оружия (горизонт фиксац.)</span><kbd>H</kbd></div>
         <div class="cg-row"><span>Оптика / Зум (только в [H] / [B])</span><span><kbd>V</kbd> · <kbd>Колесо</kbd></span></div>
         <div class="cg-row"><span>Огонь · LOCK ПКМ цели ГСН</span><span><kbd>ЛКМ</kbd> · <kbd>ПКМ</kbd></span></div>
-        <div class="cg-row"><span>Пушка · Ракета (A/A / A/G)</span><span><kbd>Z</kbd> · <kbd>X</kbd></span></div>
-        <div class="cg-row"><span>ЛТЦ · Когти · ТВП FLIR</span><span><kbd>G</kbd> · <kbd>K</kbd> · <kbd>T</kbd></span></div>
+        <div class="cg-row"><span>Комбинация пушка+ракета</span><span><kbd>Z</kbd> · <kbd>X</kbd></span></div>
+        <div class="cg-row"><span>ЛТЦ · Когти · Сенсоры (ТВП/ПНВ/всепог.)</span><span><kbd>T</kbd> · <kbd>K</kbd> · <kbd>Y</kbd></span></div>
         <div class="cg-row"><span>Бомбоприцел (выравн. + упрежд.)</span><kbd>B</kbd></div>
-        <div class="cg-row"><span>Способности (прицел → пуск)</span><span><kbd>Q</kbd> / <kbd>E</kbd> (→ <kbd>ЛКМ</kbd>)</span></div>
-        <div class="cg-row"><span>Взлёт / Посадка · Радар · Карта</span><span><kbd>Space</kbd>/<kbd>F</kbd> · <kbd>R</kbd>/<kbd>M</kbd></span></div>
+        <div class="cg-row"><span>Способности (прицел → пуск)</span><span><kbd>F</kbd> / <kbd>G</kbd> (→ <kbd>ЛКМ</kbd>)</span></div>
+        <div class="cg-row"><span>Взлёт / Посадка · Радар · Карта</span><span><kbd>Space</kbd> · <kbd>R</kbd>/<kbd>M</kbd></span></div>
       </div></div>
       <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="controls-close">ПОНЯТНО</button></div></div>`;
+    const wg=this.el('div','weapon-guide-modal','modal');
+    wg.innerHTML=`<div class="sheet glass lg-modal" style="text-align:left">
+      <div class="sheet-head"><h2 id="wg-title">ОРУЖИЕ</h2><div class="sub" id="wg-sub"></div></div>
+      <div class="sheet-body"><div id="wg-body" style="font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:8px"></div></div>
+      <div class="sheet-foot brief-btns"><button class="btn primary lg-cta" id="wg-close">ПОНЯТНО</button></div></div>`;
+    $('wg-close').addEventListener('click',()=>this.closeModal('weapon-guide-modal'));
     const sm=this.el('div','settings-modal','modal');
     sm.innerHTML=`<div class="sheet glass lg-modal">
       <div class="sheet-head"><h2>НАСТРОЙКИ</h2><div class="sub">Графика, сложность ИИ, звук и сброс кампании</div></div>
@@ -353,11 +360,12 @@ export class Hangar{
     const next=order[((i<0?0:i)+delta+order.length)%order.length];
     this.country=next;
     const c=COUNTRIES[next];
-    if(c?.units?.length)this.selectFaction(c.units[0]);
+    const first=c?.units?.[0];
+    if(first)this.selectFaction(first.id||first);
   }
   stepUnitInCountry(delta){
     const c=countryOfFaction(this.faction);
-    const units=c?.units||['wagner'];
+    const units=(c?.units||['wagner']).map(u=>u.id||u);
     const i=units.indexOf(this.faction);
     this.selectFaction(units[((i<0?0:i)+delta+units.length)%units.length]);
   }
@@ -432,9 +440,9 @@ export class Hangar{
 
     const up=$('unit-pills');
     if(up){
-      up.innerHTML=ctry.units.map(uid=>{
-        const f=FACTIONS[uid];if(!f)return '';
-        return `<button type="button" class="unit-pill${uid===this.faction?' selected':''}" data-u="${uid}">${f.short}</button>`;
+      up.innerHTML=ctry.units.map(u=>{
+        const uid=u.id||u;const f=FACTIONS[uid];if(!f)return '';
+        return `<button type="button" class="unit-pill${uid===this.faction?' selected':''}" data-u="${uid}">${u.label||f.short}</button>`;
       }).join('');
       up.querySelectorAll('.unit-pill').forEach(btn=>btn.addEventListener('click',()=>this.selectFaction(btn.dataset.u)));
     }
@@ -445,8 +453,8 @@ export class Hangar{
     if(swCls)swCls.innerHTML=`<span style="color:${CLS_COLOR[b.cls]||'#7ad0ff'};display:inline-flex;align-items:center;gap:4px">${CLS_ICON[b.cls]||''}${CLASSES[b.cls]}</span>`;
 
     $('bc-name').textContent=b.name;$('bc-latin').textContent=b.latin;
-    const perkEl=$('bc-perk');if(perkEl)perkEl.textContent=b.perk||b.desc;
-    const fcEl=$('bc-flare-chip');if(fcEl)fcEl.textContent='ЛТЦ ×'+(b.flares||8);
+    const perkEl=$('bc-perk');if(perkEl)perkEl.textContent=b.perk||('Класс: '+(CLASSES[b.cls]||b.cls));
+    const fcEl=$('bc-flare-chip');if(fcEl)fcEl.textContent='ЛТЦ ×'+(b.flares||8)+' · T';
     $('bc-desc').textContent=b.desc;$('bc-use').textContent=b.use;
     const st=b.stats;
     const SI={
@@ -480,8 +488,8 @@ export class Hangar{
       [b.roll+'°/с','КРЕН'],[b.glide+':1','КАЧЕСТВО'],[b.turn+'°/с','ВИРАЖ'],[b.ground+'м/с','БЕГ']
     ].map(([v,l],i)=>`<div class="phys-tile" title="${l}">${PI[i]}<div class="pv">${v}</div><div class="pl">${l}</div></div>`).join('');
     $('bc-abilities').innerHTML=`
-      <div class="ab-pill">${STI.spec}<span><b>Q</b> ${b.specName}</span></div>
-      <div class="ab-pill ult">${STI.ult}<span><b>E</b> ${b.ultName}</span></div>`;
+      <div class="ab-pill">${STI.spec}<span><b>F</b> ${b.specName}</span></div>
+      <div class="ab-pill ult">${STI.ult}<span><b>G</b> ${b.ultName}</span></div>`;
 
     const ICONS={
       burst:'<path d="M4 14h12M13 10l7 4-7 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="6" cy="14" r="2.4" fill="currentColor"/>',
@@ -499,16 +507,19 @@ export class Hangar{
       mine:'<circle cx="12" cy="13" r="6" fill="currentColor"/><path d="M12 4v4M5 8l3 3M19 8l-3 3" stroke="currentColor" stroke-width="2"/>',
       default:'<circle cx="12" cy="12" r="5" fill="currentColor"/>'
     };
-    document.querySelectorAll('.wb-tab').forEach(t=>t.classList.toggle('selected',t.id==='wb-tab-'+this.loadoutTab));
-    const tg=$('wb-tab-guns'),tr=$('wb-tab-rockets');
-    if(tg)tg.onclick=()=>this.setLoadoutTab('guns');
-    if(tr)tr.onclick=()=>this.setLoadoutTab('rockets');
+    const combos=b.combos&&b.combos.length?b.combos:[{gun:b.weapons[0],rocket:b.loadout.rockets[0]}];
+    const cIdx=Math.min(Math.max(0,this.comboIdx||0),combos.length-1);
+    const cTitle=$('combo-title');
+    if(cTitle)cTitle.textContent='КОМБИНАЦИЯ '+(cIdx+1)+'/'+combos.length+' · '+((FACTIONS[this.faction]||{}).short||'');
+    const cp=$('combo-prev'),cn=$('combo-next');
+    if(cp)cp.onclick=()=>{if(this.cb.onSelectCombo)this.cb.onSelectCombo(cIdx-1);};
+    if(cn)cn.onclick=()=>{if(this.cb.onSelectCombo)this.cb.onSelectCombo(cIdx+1);};
     const wl=$('weapon-list');wl.innerHTML='';
-    const list=this.loadoutTab==='rockets'?b.loadout.rockets:b.weapons;
-    const selIdx=this.loadoutTab==='rockets'?this.rocketIdx:this.weaponIdx;
-    list.forEach((w,i)=>{
+    const comboPair=[combos[cIdx].gun,combos[cIdx].rocket].filter(Boolean);
+    const list=comboPair.map((w,i)=>({w,i,kindSlot:i===0?'gun':'rocket'}));
+    list.forEach(({w,i,kindSlot})=>{
       const btn=document.createElement('button');
-      btn.className='btn weapon-opt'+(i===selIdx?' selected':'');
+      btn.className='btn weapon-opt selected';
       const bar=(label,val,max,cls,unit='')=>`<span class="wbar"><span class="wl">${label}</span><span class="wt"><span class="wf ${cls}" style="width:${Math.min(100,val/max*100)}%"></span></span><span class="wv">${val}${unit}</span></span>`;
       const isMissile=['missile','arh','atgm','swarm','rocket','seed'].includes(w.kind);
       const isBomb=['bomb','cluster','mine'].includes(w.kind);
@@ -525,14 +536,52 @@ export class Hangar{
         barsHtml=`${bar('УРН',w.dmg,70,'dmg')}${bar('ТЕМП',w.rpm||Math.round(w.rof*60),6000,'rof')}${bar('ОТД',w.recoil,8,'rec')}`;
         statsText=`${w.caliber||w.realVel+' м/с'} · ${w.rpm||Math.round(w.rof*60)} в/м · ${w.realVel||w.speed} м/с`;
       }
+      if(!ICONS.shotgun)ICONS.shotgun='<circle cx="7" cy="9" r="2.2" fill="currentColor"/><circle cx="13" cy="7" r="2.2" fill="currentColor"/><circle cx="18" cy="10" r="2.2" fill="currentColor"/><circle cx="9" cy="15" r="2.2" fill="currentColor"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/>';
       btn.innerHTML=`<span class="w-ico"><svg viewBox="0 0 24 24" width="20" height="20">${ICONS[w.kind]||ICONS.default}</svg></span>
         <span class="w-main"><span class="w-name">${w.name.split(' — ')[1]||w.name}</span>
         <span class="w-bars">${barsHtml}</span>
-        <span class="w-stats">${statsText}</span></span>`;
-      btn.addEventListener('click',()=>this.loadoutTab==='rockets'?this.selectRocket(i):this.selectWeapon(i));
+        <span class="w-stats">${statsText}</span></span>
+        <span class="w-guide-btn" title="Подробно: запуск и ТТХ" aria-label="Подробно об оружии">i</span>`;
+      btn.addEventListener('click',()=>{
+        if(kindSlot==='rocket')this.selectRocket(b.loadout.rockets.indexOf(w));
+        else this.selectWeapon(b.weapons.indexOf(w));
+      });
+      const gb=btn.querySelector('.w-guide-btn');
+      if(gb)gb.addEventListener('click',ev=>{ev.stopPropagation();this.openWeaponGuide(w,kindSlot);});
       wl.appendChild(btn);
     });
     document.querySelectorAll('.bird-chip').forEach(c=>c.classList.toggle('selected',c.id==='chip-'+b.id));
+  }
+  openWeaponGuide(w,slot){
+    if(!w)return;
+    const isRocket=slot==='rocket'||['missile','arh','atgm','swarm','rocket'].includes(w.kind);
+    const isBomb=['bomb','cluster','mine'].includes(w.kind);
+    const title=$('wg-title'),sub=$('wg-sub'),body=$('wg-body');
+    if(title)title.textContent=w.name;
+    const roleLine=isRocket?('Роль: '+(w.role==='air'?'воздух–воздух (A/A) — только воздушные цели':w.role==='ground'?'воздух–земля (A/G) — только наземные цели':'универсальная')):isBomb?'Сброс с бомбоприцелом [B]':'Пушка — огонь прямой наводкой, захват цели не нужен и недоступен';
+    if(sub)sub.textContent=roleLine;
+    let launch='';
+    if(isBomb)launch='КАК СБРАСЫВАТЬ: взлететь → [B] бомбоприцел → навести маркер упреждения → ЛКМ сброс. Без бомб в комбинации прицел не откроется.';
+    else if(isRocket&&w.role==='air')launch='КАК ПУСКАТЬ: [H] режим оружия → ПКМ LOCK по воздушной цели (ромб на птице/вертолёте) → ЛКМ пуск. По наземной технике эта ракета не захватится.';
+    else if(isRocket&&w.role==='ground')launch='КАК ПУСКАТЬ: [H] режим оружия → ПКМ LOCK по наземной цели (ромб на технике) → ЛКМ пуск. По воздушным целям не захватится.';
+    else if(isRocket)launch='КАК ПУСКАТЬ: [H] → ПКМ LOCK по цели → ЛКМ пуск.';
+    else if(w.kind==='shotgun')launch='КАК СТРЕЛЯТЬ: [H] режим оружия → ЛКМ. Дробь работает только вблизи (до ~120 м): 8 дробин веером, дальше почти без урона.';
+    else launch='КАК СТРЕЛЯТЬ: [H] режим оружия → ЛКМ прямой наводкой. LOCK для пушки не работает — цельтесь сами.';
+    const rows=[];
+    const add=(k,v)=>{if(v!==undefined&&v!==null&&v!==0)rows.push(`<div class="cg-row"><span>${k}</span><span><kbd>${v}</kbd></span></div>`);};
+    add('Урон',w.dmg);
+    add('БЧ, кг',w.warheadKg||(isRocket?Math.round((w.dmg||0)*0.18):undefined));
+    add('Темп, в/м',w.rpm||(w.rof?Math.round(w.rof*60):undefined));
+    add('Скорость, м/с',w.realVel||w.speed);
+    add('Дальность, м',w.realRange||w.range);
+    add('Наведение',w.guidance);
+    add('Перегрузка, G',w.maxG);
+    add('Радиус взрыва, м',w.aoe);
+    add('Снарядов за выстрел',w.count&&w.count>1?w.count:undefined);
+    add('Калибр',w.caliber);
+    add('Отдача',w.recoil);
+    if(body)body.innerHTML=`<div>${launch}</div><div class="controls-grid">${rows.join('')}</div><div style="opacity:.8">Комбинация задана группировкой: пушка и ракета меняются вместе клавишами [Z]/[X] или стрелками панели. Снаряжение под конкретную страну и подразделение уже подобрано — здесь только описание.</div>`;
+    this.openModal('weapon-guide-modal');
   }
   setStatusWeather(){}
   setStatusMission(){}

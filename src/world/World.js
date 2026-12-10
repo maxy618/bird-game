@@ -281,6 +281,7 @@ export class World{
     }
 
     this.buildClouds();
+    this.buildPrecipitation();
     this.buildBackdrop();
 
     // Граница мира WORLD_RADIUS (8500 м): полупрозрачный барьер с полосами, краснеющий при приближении игрока!
@@ -291,7 +292,7 @@ export class World{
         for(let y=0;y<h;y+=64)ctx.fillRect(0,y,w,12);
         for(let x=0;x<w;x+=64)ctx.fillRect(x,0,8,h);
       },256,256,[48,8]);
-      const wallMat=new THREE.MeshBasicMaterial({color:0x7ad0ff,map:bTex,transparent:true,opacity:0.012,side:THREE.DoubleSide,depthWrite:false});
+      const wallMat=new THREE.MeshBasicMaterial({color:0x7ad0ff,map:bTex,transparent:true,opacity:0.03,side:THREE.DoubleSide,depthWrite:false});
       const wall=new THREE.Mesh(new THREE.CylinderGeometry(WORLD_RADIUS,WORLD_RADIUS,2400,72,1,true),wallMat);
       wall.position.y=950;this.group.add(wall);this.boundaryMat=wallMat;
       const ringMat=new THREE.MeshBasicMaterial({color:0x7ad0ff,transparent:true,opacity:0.16,depthWrite:false});
@@ -336,7 +337,7 @@ export class World{
       const ry=rot90?Math.PI/2:0;
       const effW=rot90?d:w,effD=rot90?w:d;
       const isGable=!isCity&&hgt<26;
-      const top=isGable?(gy+hgt+w*0.42):(gy+hgt);
+      const top=isGable?(gy+hgt+w*0.56):(gy+hgt+1.2);
       placements[grp].push({x,z,w,d,effW,effD,h:hgt,gy,ry,rot90,isGable});
       this.buildings.push({x,z,hw:effW*0.5,hd:effD*0.5,bottom:gy-4,top});
       this.platforms.push({x,z,hw:effW*0.5+0.4,hd:effD*0.5+0.4,top,kind:'roof'});
@@ -400,6 +401,7 @@ export class World{
         if(p.isGable){
           setInst(gableIM,gi2++,p.x,p.gy+p.h+p.w*0.24,p.z,p.ry,p.w*0.95,p.w*0.44,p.d*1.04);
           if(ani<total)setInst(annexIM,ani++,p.x+Math.cos(p.ry)*(p.w*0.46),p.gy,p.z-Math.sin(p.ry)*(p.w*0.46),p.ry,p.w*0.4,p.h*0.58,p.d*0.6);
+          {const ax=p.x+Math.cos(p.ry)*(p.w*0.46),az=p.z-Math.sin(p.ry)*(p.w*0.46);this.buildings.push({x:ax,z:az,hw:p.w*0.2,hd:p.d*0.3,bottom:p.gy-2,top:p.gy+p.h*0.58});this.platforms.push({x:ax,z:az,hw:p.w*0.2,hd:p.d*0.3,top:p.gy+p.h*0.58,kind:'roof'});}
           for(let f=0;f<2&&fni<total*2;f++){
             const side=f===0?1:-1;
             setInst(fenceIM,fni++,p.x+side*p.effW*0.68,p.gy+1.6,p.z,Math.PI/2,p.effD*1.15,1,1);
@@ -430,6 +432,7 @@ export class World{
       for(const off of blvd){
         const r1=new THREE.Mesh(roadGeo,roadMat);r1.position.set(off,0.25,0);r1.receiveShadow=true;this.group.add(r1);
         const r2=new THREE.Mesh(roadGeo,roadMat);r2.rotation.y=Math.PI/2;r2.position.set(0,0.25,off);r2.receiveShadow=true;this.group.add(r2);
+        this.platforms.push({x:off,z:0,hw:21,hd:1900,top:0.3,kind:'road'});this.platforms.push({x:0,z:off,hw:1900,hd:21,top:0.3,kind:'road'});
       }
       // Надземные эстакады-мосты с честными опорами и дорожным полотном
       const conc=mat(0x60666e,0.88);
@@ -678,6 +681,7 @@ export class World{
       const tile=new THREE.Mesh(new THREE.BoxGeometry(segLen,isBridge?3.2:0.8,isBridge?28:26),isBridge?steel:roadMat);
       tile.position.set(mx,isBridge?my-1.2:my,mz);tile.rotation.order='YXZ';tile.rotation.y=yaw;tile.rotation.z=pitch;
       tile.receiveShadow=true;if(isBridge)tile.castShadow=true;this.group.add(tile);
+      if(!isBridge)this.platforms.push({x:mx,z:mz,hw:segLen*0.5,hd:13,top:my+0.4,kind:'road'});
       if(isBridge){
         this.platforms.push({x:mx,z:mz,hw:segLen*0.5,hd:14.5,top:my+0.4,kind:'bridge'});
         this.buildings.push({x:mx,z:mz,hw:segLen*0.5,hd:14.5,bottom:my-3.0,top:my+0.4});
@@ -969,6 +973,20 @@ export class World{
     }
   }
 
+  buildPrecipitation(){
+    const kind=this.map?.moodPrecip||null;
+    if(!kind){this.precip=null;return;}
+    const N=1600;
+    const pos=new Float32Array(N*3);
+    for(let i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*340;pos[i*3+1]=Math.random()*120;pos[i*3+2]=(Math.random()-0.5)*340;}
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const mat=new THREE.PointsMaterial({color:kind==='snow'?0xffffff:0x9fc4e8,size:kind==='snow'?1.6:1.1,transparent:true,opacity:kind==='snow'?0.85:0.55,sizeAttenuation:true,depthWrite:false});
+    const pts=new THREE.Points(geo,mat);
+    pts.frustumCulled=false;
+    this.group.add(pts);
+    this.precip={pts,kind,N};
+  }
   buildClouds(){
     const rng=this.rng;
     const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
@@ -1018,7 +1036,7 @@ export class World{
     this.group.add(ring);
   }
 
-  update(dt,t,borderWarn=0){
+  update(dt,t,borderWarn=0,focusPos=null){
     for(const f of this.flames){
       const s=1+Math.sin(t*13+f.phase)*0.22+Math.sin(t*29+f.phase*2)*0.1;
       f.mesh.scale.set(1,s,1);f.mat.emissiveIntensity=2.6+Math.sin(t*17+f.phase)*0.8;
@@ -1028,6 +1046,17 @@ export class World{
     for(const b of this.beacons){if(b.mat)b.mat.emissiveIntensity=blink*2;}
     if(this.waterMats)for(const wm of this.waterMats)wm.uniforms.time.value=t;
     if(this.cloudSprites)for(const s of this.cloudSprites){s.position.x+=dt*2.4;if(s.position.x>8400)s.position.x=-8400;}
+    if(this.precip&&focusPos){
+      const pr=this.precip,arr=pr.pts.geometry.attributes.position.array;
+      const fall=pr.kind==='snow'?11:95, drift=pr.kind==='snow'?2.2:6;
+      for(let i=0;i<pr.N;i++){
+        arr[i*3+1]-=fall*dt; arr[i*3]+=drift*dt+Math.sin(t*2+i)*dt*(pr.kind==='snow'?1.4:0.3);
+        if(arr[i*3+1]<0)arr[i*3+1]+=120;
+        if(arr[i*3]>170)arr[i*3]-=340; else if(arr[i*3]<-170)arr[i*3]+=340;
+      }
+      pr.pts.geometry.attributes.position.needsUpdate=true;
+      pr.pts.position.set(focusPos.x,Math.max(0,focusPos.y-55),focusPos.z);
+    }
     if(this.ambientBirds){
       for(let i=0;i<48;i++){
         const a=t*0.03+i*0.65, r=1100+((i*281)%5200);
@@ -1046,8 +1075,8 @@ export class World{
         if(this.boundaryFloorMat){this.boundaryFloorMat.color.copy(this.boundaryMat.color);this.boundaryFloorMat.opacity=0.42+0.45*w;}
       }else{
         this.boundaryMat.color.copy(this._borderCyan);
-        this.boundaryMat.opacity=0.012+0.008*Math.sin(t*1.4);
-        if(this.boundaryRingMat){this.boundaryRingMat.color.copy(this._borderCyan);this.boundaryRingMat.opacity=0.14;}
+        this.boundaryMat.opacity=0.03+0.01*Math.sin(t*1.4);
+        if(this.boundaryRingMat){this.boundaryRingMat.color.copy(this._borderCyan);this.boundaryRingMat.opacity=0.22;}
         if(this.boundaryFloorMat){this.boundaryFloorMat.color.copy(this._borderCyan);this.boundaryFloorMat.opacity=0.18;}
       }
     }

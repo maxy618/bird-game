@@ -76,7 +76,7 @@ export class Engine{
     this.rim.intensity=mood.skyTop===0x060b1c?0.55:0.78;
     this.hemi.color.set(mood.skyMid);this.hemi.groundColor.set(mood.ground||0x8a7a5a);
     this.hemi.intensity=(mood.hemi??0.75)*1.12;
-    this.mood=mood;
+    this.mood=mood;this.precipKind=mood.precip||null;
     if(focus) this.updateSun(focus);
   }
   updateSun(focus,t=0){
