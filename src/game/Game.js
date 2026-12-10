@@ -1850,21 +1850,21 @@ export class Game{
       const mvLen=Math.hypot(mvX,mvZ);
       const sprinting=(inp.down(KEYMAP.boost)||inp.touchBtn.boost)&&mvLen>0.1;
 
-      if(wAxis>0&&Math.abs(xAxis)<0.25)this.groundRollT=(this.groundRollT||0)+dt;
+      if(wAxis>0.85&&Math.abs(xAxis)<0.25)this.groundRollT=(this.groundRollT||0)+dt;
       else this.groundRollT=Math.max(0,(this.groundRollT||0)-dt*3);
 
       const walkMax=Math.min(p.spec.ground*0.68,5.2);
       const sprintMax=p.spec.ground*1.38;
       if(this.groundRollT>1.05){
-        // Длительное удержание W вперёд — разбег и плавный взлёт по полосе
+        // Длительный полный газ вперёд — разбег и плавный взлёт по полосе
         p.throttle=clamp(p.throttle+dt*1.6,0,1);
         const takeoffSpd=Math.max(p.spec.ground*1.3,stall*1.38);
         p.speed=damp(p.speed,takeoffSpd,5.5,dt);
         p.flapPhase+=dt*p.spec.anim.flapFreq*5.2;
       }else{
-        const tgtSpd=mvLen>0.05?(sprinting?sprintMax:walkMax):0;
+        const tgtSpd=mvLen>0.05?(sprinting?sprintMax:walkMax*wAxis):0;
         p.speed=damp(p.speed,tgtSpd,10,dt);
-        p.throttle=mvLen>0.05?(sprinting?0.55:0.25):0;
+        p.throttle=mvLen>0.05?wAxis:0;
       }
 
       const fwdNow=_v.set(0,0,-1).applyQuaternion(p.bird.root.quaternion);
