@@ -337,7 +337,7 @@ export class World{
       const ry=rot90?Math.PI/2:0;
       const effW=rot90?d:w,effD=rot90?w:d;
       const isGable=!isCity&&hgt<26;
-      const top=isGable?(gy+hgt+w*0.56):(gy+hgt+1.2);
+      const top=isGable?(gy+hgt+w*0.30):(gy+hgt+1.2);
       placements[grp].push({x,z,w,d,effW,effD,h:hgt,gy,ry,rot90,isGable});
       this.buildings.push({x,z,hw:effW*0.5,hd:effD*0.5,bottom:gy-4,top});
       this.platforms.push({x,z,hw:effW*0.5+0.4,hd:effD*0.5+0.4,top,kind:'roof'});
@@ -384,7 +384,28 @@ export class World{
     const roofMat=mat(0x3a3f46,0.92);
     const gableMat=mat(b==='desert'||b==='canyon'?0x8a6d4b:0x6d3b32,0.88);
     const roofIM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1.2,1),roofMat,total);
-    const gableGeo=new THREE.CylinderGeometry(0.72,0.72,1,3);gableGeo.rotateZ(Math.PI/2);gableGeo.rotateY(Math.PI/2);
+    const gableGeo=(()=>{
+      const hw=0.5;
+      const verts=new Float32Array([
+        // левый скат
+        -hw,0,-0.5,  0,1,-0.5,  -hw,0,0.5,
+        -hw,0,0.5,   0,1,-0.5,   0,1,0.5,
+        // правый скат
+        hw,0,-0.5,   hw,0,0.5,   0,1,-0.5,
+        hw,0,0.5,    0,1,0.5,    0,1,-0.5,
+        // левый фронтон
+        -hw,0,-0.5,  hw,0,-0.5,  0,1,-0.5,
+        // правый фронтон
+        hw,0,0.5,    -hw,0,0.5,  0,1,0.5,
+        // низ (закрывает щель снизу)
+        -hw,0,0.5,   hw,0,0.5,   -hw,0,-0.5,
+        hw,0,0.5,    hw,0,-0.5,  -hw,0,-0.5
+      ]);
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.BufferAttribute(verts,3));
+      g.computeVertexNormals();
+      return g;
+    })();
     const gableIM=new THREE.InstancedMesh(gableGeo,gableMat,total);
     const annexIM=new THREE.InstancedMesh(boxGeo,mats[1],total);
     const fenceIM=new THREE.InstancedMesh(new THREE.BoxGeometry(1,3.5,0.8),mat(0x524c44,0.92),total*2);
@@ -399,7 +420,7 @@ export class World{
       list.forEach((p,i)=>{
         setInst(im,i,p.x,p.gy,p.z,p.ry,p.w,p.h,p.d);
         if(p.isGable){
-          setInst(gableIM,gi2++,p.x,p.gy+p.h+p.w*0.24,p.z,p.ry,p.w*0.95,p.w*0.44,p.d*1.04);
+          setInst(gableIM,gi2++,p.x,p.gy+p.h-0.15,p.z,p.ry,p.w*1.06,p.w*0.30,p.d*1.06);
           if(ani<total)setInst(annexIM,ani++,p.x+Math.cos(p.ry)*(p.w*0.46),p.gy,p.z-Math.sin(p.ry)*(p.w*0.46),p.ry,p.w*0.4,p.h*0.58,p.d*0.6);
           {const ax=p.x+Math.cos(p.ry)*(p.w*0.46),az=p.z-Math.sin(p.ry)*(p.w*0.46);this.buildings.push({x:ax,z:az,hw:p.w*0.2,hd:p.d*0.3,bottom:p.gy-2,top:p.gy+p.h*0.58});this.platforms.push({x:ax,z:az,hw:p.w*0.2,hd:p.d*0.3,top:p.gy+p.h*0.58,kind:'roof'});}
           for(let f=0;f<2&&fni<total*2;f++){

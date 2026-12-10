@@ -605,7 +605,7 @@ body.touch #land-ring-hint{bottom:auto;top:36%}
 
 @keyframes rec-blink{0%,49%{opacity:1}50%,100%{opacity:.2}}
 
-#tacmap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,88vw);height:min(440px,70vh);padding:10px;display:none;pointer-events:none;z-index:15}
+#tacmap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(580px,88vw);height:min(440px,70vh);padding:10px;display:none;pointer-events:none;z-index:40}
 #tacmap.on{display:block}
 #tacCanvas{width:100%;height:100%;border-radius:16px}
 
@@ -843,7 +843,7 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   #bird-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 
   #hud{
-    grid-template-columns:minmax(116px,154px) minmax(0,1fr) minmax(116px,154px);
+    grid-template-columns:minmax(104px,132px) minmax(0,1fr) minmax(104px,132px);
     grid-template-rows:auto minmax(0,1fr) auto;
     grid-template-areas:"tl tc tr" ". . ." "bl . br";
     gap:4px;padding:4px 6px;
@@ -855,7 +855,7 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   .tele-val{font-size:12px}
   #compass{width:100%;height:17px}
   #objective-line{width:100%;max-width:100%;box-sizing:border-box;padding:2px 8px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #radio-comm{padding:3px 6px;gap:5px;max-width:154px}
+  #radio-comm{padding:3px 6px;gap:5px;max-width:132px}
   .rc-port{flex:0 0 24px;width:24px;height:28px;overflow:hidden;border-radius:6px}
   .rc-port svg{width:100%;height:100%}
   #rc-text{font-size:9px;line-height:1.12}
@@ -867,7 +867,7 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   #seeker-mfd{display:none!important}
   #joy-base{width:76px;height:76px}
   body.touch #joy-nub{width:32px;height:32px}
-  #touch-top-utils{right:calc(6px + var(--safe-r));top:calc(92px + var(--safe-t));gap:4px}
+  #touch-top-utils{right:calc(6px + var(--safe-r));top:calc(112px + var(--safe-t));gap:4px}
   #touch-btns{right:calc(4px + var(--safe-r));bottom:calc(6px + var(--safe-b));transform:scale(.80);transform-origin:bottom right}
   #touch-optics-bar{left:50%;top:calc(58px + var(--safe-t));right:auto;bottom:auto;transform:translateX(-50%) scale(.90);transform-origin:top center}
   body.touch .opt-meta{display:none!important}
@@ -891,13 +891,20 @@ kbd{font-family:'JetBrains Mono';font-size:10.5px;padding:2px 7px;border-radius:
   .sheet-foot .btn{min-height:33px;padding:0 12px;font-size:11.5px}
 }
 @media (max-width:640px){
+  #minimap-wrap{top:calc(46px + var(--safe-t));right:calc(4px + var(--safe-r));padding:4px}
+  #minimap{width:80px;height:80px}
+  .mm-lbl{display:none}
+  #hud{grid-template-columns:minmax(96px,118px) minmax(0,1fr) minmax(96px,118px)}
+  #telemetry{padding:3px 6px}
+  .tele-metrics{gap:4px}
   #touch-optics-bar{transform:translateX(-50%) scale(.72);gap:2px;padding:3px 5px}
   #touch-optics-bar .tbtn.opt-mini{width:24px;height:24px}
   #touch-optics-bar .tbtn.opt-mini.lbl{padding:0 5px}
   .opt-zread{min-width:26px;font-size:9px}
 }
-.minimap-wrap{padding:6px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
-#minimap{width:118px;height:118px;display:block}
+#minimap-wrap{position:fixed;top:calc(52px + var(--safe-t));right:calc(6px + var(--safe-r));z-index:11;width:auto;padding:5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+body.touch #minimap-wrap{top:calc(146px + var(--safe-t))}
+#minimap{width:104px;height:104px;display:block}
 .mm-lbl{font-family:'JetBrains Mono';font-size:8.5px;letter-spacing:.12em;color:var(--md-on-surface-variant)}
 body.nvg-active #optics-hud::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(40,255,110,.16) 100%);box-shadow:inset 0 0 120px rgba(40,255,110,.35)}
 body.awx-active #optics-hud::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(160,220,255,.12) 100%)}
