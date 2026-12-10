@@ -179,6 +179,10 @@ export class Input{
         const zScale=clamp((this.combatFov||86)/86,0.2,1.0);
         this.rotateAim(kYaw*2.1*zScale*dt,kPit*1.8*zScale*dt);
       }
+      if(!grounded&&this.joy.active){
+        const zScale=clamp((this.combatFov||86)/86,0.18,1.0);
+        this.rotateAim(this.joy.x*1.75*zScale*dt,-this.joy.y*1.45*zScale*dt);
+      }
       const vLen=Math.hypot(this.virtX,this.virtY),vMax=0.55;
       if(this.cursorSteer){
         // Режим без PointerLock: пропорциональное руление за кружком (мёртвая зона 0.06, полная скорость до края)
