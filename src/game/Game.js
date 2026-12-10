@@ -1654,7 +1654,7 @@ export class Game{
     if(this.pressed('KeyT')&&(this.weaponMode||this.bombSight))this.setThermalMode(!this.flirOn);
 
     // --- WT-курс + свободный осмотр C + бомбовый режим + сферическое наведение
-    const freeLookHeld=inp.down(KEYMAP.look)||inp.touchBtn.look;
+    const freeLookHeld=inp.touchLookActive||(!document.body.classList.contains('touch')&&inp.down(KEYMAP.look));
     inp.freeLook=!!freeLookHeld;
     inp.combatFov=this.camera.fov;
     if(p.alive){
@@ -1771,7 +1771,7 @@ export class Game{
   }
   updatePlayerFlight(dt){
     const p=this.player,inp=this.input;
-    const freeLook=inp.down(KEYMAP.look)||inp.touchBtn.look;
+    const freeLook=inp.touchLookActive||(!document.body.classList.contains('touch')&&inp.down(KEYMAP.look));
     inp.freeLook=!!freeLook;
     inp.stepAim(dt,!this.weaponMode&&!p.grounded,p.grounded);
     // лёгкие порывы ветра
