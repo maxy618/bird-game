@@ -186,31 +186,27 @@ export class HUD{
     const endSwipe=e=>{if(this._swipePid===e.pointerId)this._swipePid=null;};
     pad.addEventListener('pointerup',endSwipe);pad.addEventListener('pointercancel',endSwipe);
 
-    const joy=this.el('div','joy-base','',ui);this.el('div','joy-nub','',joy);
-    const nub=$('joy-nub');
-    const setJoy=(cx,cy)=>{
-      const r=joy.getBoundingClientRect();
-      let dx=(cx-(r.left+r.width/2))/(r.width/2),dy=(cy-(r.top+r.height/2))/(r.height/2);
-      const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
-      this.input.joy.x=dx;this.input.joy.y=dy;this.input.joy.active=true;
-      nub.style.transform=`translate(calc(-50% + ${dx*34}px),calc(-50% + ${dy*34}px))`;
+    // Фиксируемая ручка газа: отпустил палец — тяга остаётся на выбранном уровне.
+    const throttle=this.el('div','touch-throttle','',ui);
+    throttle.innerHTML=`<div class="throttle-head">THR</div><div class="throttle-scale"><i>100</i><i>75</i><i>50</i><i>25</i><i>0</i></div><div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-knob"><span></span></div></div><div id="throttle-value">0%</div>`;
+    const setThrottle=e=>{
+      const r=$('throttle-track').getBoundingClientRect();
+      const value=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));
+      this.input.touchThrottle=value;
+      $('throttle-knob').style.bottom=(value*100)+'%';
+      $('throttle-fill').style.height=(value*100)+'%';
+      $('throttle-value').textContent=Math.round(value*100)+'%';
+      throttle.classList.toggle('engaged',value>0.02);
     };
-    joy.addEventListener('pointerdown',e=>{
-      e.preventDefault();e.stopPropagation();
-      this._joyPid=e.pointerId;
-      try{joy.setPointerCapture(e.pointerId);}catch(_){}
-      setJoy(e.clientX,e.clientY);
+    throttle.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();this._throttlePid=e.pointerId;
+      try{throttle.setPointerCapture(e.pointerId);}catch(_){}
+      setThrottle(e);
     });
-    joy.addEventListener('pointermove',e=>{
-      if(this._joyPid===e.pointerId||(this.input.joy.active&&this._joyPid===null))setJoy(e.clientX,e.clientY);
-    });
-    const endJoy=e=>{
-      if(e&&this._joyPid!==null&&e.pointerId!==this._joyPid)return;
-      this._joyPid=null;
-      this.input.joy.x=0;this.input.joy.y=0;this.input.joy.active=false;
-      nub.style.transform='translate(-50%,-50%)';
-    };
-    joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);
+    throttle.addEventListener('pointermove',e=>{if(this._throttlePid===e.pointerId)setThrottle(e);});
+    const endThrottle=e=>{if(this._throttlePid===e.pointerId)this._throttlePid=null;};
+    throttle.addEventListener('pointerup',endThrottle);
+    throttle.addEventListener('pointercancel',endThrottle);
 
     // Аккуратная неперекрывающаяся сетка 250×214 (включая Бомбоприцел, ЛОК, Смену ракет В-В/В-З, Когти, Прицел, Спец, Ульт)
     const wrap=this.el('div','touch-btns','',ui);
@@ -526,6 +522,10 @@ export class HUD{
     const thr=Math.round(s.throttle*100);
     $('t-throttle').textContent=s.boost?'ФОРС':thr+'%';
     const tf=$('thr-fill');tf.style.width=(s.boost?100:thr)+'%';tf.classList.toggle('boost',!!s.boost);
+    const lever=$('throttle-knob'),leverFill=$('throttle-fill'),leverValue=$('throttle-value');
+    if(lever&&this.input.touchThrottle===null){
+      lever.style.bottom=thr+'%';leverFill.style.height=thr+'%';leverValue.textContent=thr+'%';
+    }
     const sp=$('t-speed');sp.textContent=Math.round(s.speedKmh);
     sp.classList.toggle('stall',!!s.stall);sp.classList.toggle('hyper',!!s.hyper);
     $('t-alt').textContent=Math.round(Math.max(0,s.alt));
