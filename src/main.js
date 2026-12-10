@@ -15,6 +15,16 @@ document.addEventListener('pointerdown',e=>{
   s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
   b.appendChild(s);setTimeout(()=>s.remove(),600);
 });
+function enterFullscreenLandscape(){
+  try{
+    const request=document.documentElement.requestFullscreen?.({navigationUI:'hide'});
+    if(request&&typeof request.then==='function'){
+      request.then(()=>{
+        try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{});}catch(e){}
+      }).catch(()=>{});
+    }
+  }catch(e){}
+}
 async function boot(){
   const fill=document.getElementById('boot-fill'),step=document.getElementById('boot-step'),btn=document.getElementById('boot-enter');
   const prog=async(pct,label)=>{fill.style.width=pct+'%';step.textContent=label;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,10)));};
@@ -30,7 +40,7 @@ async function boot(){
   await prog(82,'Анатомия птиц…');
   await prog(100,'Ангар готов');
   btn.disabled=false;
-  btn.addEventListener('click',()=>game.enterHangar());
+  btn.addEventListener('click',()=>{enterFullscreenLandscape();game.enterHangar();});
   let last=performance.now();
   const loop=(t)=>{
     const dt=(t-last)/1000;last=t;

@@ -1,0 +1,10 @@
+{
+  "name": "BIRD GAME: ОРКЕСТР",
+  "short_name": "BIRD GAME",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#080d14",
+  "theme_color": "#080d14"
+}
